@@ -18,7 +18,9 @@ function toMenu(t) {
   $('ttl').textContent = TTL[tab];
   showView('menu'); render(); refreshDots();
 }
-$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) toMenu(b.dataset.t); });
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { AU.play('tab'); toMenu(b.dataset.t); } });
+// 介面按鈕的點擊聲
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.closest('#tabs') && !b.disabled) AU.play(b.dataset.bp || b.dataset.bo || b.dataset.q || b.dataset.ms ? 'coin' : 'click'); }, true);
 function render() {
   $('money').textContent = SV.money;
   if (tab === 'main') renderMain();
@@ -268,6 +270,7 @@ $('menuB').onclick = () => { $('menu').hidden = !$('menu').hidden; };
 $('menu').addEventListener('click', e => {
   const m = e.target.dataset.m; if (!m) return; $('menu').hidden = true;
   if (m === 'quest') { toMenu('main'); setTimeout(() => { const q = $('qbox'); if (q) q.scrollIntoView({ block: 'start' }); else toast('新手任務都完成了'); }, 0); }
+  if (m === 'mute') { AU.setMute(!AU.muted); e.target.textContent = '音效：' + (AU.muted ? '關' : '開'); toast(AU.muted ? '音效關了' : '音效開了'); return; }
   if (m === 'tut') startMatch({ kind: 'tut', ar: 'scrap' });
   if (m === 'reset') {
     $('dlgC').innerHTML = `<h2>重置所有進度？</h2><div class="muted">廢鐵、零件、機器人、主線進度都會清空，沒辦法復原。</div><button class="go" id="rsY" style="background:var(--r);color:#fff">確定重置</button><button class="go alt" id="rsN">取消</button>`;

@@ -34,6 +34,7 @@ function startMatch(cfg) {
   const a = makeBot(ob, 1, on, { col: ocol, hp: cfg.kind === 'tut' ? .5 : 1 });
   a.ai = { jx: 0, jy: 0, react: .6, sk, st };
   bots = [p, a]; buildRange(p);
+  p.snd = AU.loop('engine'); for (const b of bots) for (const w of b.wpn) if (w.t === 'spinner' || w.t === 'drum') w.snd = AU.loop('spin');
   $('n0').textContent = '你・' + CH[sp.ch].n; $('n1').textContent = on + '・' + CH[ob.ch].n;
   buildMini();
   T = 120; haz = { plateT: 5, hamT: 7, hamPh: 0, hit: 0, v: [3, 6], vf: [0, 0], vid: [0, 0] }; slow = 0; winner = null; simT = 0; lastBang = -1;
@@ -151,7 +152,7 @@ function endMatch(byKO) {
     out.dmg = dm;
     if (dm.length) out.btn.push(['去機器人看看', () => toMenu('bot')]);
   }
-  save(); lastRes = out; showRes(out);
+  AU.stopLoops(); save(); lastRes = out; showRes(out);
 }
 function showRes(out) {
   const r = out.r, k = MX.kind;
@@ -168,6 +169,8 @@ function showRes(out) {
   if (out.lines.length) h += `<h3>獲得</h3>` + out.lines.map(l => `<div class="row"><span>${l}</span></div>`).join('');
   if (out.dmg && out.dmg.length) h += `<h3>損傷（會自己慢慢修好）</h3>` + out.dmg.map(l => `<div class="row"><span>${l}</span></div>`).join('');
   h += out.btn.map((b, i) => `<button class="go${i ? ' alt' : ''}" data-i="${i}">${b[0]}</button>`).join('');
-  $('resC').innerHTML = h; $('res').hidden = false; $('ctl').hidden = true; $('tip').hidden = true; $('skip').hidden = true;
+  $('resC').innerHTML = h; $('res').hidden = false;
+  AU.play(k === 'chal' ? (out.chalOk ? 'win' : 'lose') : r.win ? 'win' : 'lose');
+  if (out.stars) out.stars.forEach((g, i) => { if (g) setTimeout(() => AU.play('star', i), 650 + i * 220); }); $('ctl').hidden = true; $('tip').hidden = true; $('skip').hidden = true;
   $('resC').onclick = e => { const t = e.target.closest('[data-i]'); if (t) { $('res').hidden = true; out.btn[+t.dataset.i][1](); } };
 }

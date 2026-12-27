@@ -7,7 +7,7 @@ function frame(nowT) {
   requestAnimationFrame(frame);
   let dt = Math.min(.05, (nowT - last) / 1000); last = nowT;
   if (slow > 0) { slow -= dt; dt *= .3; if (slow <= 0 && state === 'ko') finish(); }
-  if (state === 'intro') { introT -= dt; if (introT <= 0) { state = 'play'; $('vs').hidden = true; say('開打！'); } }
+  if (state === 'intro') { introT -= dt; if (introT <= 0) { state = 'play'; $('vs').hidden = true; say('開打！'); AU.play('horn'); } }
   if (state === 'play' || state === 'ko') { acc += dt; while (acc >= STEP && (state === 'play' || state === 'ko')) { acc -= STEP; tick(STEP); } }
   for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.t -= dt; s.v.y -= 20 * dt; s.m.position.addScaledVector(s.v, dt); if (s.t <= 0 || s.m.position.y < -2) { scene.remove(s.m); s.m.material.dispose(); sparks.splice(i, 1); } }
   for (let i = debris.length - 1; i >= 0; i--) { const d = debris[i]; d.t -= dt; d.v.y -= 20 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; d.m.rotation.z += d.w.z * dt;
@@ -66,11 +66,14 @@ function ui() {
   const ft = bots.find(b => b.flipT > 0); $('flip').textContent = ft ? (ft.side ? '對手' : '你') + '翻倒了 ' + Math.ceil(10 - ft.flipT) : '';
   if (++miniK % 6 === 0) miniUI();
   rangeUI(bots[0], bots[1]);
+  const P = bots[0], sp = Math.hypot(P.body.velocity.x, P.body.velocity.z);
+  if (P.snd) P.snd.set(42 + sp * 7 + (P.boost > 0 ? 30 : 0), P.alive && state === 'play' ? .05 + Math.min(.07, sp * .008) : 0);
+  for (const b of bots) for (const w of b.wpn) if (w.snd) w.snd.set((w.t === 'drum' ? 70 : 110) + w.spin * (w.t === 'drum' ? 260 : 480), b.alive && state === 'play' ? w.spin * (b.side ? .035 : .055) : 0);
 }
-unlockArenas(); save();
+unlockArenas(); save(); $('muteB').textContent = '音效：' + (AU.muted ? '關' : '開');
 $('load').remove();
 if (!SV.tut) startMatch({ kind: 'tut', ar: 'scrap' }); else toMenu('main');
 requestAnimationFrame(frame);
-window.__scrap = { DBG, cam, R, scene, get SV() { return SV; }, get state() { return state; }, get bots() { return bots; }, startMatch, openPre, toMenu, save, ko, judge, damage, breakPart, canGo, itemHP, botHP };
+window.__scrap = { AU, DBG, cam, R, scene, get SV() { return SV; }, get state() { return state; }, get bots() { return bots; }, startMatch, openPre, toMenu, save, ko, judge, damage, breakPart, canGo, itemHP, botHP };
 }
 </script>

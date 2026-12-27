@@ -18,7 +18,7 @@ function readPlayer() {
 
 // ---------- 比賽狀態 ----------
 let bots = [], T = 0, state = 'menu', haz = {}, slow = 0, endWhy = '', winner = null, simT = 0, lastBang = -1, MX = null, introT = 0, tutS = 0, tutK = 0;
-function clearBots() { for (const b of bots) { world.removeBody(b.body); scene.remove(b.g); } bots = []; for (const d of debris) scene.remove(d.m); debris.length = 0; }
+function clearBots() { AU.stopLoops(); for (const b of bots) { world.removeBody(b.body); scene.remove(b.g); } bots = []; for (const d of debris) scene.remove(d.m); debris.length = 0; }
 
 // 傷害：先看從哪一面被打，那一面有零件就由零件先吃一部分
 const blame = b => b.lastBy && simT - b.lastByT < 3 ? b.lastBy : null;   // 陷阱傷害：3 秒內碰過他的對手算分
@@ -47,15 +47,16 @@ function breakPart(b, m) {
     debris.push({ m: vis, v: new THREE.Vector3(out.x * 4 + (Math.random() - .5) * 2, 5 + Math.random() * 2, out.z * 4 + (Math.random() - .5) * 2), w: new THREE.Vector3(Math.random() * 8 - 4, Math.random() * 8 - 4, Math.random() * 8 - 4), t: 3.5 });
     spark(vis.getWorldPosition(new THREE.Vector3()), 22, 0xffffff, 8); spark(vis.getWorldPosition(new THREE.Vector3()), 10, 0x777777, 3);
   }
+  for (const w of b.wpn) if (w.m === m && w.snd) w.snd.stop();
   b.wpn = b.wpn.filter(w => w.m !== m);
   if (p.t === 'spikes') delete b.S.spikes[m];
   if (p.t === 'thrust') b.S.thrust = Math.max(0, b.S.thrust - 1);
   const isW = PT[p.t].wpn;
   say(b.side ? (isW ? '打爛對手的武器！' : '打爛對手的' + PT[p.t].n + '！') : '你的' + PT[p.t].n + '被打爛了！');
-  shake(.5);
+  shake(.5); AU.play('crunch');
   if (b.side === 0) $('bW').classList.toggle('off', !b.wpn.length);
 }
-function ko(b, why) { if (state !== 'play') return; b.alive = false; winner = bots.find(x => x !== b); endWhy = why; state = 'ko'; slow = 1.4; say(MX.kind === 'tut' ? '擊倒！' : b.side ? '擊倒！' : '被擊倒了…'); }
+function ko(b, why) { if (state !== 'play') return; b.alive = false; winner = bots.find(x => x !== b); endWhy = why; state = 'ko'; slow = 1.4; AU.play('ko'); say(MX.kind === 'tut' ? '擊倒！' : b.side ? '擊倒！' : '被擊倒了…'); }
 
 // 駕駛：搖桿方向 = 畫面方向；車子自己轉過去再往前開
 function drive(b, c, dt) {
@@ -63,6 +64,7 @@ function drive(b, c, dt) {
   const grounded = u.y > .55 && B.position.y < h / 2 + .45 && B.position.y > -.3 && b.stun <= 0;
   const drift = c.s && b.en > 2;
   if (drift) b.en -= 22 * dt;
+  if (drift && b.side === 0 && Math.hypot(B.velocity.x, B.velocity.z) > 4) AU.play('skid');
   const mag = Math.min(1, Math.hypot(c.x, c.y));
   if (grounded) {
     const yaw = Math.atan2(f.x, f.z); let wv = 0;
@@ -82,7 +84,7 @@ function drive(b, c, dt) {
   for (const p of Object.values(b.g.userData.parts)) if (p.userData.fl) p.userData.fl.material.opacity = b.boost > 0 ? .9 : mag > .5 ? .35 : 0;
   if (c.d && b.cdD <= 0 && b.en >= 30 && grounded) {
     const k = 11 * (1 + b.S.thrust * .4) * (b.parts.front && !b.parts.front.dead && b.parts.front.t === 'plow' ? 1.25 : 1);
-    b.en -= 30; b.cdD = .8; b.boost = .35; b.dashes = (b.dashes || 0) + 1; B.velocity.x += f.x * k; B.velocity.z += f.z * k; spark(new THREE.Vector3(B.position.x - f.x, .2, B.position.z - f.z), 8, 0x2fd4ff, 4);
+    b.en -= 30; b.cdD = .8; b.boost = .35; AU.play('dash'); b.dashes = (b.dashes || 0) + 1; B.velocity.x += f.x * k; B.velocity.z += f.z * k; spark(new THREE.Vector3(B.position.x - f.x, .2, B.position.z - f.z), 8, 0x2fd4ff, 4);
   }
   return grounded;
 }
@@ -97,12 +99,12 @@ function weapons(b, o, c, dt) {
     if (w.t === 'flipper') {
       const f = P.userData.f; f.rotation.x += ((w.cd > .9 ? -1.1 : .28) - f.rotation.x) * Math.min(1, dt * 18);
       if (c.w && w.cd <= 0 && b.en >= 22) {
-        b.en -= 22; w.cd = 1.2; f.rotation.x = -1.1;
+        b.en -= 22; w.cd = 1.2; f.rotation.x = -1.1; AU.play('flip');
         if (up.y < .3) { B.velocity.y += 7; B.angularVelocity.x += 7; B.angularVelocity.z += 4; say(b.side ? '對手自己翻回來了' : '自己翻回來！'); continue; }   // 翻倒時：用鏟子把自己撐回來
         if (inRange(b, o, w)) {
           const r = new CANNON.Vec3(ax.z, 0, -ax.x), nf = o.S.noflip;
           O.velocity.y += 11 * nf; O.velocity.x += ax.x * 3.5; O.velocity.z += ax.z * 3.5; O.angularVelocity.x += r.x * 9 * nf; O.angularVelocity.z += r.z * 9 * nf;
-          b.wh = (b.wh || 0) + 1; damage(o, 7, b, null, B.position); spark(mid(), 18); shake(.35); say(o.S.noflip < 1 ? '長車身很難翻！' : '鏟飛！');
+          b.wh = (b.wh || 0) + 1; damage(o, 7, b, null, B.position); AU.play('clang', .6); spark(mid(), 18); shake(.35); say(o.S.noflip < 1 ? '長車身很難翻！' : '鏟飛！');
         }
       }
     }
@@ -116,15 +118,15 @@ function weapons(b, o, c, dt) {
         b.wh = (b.wh || 0) + 1;
         if (w.t === 'spinner') { const pw = 6 + w.spin * 13; O.velocity.x += d.x * pw; O.velocity.z += d.z * pw; O.velocity.y += 3 + w.spin * 3; O.angularVelocity.y += 9 * (Math.random() < .5 ? -1 : 1); B.velocity.x -= d.x * pw * .45; B.velocity.z -= d.z * pw * .45; damage(o, 5 + w.spin * 15, b, null, B.position); }
         else { O.velocity.y += (7 + w.spin * 6) * o.S.noflip; O.velocity.x += d.x * 3; O.velocity.z += d.z * 3; const r = new CANNON.Vec3(ax.z, 0, -ax.x); O.angularVelocity.x += r.x * 6; O.angularVelocity.z += r.z * 6; B.velocity.x -= d.x * 3; B.velocity.z -= d.z * 3; damage(o, 4 + w.spin * 11, b, null, B.position); }
-        spark(mid(), 26, 0xffe27a, 9); shake(.5); if (w.spin > .9) say(w.t === 'drum' ? '拋飛！' : '重擊！');
+        spark(mid(), 26, 0xffe27a, 9); shake(.5); AU.play('clang', .6 + w.spin * .35); if (w.spin > .9) say(w.t === 'drum' ? '拋飛！' : '重擊！');
         w.spin = .15; w.cd = .35;
       }
     }
     if (w.t === 'hammer') {
       const a = P.userData.a; a.rotation.x += ((w.cd > .75 ? .35 : -1.1) - a.rotation.x) * Math.min(1, dt * (w.cd > .75 ? 30 : 6));
       if (c.w && w.cd <= 0 && b.en >= 20) {
-        b.en -= 20; w.cd = 1.1; a.rotation.x = .35;
-        if (inRange(b, o, w)) { b.wh = (b.wh || 0) + 1; damage(o, 15, b, null, null, true); O.velocity.y -= 5; o.stun = .5; spark(new THREE.Vector3(O.position.x, .9, O.position.z), 20, 0xffffff, 7); shake(.45); say('重錘砸中！'); }
+        b.en -= 20; w.cd = 1.1; a.rotation.x = .35; AU.play('swing');
+        if (inRange(b, o, w)) { b.wh = (b.wh || 0) + 1; damage(o, 15, b, null, null, true); O.velocity.y -= 5; o.stun = .5; AU.play('thud'); spark(new THREE.Vector3(O.position.x, .9, O.position.z), 20, 0xffffff, 7); shake(.45); say('重錘砸中！'); }
       }
     }
   }
@@ -167,6 +169,7 @@ function rangeUI(b, o) {
     r.fill.material.opacity = hit ? (can ? .45 : .25) : .14; r.edge.material.opacity = hit ? 1 : .6;
     if (hit && can) ready = true;
   }
+  if (ready && !b.wasReady && state === 'play') AU.play('ready'); b.wasReady = ready;
   $('bW').classList.toggle('ready', ready && state === 'play');
 }
 
@@ -177,13 +180,13 @@ world.addEventListener('postStep', () => {
     const a = bots.find(b => b.body === c.bi), b = bots.find(x => x.body === c.bj);
     if (!a || !b) continue;
     a.lastBy = b; a.lastByT = simT; b.lastBy = a; b.lastByT = simT;
-    for (const [x, y] of [[a, b], [b, a]]) { const s = sideOf(x, y.body.position); if (x.S.spikes[s] && simT - (x.spkT || 0) > .5) { x.spkT = simT; damage(y, 4, x, '被尖刺板刺爛了！', x.body.position); spark(new THREE.Vector3(y.body.position.x, .5, y.body.position.z), 6, 0xff4d5a, 3); } }
+    for (const [x, y] of [[a, b], [b, a]]) { const s = sideOf(x, y.body.position); if (x.S.spikes[s] && simT - (x.spkT || 0) > .5) { x.spkT = simT; damage(y, 4, x, '被尖刺板刺爛了！', x.body.position); AU.play('spike'); spark(new THREE.Vector3(y.body.position.x, .5, y.body.position.z), 6, 0xff4d5a, 3); } }
     const v = Math.abs(c.getImpactVelocityAlongNormal());
     if (v < 5 || simT - lastBang < .25) continue;
     lastBang = simT;
     const hitter = a.body.velocity.length() > b.body.velocity.length() ? a : b, target = hitter === a ? b : a;
     const n = (v - 5) * 2.2 * (hitter.S.push * hitter.body.mass / 40);
-    damage(target, n, hitter, null, hitter.body.position); damage(hitter, n * .3, null, null, target.body.position);
+    damage(target, n, hitter, null, hitter.body.position); AU.play('hit', clamp(n / 25, .2, 1)); damage(hitter, n * .3, null, null, target.body.position);
     if (MX && MX.kind === 'tut' && hitter.side === 0) tutK |= 4;
     spark(new THREE.Vector3((a.body.position.x + b.body.position.x) / 2, .5, (a.body.position.z + b.body.position.z) / 2), 10, 0xffffff, 5); shake(.25);
   }
@@ -232,7 +235,7 @@ function hazards(dt) {
     plate.position.y += ((haz.plateT < .6 && haz.plateT > 0 ? .02 + Math.sin(T * 60) * .02 : .02) - plate.position.y) * .5;
     if (haz.plateT <= 0) {
       haz.plateT = 7; plate.position.y = .7;
-      for (const b of bots) { const p = b.body.position; if (Math.abs(p.x) < 1.4 && Math.abs(p.z) < 1.4 && p.y < 1.2) { b.body.velocity.y += 13; b.body.angularVelocity.x += (Math.random() - .5) * 12; b.body.angularVelocity.z += (Math.random() - .5) * 12; b.hz.plate++; hazHit(b, 6, 'plate'); say(b.side ? '推板把對手彈飛！' : '被推板彈飛！'); shake(.4); } }
+      for (const b of bots) { const p = b.body.position; if (Math.abs(p.x) < 1.4 && Math.abs(p.z) < 1.4 && p.y < 1.2) { b.body.velocity.y += 13; b.body.angularVelocity.x += (Math.random() - .5) * 12; b.body.angularVelocity.z += (Math.random() - .5) * 12; b.hz.plate++; hazHit(b, 6, 'plate'); AU.play('boing'); say(b.side ? '推板把對手彈飛！' : '被推板彈飛！'); shake(.4); } }
       spark(new THREE.Vector3(0, .3, 0), 16, 0xffd23f, 6);
     }
     plate.position.y += (.02 - plate.position.y) * Math.min(1, dt * 3);
@@ -243,18 +246,18 @@ function hazards(dt) {
     if (haz.hamPh > 0) {
       haz.hamPh -= dt * 1.6; const k = haz.hamPh > .75 ? (1 - haz.hamPh) / .25 : haz.hamPh / .75;
       hammer.rotation.x = k * 1.35;
-      if (haz.hamPh <= .75 && !haz.hit) { haz.hit = 1; shake(.6); spark(new THREE.Vector3(HZ.x, .4, HZ.z), 24, 0xffffff, 8);
+      if (haz.hamPh <= .75 && !haz.hit) { haz.hit = 1; shake(.6); AU.play('boom'); spark(new THREE.Vector3(HZ.x, .4, HZ.z), 24, 0xffffff, 8);
         for (const b of bots) { const p = b.body.position; if (Math.hypot(p.x - HZ.x, p.z - HZ.z) < HZ.r && p.y < 1.5) { b.hz.hammer++; hazHit(b, 22, 'hammer', '被大鐵錘砸爛了！', true); b.body.velocity.y -= 4; b.body.velocity.z += 6; say('大鐵錘砸中！'); } } }
       if (haz.hamPh <= 0) { haz.hamPh = 0; haz.hit = 0; hammer.rotation.x = 0; }
     }
     // 地刺：碰到扣血、往外彈，不會一直卡在上面
-    for (const b of bots) { const p = b.body.position; for (const [x, z] of SP) if (Math.hypot(p.x - x, p.z - z) < 1.6 && p.y < 1) { if (b.spikeCd <= 0) { b.hz.spike += 3; hazHit(b, 3, 'spike', '被地刺戳爛了！'); const dx = p.x - x, dz = p.z - z, L = Math.hypot(dx, dz) || 1; b.body.velocity.y += 5; b.body.velocity.x += dx / L * 3; b.body.velocity.z += dz / L * 3; b.spikeCd = .5; spark(new THREE.Vector3(p.x, .3, p.z), 8, 0xff4d5a, 4); } } }
+    for (const b of bots) { const p = b.body.position; for (const [x, z] of SP) if (Math.hypot(p.x - x, p.z - z) < 1.6 && p.y < 1) { if (b.spikeCd <= 0) { b.hz.spike += 3; hazHit(b, 3, 'spike', '被地刺戳爛了！'); AU.play('spike'); const dx = p.x - x, dz = p.z - z, L = Math.hypot(dx, dz) || 1; b.body.velocity.y += 5; b.body.velocity.x += dx / L * 3; b.body.velocity.z += dz / L * 3; b.spikeCd = .5; spark(new THREE.Vector3(p.x, .3, p.z), 8, 0xff4d5a, 4); } } }
   }
   if (curAr === 'forge') {
     // 噴火口：兩組輪流，噴之前 1 秒會發紅
     for (let gi = 0; gi < 2; gi++) {
       haz.v[gi] -= dt;
-      if (haz.v[gi] <= 0 && haz.vf[gi] <= 0) { haz.vf[gi] = 1.4; haz.vid[gi] = Math.random(); }
+      if (haz.v[gi] <= 0 && haz.vf[gi] <= 0) { haz.vf[gi] = 1.4; haz.vid[gi] = Math.random(); AU.play('burn'); }
       if (haz.vf[gi] > 0) { haz.vf[gi] -= dt; if (haz.vf[gi] <= 0) haz.v[gi] = 6; }
     }
     VENT.forEach(([x, z, gi], i) => {
@@ -269,9 +272,9 @@ function hazards(dt) {
     // 熔岩溝：掉進邊緣就一直燙，還會被彈回場中
     lavaM.map.offset.x += dt * .03; lavaM.map.offset.y += dt * .02;
     for (const b of bots) { const p = b.body.position; if ((Math.abs(p.x) > A - LV || Math.abs(p.z) > A - LV) && p.y < .9 && b.lavaCd <= 0) {
-      b.lavaCd = .5; b.hz.lava += 4; hazHit(b, 4, 'lava', '掉進熔岩溝燒壞了！');
+      b.lavaCd = .5; b.hz.lava += 4; hazHit(b, 4, 'lava', '掉進熔岩溝燒壞了！'); AU.play('sizzle');
       const L = Math.hypot(p.x, p.z) || 1; b.body.velocity.x -= p.x / L * 4; b.body.velocity.z -= p.z / L * 4; b.body.velocity.y += 3; spark(new THREE.Vector3(p.x, .3, p.z), 10, 0xff6a00, 4);
       if (simT - (b.lavaSay || -9) > 2) { b.lavaSay = simT; say(b.side ? '對手掉進熔岩溝！' : '掉進熔岩溝！'); } } }
   }
-  if (curAr === 'ice') for (const b of bots) if (b.alive && b.body.position.y < -.7) { b.pit = 1; ko(b, '掉進冰窟窿了！'); }
+  if (curAr === 'ice') for (const b of bots) if (b.alive && b.body.position.y < -.7) { b.pit = 1; AU.play('fall'); ko(b, '掉進冰窟窿了！'); }
 }

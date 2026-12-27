@@ -206,6 +206,7 @@ h3{margin:14px 0 6px;font-size:14px;opacity:.7;font-weight:700}
 <div id="top" hidden><div class="ttl" id="ttl">主線</div><div class="money">廢鐵 <b id="money">0</b></div><button id="menuB" aria-label="選單">≡</button></div>
 <div id="menu" hidden>
   <button data-m="quest">新手任務</button>
+  <button data-m="mute" id="muteB">音效：開</button>
   <button data-m="tut">重打教學戰</button>
   <button data-m="reset">重置所有進度</button>
 </div>
@@ -639,6 +640,79 @@ function spark(p, n = 14, col = 0xffd23f, sp = 7) { for (let i = 0; i < n; i++) 
 let shakeA = 0; const shake = a => { shakeA = Math.max(shakeA, a); };
 let sayT = 0; function say(t) { $('say').textContent = t; $('say').style.opacity = 1; sayT = 1.4; }
 
+// ---------- 音效（全部用程式合成，不用音檔） ----------
+const AU = (() => {
+  let ctx = null, master = null, nbuf = null, muted = false, lastT = {};
+  try { muted = localStorage.getItem('scrap_mute') === '1'; } catch (e) { }
+  function init() {
+    if (ctx) { if (ctx.state !== 'running') ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : .8;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
+    master.connect(comp); comp.connect(ctx.destination);
+    nbuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    // iOS：第一次觸控時放一個無聲的音，讓聲音通道打開
+    const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0);
+  }
+  const ok = () => ctx && ctx.state === 'running' && !muted;
+  const T = () => ctx.currentTime;
+  function env(g, t, a, peak, d) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, peak), t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
+  function tone(type, f0, f1, dur, vol, dl = 0, a = .005) {
+    const t = T() + dl, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur);
+    env(g, t, a, vol, dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + a + dur + .05);
+  }
+  function noise(dur, vol, ft, f0, f1, q = 1, dl = 0, a = .003) {
+    const t = T() + dl, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = nbuf; s.loop = true; f.type = ft; f.Q.value = q; f.frequency.setValueAtTime(f0, t); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    env(g, t, a, vol, dur); s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + a + dur + .05);
+  }
+  // 同一種聲音太密集就跳過，避免糊成一團
+  const gate = (n, ms) => { const now = performance.now(); if (now - (lastT[n] || 0) < ms) return false; lastT[n] = now; return true; };
+  const SFX = {
+    click: () => { tone('square', 900, 700, .04, .14); },
+    tab: () => { tone('triangle', 520, 780, .06, .12); },
+    coin: () => { tone('square', 988, 988, .06, .1); tone('square', 1319, 1319, .18, .1, .07); },
+    ready: () => { tone('sine', 1400, 1800, .06, .14); },
+    horn: () => { tone('sawtooth', 220, 220, .5, .18, 0, .02); tone('sawtooth', 277, 277, .5, .14, 0, .02); tone('sawtooth', 330, 330, .5, .12, 0, .02); noise(.6, .08, 'bandpass', 2000, 800, .8); },
+    hit: k => { if (!gate('hit', 60)) return; tone('sine', 140 * (1.2 - k * .3), 45, .18 + k * .12, .35 * k + .1); noise(.08 + k * .1, .25 * k + .08, 'lowpass', 3000, 400); tone('square', 600 + Math.random() * 400, 300, .05, .05 * k); },
+    clang: k => { if (!gate('clang', 50)) return; const f = 700 + Math.random() * 500; tone('square', f, f * .7, .25, .12 * k); tone('triangle', f * 1.51, f * 1.2, .35, .1 * k); noise(.15, .3 * k, 'highpass', 4000, 2000); tone('sine', 120, 50, .2, .3 * k); },
+    flip: () => { noise(.18, .45, 'bandpass', 1800, 600, 1); tone('square', 180, 90, .08, .1); },
+    swing: () => { noise(.22, .5, 'bandpass', 500, 1600, 1.2); },
+    thud: () => { tone('sine', 110, 35, .35, .55); noise(.2, .3, 'lowpass', 1200, 200); tone('square', 420, 300, .12, .06, .02); },
+    crunch: () => { noise(.35, .45, 'bandpass', 2500, 500, 1.5); tone('sawtooth', 300, 60, .3, .15); for (let i = 0; i < 5; i++) tone('square', 1200 + Math.random() * 1500, 800, .03, .05, .08 + i * .07); },
+    spike: () => { if (!gate('spike', 120)) return; tone('square', 1600, 900, .05, .08); noise(.07, .15, 'highpass', 3000, 3000); },
+    boing: () => { tone('sine', 180, 520, .25, .3); noise(.12, .2, 'lowpass', 900, 300); },
+    boom: () => { tone('sine', 90, 28, .7, .7); noise(.7, .5, 'lowpass', 2000, 120); },
+    dash: () => { noise(.3, .65, 'bandpass', 400, 2500, 1); tone('sawtooth', 90, 180, .25, .08); },
+    skid: () => { if (!gate('skid', 180)) return; noise(.18, .3, 'bandpass', 2600, 2200, 3); },
+    sizzle: () => { if (!gate('sizzle', 250)) return; noise(.4, .18, 'highpass', 5000, 3000, .7); tone('sine', 80, 60, .2, .1); },
+    fall: () => { tone('sine', 900, 120, .9, .2); noise(.6, .25, 'lowpass', 800, 150, 1, .7); },
+    ko: () => { SFX.boom(); noise(2.2, .14, 'bandpass', 900, 1400, .5, .15, .4); },
+    star: i => { const f = [1047, 1319, 1568][i] || 1568; tone('square', f, f, .2, .1); tone('sine', f * 2, f * 2, .3, .05); },
+    win: () => { [523, 659, 784, 1047].forEach((f, i) => tone('square', f, f, i === 3 ? .5 : .12, .1, i * .12)); },
+    lose: () => { [392, 330, 262].forEach((f, i) => tone('triangle', f, f * .97, .3, .14, i * .22)); },
+    burn: () => { if (!gate('burn', 900)) return; noise(1.3, .5, 'bandpass', 500, 1200, .5, 0, .08); }
+  };
+  function play(n, k = 1) { if (!ok() || !SFX[n]) return; try { SFX[n](k); } catch (e) { } }
+  // 持續的聲音：引擎、旋轉刀
+  const loops = [];
+  function loop(kind) {
+    if (!ctx) return null;
+    const g = ctx.createGain(); g.gain.value = 0; g.connect(master);
+    const o = ctx.createOscillator(), f = ctx.createBiquadFilter();
+    if (kind === 'engine') { o.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 380; }
+    else { o.type = 'sawtooth'; f.type = 'bandpass'; f.Q.value = 3; f.frequency.value = 1500; }
+    o.frequency.value = 60; o.connect(f); f.connect(g); o.start();
+    const L = { set(freq, vol) { const t = T(); o.frequency.setTargetAtTime(freq, t, .05); if (kind !== 'engine') f.frequency.setTargetAtTime(freq * 2.2, t, .05); g.gain.setTargetAtTime(muted ? 0 : vol, t, .06); }, stop() { try { g.gain.setTargetAtTime(0, T(), .05); o.stop(T() + .3); } catch (e) { } } };
+    loops.push(L); return L;
+  }
+  function stopLoops() { while (loops.length) loops.pop().stop(); }
+  function setMute(m) { muted = m; try { localStorage.setItem('scrap_mute', m ? '1' : '0'); } catch (e) { } if (master) master.gain.value = m ? 0 : .8; }
+  for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, init, { passive: true });
+  return { init, play, loop, stopLoops, setMute, get muted() { return muted; } };
+})();
+
 // ---------- 輸入 ----------
 const inp = { x: 0, y: 0, w: 0, d: 0, s: 0 }, keys = {};
 addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; });
@@ -658,7 +732,7 @@ function readPlayer() {
 
 // ---------- 比賽狀態 ----------
 let bots = [], T = 0, state = 'menu', haz = {}, slow = 0, endWhy = '', winner = null, simT = 0, lastBang = -1, MX = null, introT = 0, tutS = 0, tutK = 0;
-function clearBots() { for (const b of bots) { world.removeBody(b.body); scene.remove(b.g); } bots = []; for (const d of debris) scene.remove(d.m); debris.length = 0; }
+function clearBots() { AU.stopLoops(); for (const b of bots) { world.removeBody(b.body); scene.remove(b.g); } bots = []; for (const d of debris) scene.remove(d.m); debris.length = 0; }
 
 // 傷害：先看從哪一面被打，那一面有零件就由零件先吃一部分
 const blame = b => b.lastBy && simT - b.lastByT < 3 ? b.lastBy : null;   // 陷阱傷害：3 秒內碰過他的對手算分
@@ -687,15 +761,16 @@ function breakPart(b, m) {
     debris.push({ m: vis, v: new THREE.Vector3(out.x * 4 + (Math.random() - .5) * 2, 5 + Math.random() * 2, out.z * 4 + (Math.random() - .5) * 2), w: new THREE.Vector3(Math.random() * 8 - 4, Math.random() * 8 - 4, Math.random() * 8 - 4), t: 3.5 });
     spark(vis.getWorldPosition(new THREE.Vector3()), 22, 0xffffff, 8); spark(vis.getWorldPosition(new THREE.Vector3()), 10, 0x777777, 3);
   }
+  for (const w of b.wpn) if (w.m === m && w.snd) w.snd.stop();
   b.wpn = b.wpn.filter(w => w.m !== m);
   if (p.t === 'spikes') delete b.S.spikes[m];
   if (p.t === 'thrust') b.S.thrust = Math.max(0, b.S.thrust - 1);
   const isW = PT[p.t].wpn;
   say(b.side ? (isW ? '打爛對手的武器！' : '打爛對手的' + PT[p.t].n + '！') : '你的' + PT[p.t].n + '被打爛了！');
-  shake(.5);
+  shake(.5); AU.play('crunch');
   if (b.side === 0) $('bW').classList.toggle('off', !b.wpn.length);
 }
-function ko(b, why) { if (state !== 'play') return; b.alive = false; winner = bots.find(x => x !== b); endWhy = why; state = 'ko'; slow = 1.4; say(MX.kind === 'tut' ? '擊倒！' : b.side ? '擊倒！' : '被擊倒了…'); }
+function ko(b, why) { if (state !== 'play') return; b.alive = false; winner = bots.find(x => x !== b); endWhy = why; state = 'ko'; slow = 1.4; AU.play('ko'); say(MX.kind === 'tut' ? '擊倒！' : b.side ? '擊倒！' : '被擊倒了…'); }
 
 // 駕駛：搖桿方向 = 畫面方向；車子自己轉過去再往前開
 function drive(b, c, dt) {
@@ -703,6 +778,7 @@ function drive(b, c, dt) {
   const grounded = u.y > .55 && B.position.y < h / 2 + .45 && B.position.y > -.3 && b.stun <= 0;
   const drift = c.s && b.en > 2;
   if (drift) b.en -= 22 * dt;
+  if (drift && b.side === 0 && Math.hypot(B.velocity.x, B.velocity.z) > 4) AU.play('skid');
   const mag = Math.min(1, Math.hypot(c.x, c.y));
   if (grounded) {
     const yaw = Math.atan2(f.x, f.z); let wv = 0;
@@ -722,7 +798,7 @@ function drive(b, c, dt) {
   for (const p of Object.values(b.g.userData.parts)) if (p.userData.fl) p.userData.fl.material.opacity = b.boost > 0 ? .9 : mag > .5 ? .35 : 0;
   if (c.d && b.cdD <= 0 && b.en >= 30 && grounded) {
     const k = 11 * (1 + b.S.thrust * .4) * (b.parts.front && !b.parts.front.dead && b.parts.front.t === 'plow' ? 1.25 : 1);
-    b.en -= 30; b.cdD = .8; b.boost = .35; b.dashes = (b.dashes || 0) + 1; B.velocity.x += f.x * k; B.velocity.z += f.z * k; spark(new THREE.Vector3(B.position.x - f.x, .2, B.position.z - f.z), 8, 0x2fd4ff, 4);
+    b.en -= 30; b.cdD = .8; b.boost = .35; AU.play('dash'); b.dashes = (b.dashes || 0) + 1; B.velocity.x += f.x * k; B.velocity.z += f.z * k; spark(new THREE.Vector3(B.position.x - f.x, .2, B.position.z - f.z), 8, 0x2fd4ff, 4);
   }
   return grounded;
 }
@@ -737,12 +813,12 @@ function weapons(b, o, c, dt) {
     if (w.t === 'flipper') {
       const f = P.userData.f; f.rotation.x += ((w.cd > .9 ? -1.1 : .28) - f.rotation.x) * Math.min(1, dt * 18);
       if (c.w && w.cd <= 0 && b.en >= 22) {
-        b.en -= 22; w.cd = 1.2; f.rotation.x = -1.1;
+        b.en -= 22; w.cd = 1.2; f.rotation.x = -1.1; AU.play('flip');
         if (up.y < .3) { B.velocity.y += 7; B.angularVelocity.x += 7; B.angularVelocity.z += 4; say(b.side ? '對手自己翻回來了' : '自己翻回來！'); continue; }   // 翻倒時：用鏟子把自己撐回來
         if (inRange(b, o, w)) {
           const r = new CANNON.Vec3(ax.z, 0, -ax.x), nf = o.S.noflip;
           O.velocity.y += 11 * nf; O.velocity.x += ax.x * 3.5; O.velocity.z += ax.z * 3.5; O.angularVelocity.x += r.x * 9 * nf; O.angularVelocity.z += r.z * 9 * nf;
-          b.wh = (b.wh || 0) + 1; damage(o, 7, b, null, B.position); spark(mid(), 18); shake(.35); say(o.S.noflip < 1 ? '長車身很難翻！' : '鏟飛！');
+          b.wh = (b.wh || 0) + 1; damage(o, 7, b, null, B.position); AU.play('clang', .6); spark(mid(), 18); shake(.35); say(o.S.noflip < 1 ? '長車身很難翻！' : '鏟飛！');
         }
       }
     }
@@ -756,15 +832,15 @@ function weapons(b, o, c, dt) {
         b.wh = (b.wh || 0) + 1;
         if (w.t === 'spinner') { const pw = 6 + w.spin * 13; O.velocity.x += d.x * pw; O.velocity.z += d.z * pw; O.velocity.y += 3 + w.spin * 3; O.angularVelocity.y += 9 * (Math.random() < .5 ? -1 : 1); B.velocity.x -= d.x * pw * .45; B.velocity.z -= d.z * pw * .45; damage(o, 5 + w.spin * 15, b, null, B.position); }
         else { O.velocity.y += (7 + w.spin * 6) * o.S.noflip; O.velocity.x += d.x * 3; O.velocity.z += d.z * 3; const r = new CANNON.Vec3(ax.z, 0, -ax.x); O.angularVelocity.x += r.x * 6; O.angularVelocity.z += r.z * 6; B.velocity.x -= d.x * 3; B.velocity.z -= d.z * 3; damage(o, 4 + w.spin * 11, b, null, B.position); }
-        spark(mid(), 26, 0xffe27a, 9); shake(.5); if (w.spin > .9) say(w.t === 'drum' ? '拋飛！' : '重擊！');
+        spark(mid(), 26, 0xffe27a, 9); shake(.5); AU.play('clang', .6 + w.spin * .35); if (w.spin > .9) say(w.t === 'drum' ? '拋飛！' : '重擊！');
         w.spin = .15; w.cd = .35;
       }
     }
     if (w.t === 'hammer') {
       const a = P.userData.a; a.rotation.x += ((w.cd > .75 ? .35 : -1.1) - a.rotation.x) * Math.min(1, dt * (w.cd > .75 ? 30 : 6));
       if (c.w && w.cd <= 0 && b.en >= 20) {
-        b.en -= 20; w.cd = 1.1; a.rotation.x = .35;
-        if (inRange(b, o, w)) { b.wh = (b.wh || 0) + 1; damage(o, 15, b, null, null, true); O.velocity.y -= 5; o.stun = .5; spark(new THREE.Vector3(O.position.x, .9, O.position.z), 20, 0xffffff, 7); shake(.45); say('重錘砸中！'); }
+        b.en -= 20; w.cd = 1.1; a.rotation.x = .35; AU.play('swing');
+        if (inRange(b, o, w)) { b.wh = (b.wh || 0) + 1; damage(o, 15, b, null, null, true); O.velocity.y -= 5; o.stun = .5; AU.play('thud'); spark(new THREE.Vector3(O.position.x, .9, O.position.z), 20, 0xffffff, 7); shake(.45); say('重錘砸中！'); }
       }
     }
   }
@@ -807,6 +883,7 @@ function rangeUI(b, o) {
     r.fill.material.opacity = hit ? (can ? .45 : .25) : .14; r.edge.material.opacity = hit ? 1 : .6;
     if (hit && can) ready = true;
   }
+  if (ready && !b.wasReady && state === 'play') AU.play('ready'); b.wasReady = ready;
   $('bW').classList.toggle('ready', ready && state === 'play');
 }
 
@@ -817,13 +894,13 @@ world.addEventListener('postStep', () => {
     const a = bots.find(b => b.body === c.bi), b = bots.find(x => x.body === c.bj);
     if (!a || !b) continue;
     a.lastBy = b; a.lastByT = simT; b.lastBy = a; b.lastByT = simT;
-    for (const [x, y] of [[a, b], [b, a]]) { const s = sideOf(x, y.body.position); if (x.S.spikes[s] && simT - (x.spkT || 0) > .5) { x.spkT = simT; damage(y, 4, x, '被尖刺板刺爛了！', x.body.position); spark(new THREE.Vector3(y.body.position.x, .5, y.body.position.z), 6, 0xff4d5a, 3); } }
+    for (const [x, y] of [[a, b], [b, a]]) { const s = sideOf(x, y.body.position); if (x.S.spikes[s] && simT - (x.spkT || 0) > .5) { x.spkT = simT; damage(y, 4, x, '被尖刺板刺爛了！', x.body.position); AU.play('spike'); spark(new THREE.Vector3(y.body.position.x, .5, y.body.position.z), 6, 0xff4d5a, 3); } }
     const v = Math.abs(c.getImpactVelocityAlongNormal());
     if (v < 5 || simT - lastBang < .25) continue;
     lastBang = simT;
     const hitter = a.body.velocity.length() > b.body.velocity.length() ? a : b, target = hitter === a ? b : a;
     const n = (v - 5) * 2.2 * (hitter.S.push * hitter.body.mass / 40);
-    damage(target, n, hitter, null, hitter.body.position); damage(hitter, n * .3, null, null, target.body.position);
+    damage(target, n, hitter, null, hitter.body.position); AU.play('hit', clamp(n / 25, .2, 1)); damage(hitter, n * .3, null, null, target.body.position);
     if (MX && MX.kind === 'tut' && hitter.side === 0) tutK |= 4;
     spark(new THREE.Vector3((a.body.position.x + b.body.position.x) / 2, .5, (a.body.position.z + b.body.position.z) / 2), 10, 0xffffff, 5); shake(.25);
   }
@@ -872,7 +949,7 @@ function hazards(dt) {
     plate.position.y += ((haz.plateT < .6 && haz.plateT > 0 ? .02 + Math.sin(T * 60) * .02 : .02) - plate.position.y) * .5;
     if (haz.plateT <= 0) {
       haz.plateT = 7; plate.position.y = .7;
-      for (const b of bots) { const p = b.body.position; if (Math.abs(p.x) < 1.4 && Math.abs(p.z) < 1.4 && p.y < 1.2) { b.body.velocity.y += 13; b.body.angularVelocity.x += (Math.random() - .5) * 12; b.body.angularVelocity.z += (Math.random() - .5) * 12; b.hz.plate++; hazHit(b, 6, 'plate'); say(b.side ? '推板把對手彈飛！' : '被推板彈飛！'); shake(.4); } }
+      for (const b of bots) { const p = b.body.position; if (Math.abs(p.x) < 1.4 && Math.abs(p.z) < 1.4 && p.y < 1.2) { b.body.velocity.y += 13; b.body.angularVelocity.x += (Math.random() - .5) * 12; b.body.angularVelocity.z += (Math.random() - .5) * 12; b.hz.plate++; hazHit(b, 6, 'plate'); AU.play('boing'); say(b.side ? '推板把對手彈飛！' : '被推板彈飛！'); shake(.4); } }
       spark(new THREE.Vector3(0, .3, 0), 16, 0xffd23f, 6);
     }
     plate.position.y += (.02 - plate.position.y) * Math.min(1, dt * 3);
@@ -883,18 +960,18 @@ function hazards(dt) {
     if (haz.hamPh > 0) {
       haz.hamPh -= dt * 1.6; const k = haz.hamPh > .75 ? (1 - haz.hamPh) / .25 : haz.hamPh / .75;
       hammer.rotation.x = k * 1.35;
-      if (haz.hamPh <= .75 && !haz.hit) { haz.hit = 1; shake(.6); spark(new THREE.Vector3(HZ.x, .4, HZ.z), 24, 0xffffff, 8);
+      if (haz.hamPh <= .75 && !haz.hit) { haz.hit = 1; shake(.6); AU.play('boom'); spark(new THREE.Vector3(HZ.x, .4, HZ.z), 24, 0xffffff, 8);
         for (const b of bots) { const p = b.body.position; if (Math.hypot(p.x - HZ.x, p.z - HZ.z) < HZ.r && p.y < 1.5) { b.hz.hammer++; hazHit(b, 22, 'hammer', '被大鐵錘砸爛了！', true); b.body.velocity.y -= 4; b.body.velocity.z += 6; say('大鐵錘砸中！'); } } }
       if (haz.hamPh <= 0) { haz.hamPh = 0; haz.hit = 0; hammer.rotation.x = 0; }
     }
     // 地刺：碰到扣血、往外彈，不會一直卡在上面
-    for (const b of bots) { const p = b.body.position; for (const [x, z] of SP) if (Math.hypot(p.x - x, p.z - z) < 1.6 && p.y < 1) { if (b.spikeCd <= 0) { b.hz.spike += 3; hazHit(b, 3, 'spike', '被地刺戳爛了！'); const dx = p.x - x, dz = p.z - z, L = Math.hypot(dx, dz) || 1; b.body.velocity.y += 5; b.body.velocity.x += dx / L * 3; b.body.velocity.z += dz / L * 3; b.spikeCd = .5; spark(new THREE.Vector3(p.x, .3, p.z), 8, 0xff4d5a, 4); } } }
+    for (const b of bots) { const p = b.body.position; for (const [x, z] of SP) if (Math.hypot(p.x - x, p.z - z) < 1.6 && p.y < 1) { if (b.spikeCd <= 0) { b.hz.spike += 3; hazHit(b, 3, 'spike', '被地刺戳爛了！'); AU.play('spike'); const dx = p.x - x, dz = p.z - z, L = Math.hypot(dx, dz) || 1; b.body.velocity.y += 5; b.body.velocity.x += dx / L * 3; b.body.velocity.z += dz / L * 3; b.spikeCd = .5; spark(new THREE.Vector3(p.x, .3, p.z), 8, 0xff4d5a, 4); } } }
   }
   if (curAr === 'forge') {
     // 噴火口：兩組輪流，噴之前 1 秒會發紅
     for (let gi = 0; gi < 2; gi++) {
       haz.v[gi] -= dt;
-      if (haz.v[gi] <= 0 && haz.vf[gi] <= 0) { haz.vf[gi] = 1.4; haz.vid[gi] = Math.random(); }
+      if (haz.v[gi] <= 0 && haz.vf[gi] <= 0) { haz.vf[gi] = 1.4; haz.vid[gi] = Math.random(); AU.play('burn'); }
       if (haz.vf[gi] > 0) { haz.vf[gi] -= dt; if (haz.vf[gi] <= 0) haz.v[gi] = 6; }
     }
     VENT.forEach(([x, z, gi], i) => {
@@ -909,11 +986,11 @@ function hazards(dt) {
     // 熔岩溝：掉進邊緣就一直燙，還會被彈回場中
     lavaM.map.offset.x += dt * .03; lavaM.map.offset.y += dt * .02;
     for (const b of bots) { const p = b.body.position; if ((Math.abs(p.x) > A - LV || Math.abs(p.z) > A - LV) && p.y < .9 && b.lavaCd <= 0) {
-      b.lavaCd = .5; b.hz.lava += 4; hazHit(b, 4, 'lava', '掉進熔岩溝燒壞了！');
+      b.lavaCd = .5; b.hz.lava += 4; hazHit(b, 4, 'lava', '掉進熔岩溝燒壞了！'); AU.play('sizzle');
       const L = Math.hypot(p.x, p.z) || 1; b.body.velocity.x -= p.x / L * 4; b.body.velocity.z -= p.z / L * 4; b.body.velocity.y += 3; spark(new THREE.Vector3(p.x, .3, p.z), 10, 0xff6a00, 4);
       if (simT - (b.lavaSay || -9) > 2) { b.lavaSay = simT; say(b.side ? '對手掉進熔岩溝！' : '掉進熔岩溝！'); } } }
   }
-  if (curAr === 'ice') for (const b of bots) if (b.alive && b.body.position.y < -.7) { b.pit = 1; ko(b, '掉進冰窟窿了！'); }
+  if (curAr === 'ice') for (const b of bots) if (b.alive && b.body.position.y < -.7) { b.pit = 1; AU.play('fall'); ko(b, '掉進冰窟窿了！'); }
 }
 
 // ---------- 上場前檢查 ----------
@@ -951,6 +1028,7 @@ function startMatch(cfg) {
   const a = makeBot(ob, 1, on, { col: ocol, hp: cfg.kind === 'tut' ? .5 : 1 });
   a.ai = { jx: 0, jy: 0, react: .6, sk, st };
   bots = [p, a]; buildRange(p);
+  p.snd = AU.loop('engine'); for (const b of bots) for (const w of b.wpn) if (w.t === 'spinner' || w.t === 'drum') w.snd = AU.loop('spin');
   $('n0').textContent = '你・' + CH[sp.ch].n; $('n1').textContent = on + '・' + CH[ob.ch].n;
   buildMini();
   T = 120; haz = { plateT: 5, hamT: 7, hamPh: 0, hit: 0, v: [3, 6], vf: [0, 0], vid: [0, 0] }; slow = 0; winner = null; simT = 0; lastBang = -1;
@@ -1068,7 +1146,7 @@ function endMatch(byKO) {
     out.dmg = dm;
     if (dm.length) out.btn.push(['去機器人看看', () => toMenu('bot')]);
   }
-  save(); lastRes = out; showRes(out);
+  AU.stopLoops(); save(); lastRes = out; showRes(out);
 }
 function showRes(out) {
   const r = out.r, k = MX.kind;
@@ -1085,7 +1163,9 @@ function showRes(out) {
   if (out.lines.length) h += `<h3>獲得</h3>` + out.lines.map(l => `<div class="row"><span>${l}</span></div>`).join('');
   if (out.dmg && out.dmg.length) h += `<h3>損傷（會自己慢慢修好）</h3>` + out.dmg.map(l => `<div class="row"><span>${l}</span></div>`).join('');
   h += out.btn.map((b, i) => `<button class="go${i ? ' alt' : ''}" data-i="${i}">${b[0]}</button>`).join('');
-  $('resC').innerHTML = h; $('res').hidden = false; $('ctl').hidden = true; $('tip').hidden = true; $('skip').hidden = true;
+  $('resC').innerHTML = h; $('res').hidden = false;
+  AU.play(k === 'chal' ? (out.chalOk ? 'win' : 'lose') : r.win ? 'win' : 'lose');
+  if (out.stars) out.stars.forEach((g, i) => { if (g) setTimeout(() => AU.play('star', i), 650 + i * 220); }); $('ctl').hidden = true; $('tip').hidden = true; $('skip').hidden = true;
   $('resC').onclick = e => { const t = e.target.closest('[data-i]'); if (t) { $('res').hidden = true; out.btn[+t.dataset.i][1](); } };
 }
 
@@ -1108,7 +1188,9 @@ function toMenu(t) {
   $('ttl').textContent = TTL[tab];
   showView('menu'); render(); refreshDots();
 }
-$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) toMenu(b.dataset.t); });
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { AU.play('tab'); toMenu(b.dataset.t); } });
+// 介面按鈕的點擊聲
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.closest('#tabs') && !b.disabled) AU.play(b.dataset.bp || b.dataset.bo || b.dataset.q || b.dataset.ms ? 'coin' : 'click'); }, true);
 function render() {
   $('money').textContent = SV.money;
   if (tab === 'main') renderMain();
@@ -1358,6 +1440,7 @@ $('menuB').onclick = () => { $('menu').hidden = !$('menu').hidden; };
 $('menu').addEventListener('click', e => {
   const m = e.target.dataset.m; if (!m) return; $('menu').hidden = true;
   if (m === 'quest') { toMenu('main'); setTimeout(() => { const q = $('qbox'); if (q) q.scrollIntoView({ block: 'start' }); else toast('新手任務都完成了'); }, 0); }
+  if (m === 'mute') { AU.setMute(!AU.muted); e.target.textContent = '音效：' + (AU.muted ? '關' : '開'); toast(AU.muted ? '音效關了' : '音效開了'); return; }
   if (m === 'tut') startMatch({ kind: 'tut', ar: 'scrap' });
   if (m === 'reset') {
     $('dlgC').innerHTML = `<h2>重置所有進度？</h2><div class="muted">廢鐵、零件、機器人、主線進度都會清空，沒辦法復原。</div><button class="go" id="rsY" style="background:var(--r);color:#fff">確定重置</button><button class="go alt" id="rsN">取消</button>`;
@@ -1385,7 +1468,7 @@ function frame(nowT) {
   requestAnimationFrame(frame);
   let dt = Math.min(.05, (nowT - last) / 1000); last = nowT;
   if (slow > 0) { slow -= dt; dt *= .3; if (slow <= 0 && state === 'ko') finish(); }
-  if (state === 'intro') { introT -= dt; if (introT <= 0) { state = 'play'; $('vs').hidden = true; say('開打！'); } }
+  if (state === 'intro') { introT -= dt; if (introT <= 0) { state = 'play'; $('vs').hidden = true; say('開打！'); AU.play('horn'); } }
   if (state === 'play' || state === 'ko') { acc += dt; while (acc >= STEP && (state === 'play' || state === 'ko')) { acc -= STEP; tick(STEP); } }
   for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.t -= dt; s.v.y -= 20 * dt; s.m.position.addScaledVector(s.v, dt); if (s.t <= 0 || s.m.position.y < -2) { scene.remove(s.m); s.m.material.dispose(); sparks.splice(i, 1); } }
   for (let i = debris.length - 1; i >= 0; i--) { const d = debris[i]; d.t -= dt; d.v.y -= 20 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; d.m.rotation.z += d.w.z * dt;
@@ -1444,12 +1527,15 @@ function ui() {
   const ft = bots.find(b => b.flipT > 0); $('flip').textContent = ft ? (ft.side ? '對手' : '你') + '翻倒了 ' + Math.ceil(10 - ft.flipT) : '';
   if (++miniK % 6 === 0) miniUI();
   rangeUI(bots[0], bots[1]);
+  const P = bots[0], sp = Math.hypot(P.body.velocity.x, P.body.velocity.z);
+  if (P.snd) P.snd.set(42 + sp * 7 + (P.boost > 0 ? 30 : 0), P.alive && state === 'play' ? .05 + Math.min(.07, sp * .008) : 0);
+  for (const b of bots) for (const w of b.wpn) if (w.snd) w.snd.set((w.t === 'drum' ? 70 : 110) + w.spin * (w.t === 'drum' ? 260 : 480), b.alive && state === 'play' ? w.spin * (b.side ? .035 : .055) : 0);
 }
-unlockArenas(); save();
+unlockArenas(); save(); $('muteB').textContent = '音效：' + (AU.muted ? '關' : '開');
 $('load').remove();
 if (!SV.tut) startMatch({ kind: 'tut', ar: 'scrap' }); else toMenu('main');
 requestAnimationFrame(frame);
-window.__scrap = { DBG, cam, R, scene, get SV() { return SV; }, get state() { return state; }, get bots() { return bots; }, startMatch, openPre, toMenu, save, ko, judge, damage, breakPart, canGo, itemHP, botHP };
+window.__scrap = { AU, DBG, cam, R, scene, get SV() { return SV; }, get state() { return state; }, get bots() { return bots; }, startMatch, openPre, toMenu, save, ko, judge, damage, breakPart, canGo, itemHP, botHP };
 }
 </script>
 <script>

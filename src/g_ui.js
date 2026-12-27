@@ -263,14 +263,16 @@ function openArena(k) {
 
 // ---------- 工坊分頁 ----------
 let shopSub = 'shop';
+// 買得起：黃色「買 X 廢鐵」；買不起：灰色寫還差多少
+const buyBtn = (attr, price) => SV.money >= price ? `<button class="sbtn" ${attr}>買 ${price} 廢鐵</button>` : `<button class="sbtn need" disabled>還差 ${price - SV.money} 廢鐵<small>售價 ${price}</small></button>`;
 function renderShop() {
   let h = `<div class="sub">${[['shop', '商店'], ['inv', '倉庫'], ['res', '研究'], ['sal', '拆解']].map(([k, n]) => `<button class="${k === shopSub ? 'sel' : ''}${k === 'res' || k === 'sal' ? ' soon' : ''}" data-sub="${k}">${n}</button>`).join('')}</div>`;
   if (shopSub === 'shop') {
     h += `<h3>零件（一次買一個，可以裝在任何一台車上）</h3><div class="shop">`;
-    for (const [k, p] of Object.entries(PT)) { if (k === 'none') continue; const n = SV.inv.filter(x => x.t === k).length; h += `<div class="it"><b>${p.n}</b><small>${p.d}</small><small>${p.w} 公斤・耐久 ${PHP(k)}・裝在${p.at.map(m => MN[m]).join('、')}</small><small>擁有 ${n} 個</small><button class="sbtn" data-bp="${k}" ${SV.money >= p.price ? '' : 'disabled'}>買 ${p.price} 廢鐵</button></div>`; }
+    for (const [k, p] of Object.entries(PT)) { if (k === 'none') continue; const n = SV.inv.filter(x => x.t === k).length; h += `<div class="it"><b>${p.n}</b><small>${p.d}</small><small>${p.w} 公斤・耐久 ${PHP(k)}・裝在${p.at.map(m => MN[m]).join('、')}</small><small>擁有 ${n} 個</small>${buyBtn(`data-bp="${k}"`, p.price)}</div>`; }
     h += `</div>`;
     for (const [lab, obj, key] of [['底盤（買一次，所有車都能用）', CH, 'ch'], ['驅動（買一次，所有車都能用）', DR, 'dr'], ['電池（買一次，所有車都能用）', BT, 'bt']]) {
-      h += `<h3>${lab}</h3><div class="shop">` + Object.entries(obj).map(([k, o]) => `<div class="it"><b>${o.n}</b><small>${o.d}・${o.w} 公斤</small>${SV.own[key][k] ? '<small class="ok">已擁有</small>' : `<button class="sbtn" data-bo="${key}:${k}" ${SV.money >= o.price ? '' : 'disabled'}>買 ${o.price} 廢鐵</button>`}</div>`).join('') + `</div>`;
+      h += `<h3>${lab}</h3><div class="shop">` + Object.entries(obj).map(([k, o]) => `<div class="it"><b>${o.n}</b><small>${o.d}・${o.w} 公斤</small>${SV.own[key][k] ? '<small class="ok">已擁有</small>' : buyBtn(`data-bo="${key}:${k}"`, o.price)}</div>`).join('') + `</div>`;
     }
   }
   if (shopSub === 'inv') {

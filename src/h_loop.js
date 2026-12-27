@@ -60,6 +60,10 @@ function tick(dt) {
     b.en = Math.min(b.S.cap, b.en + b.S.reg * dt);
     if (!b.alive) continue;
     drive(b, c, dt); weapons(b, o, c, dt);
+    // 保險：往上的速度有上限；萬一還是跑出圍牆外，拉回場內
+    const BP = b.body.position, BV = b.body.velocity;
+    if (BV.y > 15) BV.y = 15;
+    const lim = A - .6; if (Math.abs(BP.x) > A + .2 || Math.abs(BP.z) > A + .2) { BP.x = clamp(BP.x, -lim, lim); BP.z = clamp(BP.z, -lim, lim); BV.x *= -.3; BV.z *= -.3; }
     const fl = upv(b.body).y < .3; if (fl && !b.wasFlip) { b.flips++; b.everFlip = 1; } b.wasFlip = fl;
     if (fl && b.body.velocity.length() < 3) { b.flipT += dt; if (b.flipT >= 10) ko(b, '翻倒超過 10 秒，翻不回來！'); } else b.flipT = 0;   // 翻倒 10 秒就輸
   }

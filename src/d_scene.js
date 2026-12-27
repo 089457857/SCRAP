@@ -61,7 +61,7 @@ const A = 9;   // 擂台半寬
   const crowd = new THREE.MeshBasicMaterial({ color: 0x1b2230 });
   for (let i = 0; i < 4; i++) { const s = add(new THREE.BoxGeometry(A * 2 + 8, 3, 2), crowd, 0, 1.2, -A - 3); s.rotation.y = i * Math.PI / 2; s.position.set(Math.sin(i * Math.PI / 2) * (A + 3), 1.2, -Math.cos(i * Math.PI / 2) * (A + 3)); }
   for (let i = 0; i < 60; i++) { const a = Math.random() * Math.PI * 2, r = A + 2.4 + Math.random() * 1.2; add(new THREE.SphereGeometry(.08, 6, 6), new THREE.MeshBasicMaterial({ color: [0xffd23f, 0x2fd4ff, 0xff3d8b][i % 3] }), Math.cos(a) * r, 2.4 + Math.random() * .6, Math.sin(a) * r); }
-  for (const [x, z, w, d] of [[0, -A - .3, A + .6, .3], [0, A + .3, A + .6, .3], [-A - .3, 0, .3, A], [A + .3, 0, .3, A]]) world.addBody(box(x, 1, z, w, 1.5, d));
+  for (const [x, z, w, d] of [[0, -A - .3, A + .6, .3], [0, A + .3, A + .6, .3], [-A - .3, 0, .3, A], [A + .3, 0, .3, A]]) world.addBody(box(x, 6, z, w, 7, d));   // 看不見的高牆（牆頂在 13 格高）：車子被打得再高也飛不出去
 }
 const ARG = {}, ARB = {};   // 每張擂台的模型和地面
 

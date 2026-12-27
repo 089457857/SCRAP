@@ -48,6 +48,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 #ban small{display:block;font-size:20px;margin-top:10px;color:var(--ink);text-shadow:0 2px 0 #000}
 #ban.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(2.2);opacity:0}to{transform:scale(1);opacity:1}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+.pn{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:17px;color:#fff;text-shadow:0 2px 0 #000,0 0 6px rgba(0,0,0,.8);white-space:nowrap}
+.pn.me{color:#ff6b6b}.pn.part{font-size:14px;color:#ffe27a}.pn.me.part{color:#ff9a9a}
+.pn.crit{font-size:28px;color:var(--a);text-shadow:0 3px 0 #000,0 0 14px rgba(255,210,63,.8)}
+.pn.brk{font-size:24px;color:#fff;background:var(--r);padding:2px 10px;border-radius:8px;text-shadow:none}
+.pn.me.brk{background:#7a1520}
+#bub{position:fixed;right:10px;top:calc(76px + env(safe-area-inset-top));max-width:62%;background:#fff;color:#16120a;font-weight:900;font-size:14px;border-radius:12px;padding:7px 11px;z-index:7;pointer-events:none;box-shadow:0 4px 0 rgba(0,0,0,.4)}
+#bub:before{content:"";position:absolute;right:26px;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:#fff}
+#bub.pop{animation:bpop .25s ease-out}
+@keyframes bpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 #tip{position:fixed;left:12px;right:12px;top:calc(140px + env(safe-area-inset-top));text-align:center;pointer-events:none}
 #tip span{display:inline-block;background:rgba(10,14,20,.85);border:1px solid var(--b);border-radius:12px;padding:8px 14px;font-weight:900;font-size:16px}
 #skip{position:fixed;right:12px;top:calc(64px + env(safe-area-inset-top));border:1px solid rgba(255,255,255,.25);background:rgba(10,14,20,.7);border-radius:10px;padding:6px 12px;font-size:13px}
@@ -161,6 +171,13 @@ h3{margin:14px 0 6px;font-size:14px;opacity:.7;font-weight:700}
 .chip small{display:block;font-size:11px;opacity:.65}
 .chip.sel{border-color:var(--a);background:#2b2715}
 .chip.lk{opacity:.4}
+.chip.lock{width:44px;padding:0;display:grid;place-items:center;opacity:.5}
+.nmrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.nmrow b{font-size:17px;font-weight:900}
+.paint{display:flex;gap:6px;margin-left:auto}
+.paint .pt{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.2);padding:0}
+.paint .pt.sel{border-color:#fff;box-shadow:0 0 0 2px var(--a)}
+input{-webkit-user-select:text;user-select:text;width:100%;margin-top:12px;font:inherit;font-size:18px;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0d1117;color:var(--ink)}
 .mounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
 .mt{border:1px solid rgba(255,255,255,.16);background:var(--p2);border-radius:10px;padding:6px 8px;min-height:54px;text-align:left}
 .mt small{display:block;font-size:11px;opacity:.6}
@@ -207,6 +224,8 @@ h3{margin:14px 0 6px;font-size:14px;opacity:.7;font-weight:700}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
 .it{background:var(--p);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:3px}
 .it b{font-size:15px}
+.it .pic{align-self:center;margin-bottom:2px}
+.prt .pic{flex:none;margin:-4px 2px -4px -2px}
 .it small{font-size:12px;opacity:.65}
 .it .sbtn{margin-top:6px}
 .inv{display:flex;flex-direction:column;gap:6px}
@@ -226,6 +245,23 @@ h3{margin:14px 0 6px;font-size:14px;opacity:.7;font-weight:700}
 .prt b{font-size:15px}
 .tag2{font-size:11px;font-weight:900;border-radius:6px;padding:1px 6px;background:var(--a);color:#16120a}
 .dlt{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;font-weight:900;margin-top:2px}
+.stamp{float:right;width:74px;height:74px;border-radius:50%;border:4px solid currentColor;display:grid;place-items:center;font-size:44px;font-weight:900;transform:rotate(-14deg);margin:-4px 0 0 8px;animation:stp .4s cubic-bezier(.2,1.6,.4,1) .15s both}
+@keyframes stp{from{transform:rotate(-14deg) scale(2.4);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:1}}
+.gS{color:#ffd23f}.gA{color:#3ddc84}.gB{color:#2fd4ff}.gC{color:#8a95a3}
+.hl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;clear:both}
+.hl div{background:#1a212b;border-radius:10px;padding:6px 8px}
+.hl small{display:block;font-size:11px;opacity:.6}.hl b{font-size:16px}
+.gb{font-weight:900;font-size:13px;border:2px solid currentColor;border-radius:6px;padding:0 5px;margin-right:6px}
+.troph{display:flex;justify-content:space-between;align-items:center;background:#2b2715;border:1px solid var(--a);border-radius:10px;padding:6px 10px;margin-bottom:8px;font-weight:900;color:var(--a)}
+.troph span{font-size:12px;color:var(--ink);opacity:.8}
+#guide{position:fixed;inset:0;z-index:50}
+#guide .hole{position:fixed;border:2px solid var(--a);border-radius:14px;box-shadow:0 0 0 9999px rgba(4,6,10,.78),0 0 18px var(--a);transition:all .25s;pointer-events:none}
+#guide .gtxt{position:fixed;left:16px;right:16px;background:var(--p2);border:1px solid var(--a);border-radius:14px;padding:12px 14px;font-weight:900;font-size:16px}
+#guide .gbtn{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+#guide .gbtn .sbtn{padding:8px 16px;font-size:14px}
+#qhint{position:fixed;left:14px;right:14px;top:calc(60px + env(safe-area-inset-top));z-index:8;background:#2b2715;border:1px solid var(--a);color:var(--a);border-radius:12px;padding:8px 12px;font-weight:900;font-size:14px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#qhint small{display:block;color:var(--ink);opacity:.7;font-size:11px;font-weight:700}
+#tabs .dot.hint{background:var(--a)}
 #toast{position:fixed;left:50%;bottom:calc(var(--tb) + 14px);transform:translateX(-50%);background:#1c2430;border:1px solid var(--a);border-radius:12px;padding:10px 16px;font-weight:900;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
 </style>
 <canvas id="c"></canvas>
@@ -258,6 +294,8 @@ h3{margin:14px 0 6px;font-size:14px;opacity:.7;font-weight:700}
   <div><div id="tm">2:00</div><div id="flip"></div></div>
   <div class="pl r"><div class="mini" id="m1"></div><div class="in"><div class="nm" id="n1">對手</div><div class="bar hp"><i id="h1"></i></div><div class="bar en"><i id="e1"></i></div></div></div>
 </div>
+<div id="fx"></div>
+<div id="bub" hidden></div>
 <div id="say"></div>
 <div id="ban" hidden></div>
 <div id="tip" hidden><span id="tipT"></span></div>
@@ -276,6 +314,8 @@ h3{margin:14px 0 6px;font-size:14px;opacity:.7;font-weight:700}
 <div class="ov" id="res" hidden><div class="card" id="resC"></div></div>
 <div class="ov" id="dlg" hidden><div class="card" id="dlgC"></div></div>
 <div id="toast"></div>
+<div id="qhint" hidden></div>
+<div id="guide" hidden><div class="hole"></div><div class="gtxt"><div id="gT"></div><div class="gbtn"><button class="sbtn alt" id="gSkip">跳過</button><button class="sbtn" id="gNext">下一步</button></div></div></div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","cannon-es":"./lib/cannon-es.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -350,6 +390,24 @@ const OPP = {
   shadowF:{ n: '影子', nick: '銀翼翻轉手', line: '終於等到你了。這一場，我不會再留手。', b: B('wedge', { front: 'flipper', left: 'armor', right: 'armor', top: 'armor' }, 'big', 'big'), sk: .82, st: 'flank', col: '#b04bff', rival: 1 }
 };
 
+// ---------- 對手比賽中的台詞 ----------
+// hit 打中你一大下、hurt 被你打痛或打爛零件、low 快輸了、trap 你踩到陷阱
+const TAUNT = {
+  can:    { hit: ['欸？我打到了？', '對不起對不起！'], hurt: ['我的車是借來的啦！', '不要打那裡！'], low: ['我想回家了……'], trap: ['哇，看起來好痛'] },
+  hog:    { hit: ['痛吧～', '刺刺的感覺如何？'], hurt: ['你、你敢打我？'], low: ['刺刺不夠多……'], trap: ['笨蛋，看路啦！'] },
+  drill:  { hit: ['滾筒吃掉你！', '再來一口！'], hurt: ['我的滾筒！'], low: ['轉不動了……'], trap: ['哈，自己掉下去'] },
+  fat:    { hit: ['推推推！', '你很輕喔'], hurt: ['唔，有兩下子'], low: ['我、我推不動了'], trap: ['歡迎來到火爐'] },
+  skate:  { hit: ['太慢了！', '追不到吧～'], hurt: ['冰上居然被打到？'], low: ['滑……滑不動了'], trap: ['小心腳下喔'] },
+  nail:   { hit: ['一錘一個！', '站好別動！'], hurt: ['嘖，閃得真快'], low: ['錘子好重……'], trap: ['不用我出手了'] },
+  gale:   { hit: ['碎吧！', '轉速拉滿！'], hurt: ['刀片缺角了！'], low: ['轉速掉了……'], trap: ['風往那邊吹'] },
+  gang:   { hit: ['這就是八強的拳頭！', '哭了沒？'], hurt: ['哼，有點意思'], low: ['不可能……'], trap: ['自己找死'] },
+  frost:  { hit: ['冷吧？', '凍住了嗎？'], hurt: ['……你很煩'], low: ['冰……要裂了'], trap: ['冰下很冷喔'] },
+  shadow1:{ hit: ['這就是翻轉。', '太好懂了。'], hurt: ['……運氣不錯。'], low: ['看來我小看你了。'], trap: ['連路都看不清？'] },
+  shadow2:{ hit: ['上次沒學乖？', '你的破綻還是一樣多。'], hurt: ['嘖，你變強了。', '有點意思。'], low: ['不……我還沒認真！'], trap: ['這就是你的極限？'] },
+  shadow3:{ hit: ['你追不上我的。', '看清楚了嗎？'], hurt: ['很好，再來！', '這才像樣。'], low: ['……你到底是什麼人？'], trap: ['太嫩了。'] },
+  shadowF:{ hit: ['這一下，是替上次討回來的！', '冠軍是我的！'], hurt: ['哈……這才像話！', '全力來吧！'], low: ['輸給你……也不丟臉。'], trap: ['冠軍不會掉進這種陷阱。'] }
+};
+
 // ---------- 星星條件 ----------
 // 都要在「贏了」的前提下才算
 const CND = {
@@ -367,6 +425,9 @@ const CND = {
   hits:  n => [`武器命中 ${n} 次`, r => r.hits >= n]
 };
 const C = (k, ...a) => CND[k](...a);
+// GE 畫好的圖（還沒畫的先用色塊和字）
+for (const k of ['shadow1', 'shadow2', 'shadow3', 'shadowF']) OPP[k].img = 'art/opp_shadow.webp';
+PT.spinner.img = 'art/pt_spinner.png';
 
 // ---------- 主線（輕量級） ----------
 const LIGHT = [
@@ -430,6 +491,10 @@ function newSave() {
   return s;
 }
 let SV = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 2) return s; } catch (e) { } return newSave(); })();
+// 機器人塗裝（8 種免費顏色；null = 底盤原本的顏色）
+const PAINT = [['原色', null], ['綠', 0x34d17a], ['橘', 0xff8a1f], ['藍', 0x3d84ff], ['紫', 0xb04bff], ['紅', 0xff4d5a], ['黃', 0xffd23f], ['白', 0xe8eef5], ['黑', 0x2a2e36]];
+const botName = i => (SV.bots[i] && SV.bots[i].name) || `${i + 1} 號車`;
+const botCol = i => { const b = SV.bots[i]; return b && b.col != null ? b.col : null; };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch (e) { } };
 
 // 目前血量（修理用真實時間算，關掉 App 也照樣在修）
@@ -764,7 +829,26 @@ function readPlayer() {
 
 // ---------- 比賽狀態 ----------
 let bots = [], T = 0, state = 'menu', haz = {}, slow = 0, endWhy = '', winner = null, simT = 0, lastBang = -1, MX = null, introT = 0, cdT = 0, cdN = 0, judgeT = 0, koBot = null, tutS = 0, tutK = 0;
-function clearBots() { AU.stopLoops(); for (const b of bots) { world.removeBody(b.body); scene.remove(b.g); } bots = []; for (const d of debris) scene.remove(d.m); debris.length = 0; }
+// 傷害數字：在 3D 位置上跳出文字，往上飄、淡出
+const pops = [];
+function popNum(pos, txt, cls) { if (!pos) return; const e = document.createElement('div'); e.className = 'pn ' + cls; e.textContent = txt; $('fx').appendChild(e); pops.push({ e, p: new THREE.Vector3(pos.x, pos.y + .9, pos.z), t: 0, dx: (Math.random() - .5) * .8 }); if (pops.length > 14) { const o = pops.shift(); o.e.remove(); } }
+function popUI(dt) {
+  const v = new THREE.Vector3();
+  for (let i = pops.length - 1; i >= 0; i--) { const q = pops[i]; q.t += dt; q.p.y += dt * 1.6; q.p.x += q.dx * dt; v.copy(q.p).project(cam);
+    q.e.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; q.e.style.top = ((1 - v.y) / 2 * innerHeight) + 'px'; q.e.style.opacity = q.t < .9 ? 1 : Math.max(0, 1 - (q.t - .9) / .4); q.e.style.transform = `translate(-50%,-50%) scale(${q.t < .12 ? 1.6 - q.t * 5 : 1})`;
+    if (q.t > 1.3) { q.e.remove(); pops.splice(i, 1); } }
+}
+// 對手說話：白色對話框在對手血條下面，5 秒內最多一句（快輸了那句一定會說）
+let sayCd = -9, bubTo = 0;
+function oppSay(k, force) {
+  if (!MX || !MX.o || MX.kind === 'prac' || MX.kind === 'tut' || state !== 'play') return;
+  const L = TAUNT[MX.o] && TAUNT[MX.o][k]; if (!L || !L.length) return;
+  if (!force && simT - sayCd < 5) return; sayCd = simT;
+  const e = $('bub'); e.textContent = L[Math.floor(Math.random() * L.length)]; e.hidden = false; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop');
+  clearTimeout(bubTo); bubTo = setTimeout(() => { e.hidden = true; }, 2300);
+}
+function clearPops() { $('bub').hidden = true; for (const q of pops) q.e.remove(); pops.length = 0; }
+function clearBots() { clearPops(); AU.stopLoops(); for (const b of bots) { world.removeBody(b.body); scene.remove(b.g); } bots = []; for (const d of debris) scene.remove(d.m); debris.length = 0; }
 
 // 傷害：先看從哪一面被打，那一面有零件就由零件先吃一部分
 const blame = b => b.lastBy && simT - b.lastByT < 3 ? b.lastBy : null;   // 陷阱傷害：3 秒內碰過他的對手算分
@@ -780,13 +864,18 @@ function damage(b, n, by, why, from, top) {
     if (p.hp <= 0) breakPart(b, s);
   }
   body = Math.max(1, Math.round(body));
-  b.hp = Math.max(0, b.hp - body); b.hurtT = .15; if (by) { by.dmgOut += body; by.hits++; b.lastBy = by; b.lastByT = simT; }
+  if (MX.kind !== 'tut' || b.side) { const crit = n >= 18 && by, me = b.side === 0 ? ' me' : ''; popNum(b.body.position, (crit ? '爆擊！' : '') + (p ? PT[p.t].n + ' ' : '') + '−' + Math.round(n), (crit ? 'crit' : p ? 'part' : '') + me); }
+  if (by && by.side === 0) by.maxHit = Math.max(by.maxHit || 0, Math.round(n));
+  if (b.side === 0 && by && n >= 10) oppSay('hit'); else if (b.side === 1 && by && n >= 12) oppSay('hurt');
+  b.hp = Math.max(0, b.hp - body); b.hurtT = .15;
+  if (b.side === 1 && !b.saidLow && b.hp > 0 && b.hp / b.mhp < .35) { b.saidLow = 1; oppSay('low', true); } if (by) { by.dmgOut += body; by.hits++; b.lastBy = by; b.lastByT = simT; }
   if (b.hp <= 0) ko(b, why || '被打到不能動了！');
 }
 // 零件被打爛：從車上掉下來、冒煙，武器失效
 function breakPart(b, m) {
   const p = b.parts[m]; if (p.dead) return; p.dead = 1; p.hp = 0; b.lost++;
   const vis = b.g.userData.parts[m];
+  popNum(vis ? vis.getWorldPosition(new THREE.Vector3()) : b.body.position, '打爛 ' + PT[p.t].n + '！', 'brk' + (b.side === 0 ? ' me' : ''));
   if (vis) {
     scene.attach(vis); delete b.g.userData.parts[m];
     const out = axisOf(b, m);
@@ -797,6 +886,7 @@ function breakPart(b, m) {
   b.wpn = b.wpn.filter(w => w.m !== m);
   if (p.t === 'spikes') delete b.S.spikes[m];
   if (p.t === 'thrust') b.S.thrust = Math.max(0, b.S.thrust - 1);
+  if (b.side === 1) oppSay('hurt', true);
   const isW = PT[p.t].wpn;
   say(b.side ? (isW ? '打爛對手的武器！' : '打爛對手的' + PT[p.t].n + '！') : '你的' + PT[p.t].n + '被打爛了！');
   shake(.5); AU.play('crunch');
@@ -975,7 +1065,7 @@ function aiCtl(b, o, dt) {
 }
 
 // ---------- 陷阱 ----------
-function hazHit(b, n, kind, why, top) { if (!b.alive) return; const by = blame(b); b.hazIn += n; damage(b, n, by, why, null, top); }
+function hazHit(b, n, kind, why, top) { if (!b.alive) return; if (b.side === 0) oppSay('trap'); const by = blame(b); b.hazIn += n; damage(b, n, by, why, null, top); }
 function hazards(dt) {
   if (curAr === 'scrap') {
     // 中央推板：每 7 秒彈一次
@@ -1045,7 +1135,7 @@ function canGo(i, kind) {
 }
 function botLine(i) {
   const b = SV.bots[i], sp = spec(b), w = calc(sp).w, h = botHP(b);
-  return `${i + 1} 號車・${CH[b.ch].n}・${w} 公斤・車身 ${Math.floor(h * 100)}%`;
+  return `${botName(i)}・${CH[b.ch].n}・${w} 公斤・車身 ${Math.floor(h * 100)}%`;
 }
 
 // ---------- 開始比賽 ----------
@@ -1054,7 +1144,7 @@ function startMatch(cfg) {
   MX = cfg; setArena(cfg.ar); clearBots(); hidePreview();
   const pb = SV.bots[SV.cur], sp = spec(pb), counted = ['tower', 'ko', 'chal'].includes(cfg.kind);
   const php = {}; for (const [m, id] of Object.entries(pb.m)) { const x = item(id); if (x) php[m] = counted ? itemHP(x) : 1; }
-  const p = makeBot(sp, 0, '你', { hp: counted ? botHP(pb) : 1, php });
+  const p = makeBot(sp, 0, botName(SV.cur), { hp: counted ? botHP(pb) : 1, php, col: botCol(SV.cur) });
   let ob, on, ocol, sk, st;
   if (cfg.kind === 'tut') { ob = { ch: 'box', m: {}, dr: 'wheel', bt: 'small' }; on = '練習假人'; ocol = 0xc8a96b; sk = 0; st = 'dummy'; }
   else if (cfg.kind === 'prac') { ob = randomBuild(100); on = ['簡單', '普通', '困難'][cfg.lv] + '對手'; sk = [.1, .4, .75][cfg.lv]; st = ['push', 'flank', 'ram'][Math.floor(Math.random() * 3)]; }
@@ -1063,7 +1153,7 @@ function startMatch(cfg) {
   a.ai = { jx: 0, jy: 0, react: .6, sk, st };
   bots = [p, a]; buildRange(p);
   p.snd = AU.loop('engine'); for (const b of bots) for (const w of b.wpn) if (w.t === 'spinner' || w.t === 'drum') w.snd = AU.loop('spin');
-  $('n0').textContent = '你・' + CH[sp.ch].n; $('n1').textContent = on + '・' + CH[ob.ch].n;
+  $('n0').textContent = botName(SV.cur); $('n1').textContent = on + '・' + CH[ob.ch].n;
   buildMini();
   T = 120; haz = { plateT: 5, hamT: 7, hamPh: 0, hit: 0, v: [3, 6], vf: [0, 0], vid: [0, 0] }; slow = 0; winner = null; simT = 0; lastBang = -1;
   $('ban').hidden = true; koBot = null; showView('match'); camDist = innerHeight > innerWidth ? 30 : 19;
@@ -1072,7 +1162,7 @@ function startMatch(cfg) {
   if (cfg.kind === 'tut') { state = 'play'; tutS = 0; tutK = 0; haz.move = 0; $('skip').hidden = false; tip('用左手在畫面左半邊拖曳，開車'); }
   else {
     state = 'intro'; introT = 1.6; $('skip').hidden = true; $('tip').hidden = true;
-    $('vsA').textContent = '你・' + CH[sp.ch].n;
+    $('vsA').textContent = botName(SV.cur) + '・' + CH[sp.ch].n;
     $('vsB').textContent = cfg.kind === 'prac' ? on : `${OPP[cfg.o].n}「${OPP[cfg.o].nick}」`;
     $('vsL').textContent = cfg.kind === 'prac' ? '練習場：不受傷、沒獎勵' : OPP[cfg.o].line;
     $('vs').hidden = false;
@@ -1125,6 +1215,11 @@ function endMatch(byKO) {
     hazOut: Object.values(o.hz).reduce((a, b) => a + b, 0), hazIn: p.hazIn, pit: !!o.pit, hits: p.wh || 0, hzE: o.hz };
   if (MX.kind === 'tut') r.win = true;
   const out = { r, lines: [], stars: null, btn: [] };
+  // 評分：勝負、剩血、速度、打爛零件、翻倒、陷阱；輸了最多 C
+  const score = (r.win ? 45 : 0) + r.hpLeft * .2 + (r.win ? Math.max(0, 120 - r.t) / 120 * 15 : 0) + Math.min(12, r.brk * 6) + Math.min(6, r.flips * 3) + Math.min(8, r.hazOut / 3);
+  out.grade = !r.win ? 'C' : score >= 85 ? 'S' : score >= 70 ? 'A' : score >= 50 ? 'B' : 'C';
+  out.hl = [['用時', fmt(r.t)], ['最大一擊', p.maxHit || 0], ['剩餘車身', r.hpLeft + '%'], ['打爛零件', r.brk], ['翻倒對手', r.flips], ['陷阱傷害', Math.round(r.hazOut)]];
+  if (MX.kind === 'tower') { const gk = 'L' + MX.stage, G = { S: 4, A: 3, B: 2, C: 1 }; SV.grade = SV.grade || {}; if (r.win && (!SV.grade[gk] || G[out.grade] > G[SV.grade[gk]])) { out.newBest = !!SV.grade[gk] || true; SV.grade[gk] = out.grade; } }
   const counted = ['tower', 'ko', 'chal'].includes(MX.kind);
   if (counted) persist(p);
   if (MX.kind === 'tower') {
@@ -1151,15 +1246,19 @@ function endMatch(byKO) {
   }
   if (MX.kind === 'ko') {
     const rd = KO.rounds[SV.ko.r];
+    if (SV.ko.r === 0) SV.ko.run = 0;
     if (r.win) {
+      SV.ko.run = (SV.ko.run || 0) + r.t;
       const pay = SV.ko.champ ? rd.again : rd.pay; SV.money += pay; out.lines.push(`${rd.n}過關：廢鐵 +${pay}`);
       if (SV.ko.r < 2) { SV.ko.r++; fullRepair(SV.bots[SV.cur]); out.lines.push('淘汰賽中：機器人已經自動修好'); out.btn.push([`下一輪：${KO.rounds[SV.ko.r].n}`, () => openPre({ kind: 'ko' })]); }
       else {
-        SV.ko.r = 0;
+        SV.ko.r = 0; SV.ko.wins = (SV.ko.wins || 0) + 1;
+        const rec = !SV.ko.best || SV.ko.run < SV.ko.best; if (rec) SV.ko.best = SV.ko.run;
+        out.lines.push(`冠軍獎盃 ×${SV.ko.wins}`); out.lines.push(`三場總計 ${fmt(SV.ko.run)}${rec ? '（新紀錄！）' : `（最快 ${fmt(SV.ko.best)}）`}`);
         if (!SV.ko.champ) { SV.ko.champ = 1; addSlot(); out.lines.push('拿下輕量級冠軍！'); out.lines.push('解鎖：第 3 個車位！'); out.lines.push('中量級：即將推出'); }
         else out.lines.push('衛冕成功！');
       }
-    } else { SV.ko.r = 0; out.lines.push('淘汰賽輸了：要從八強重新報名'); }
+    } else { SV.ko.r = 0; SV.ko.run = 0; out.lines.push('淘汰賽輸了：要從八強重新報名'); }
     out.btn.push(['回主線', () => toMenu('main')]);
   }
   if (MX.kind === 'chal') {
@@ -1189,7 +1288,8 @@ function showRes(out) {
   let title = r.win ? '你贏了！' : '你輸了', col = r.win ? 'var(--a)' : 'var(--r)';
   if (k === 'tut') title = '教學完成！';
   if (k === 'chal') { title = out.chalOk ? '挑戰成功！' : '挑戰失敗'; col = out.chalOk ? 'var(--a)' : 'var(--r)'; }
-  let h = `<div style="font-size:36px;font-weight:900;color:${col};line-height:1.1">${title}</div><div style="opacity:.8;margin:6px 0 4px">${k === 'tut' ? '你學會開車、用武器和衝刺了。接下來看「主線」的新手任務。' : endWhy}</div>`;
+  let h = (k !== 'tut' && out.grade ? `<div class="stamp g${out.grade}">${out.grade}</div>` : '') + `<div style="font-size:36px;font-weight:900;color:${col};line-height:1.1">${title}</div><div style="opacity:.8;margin:6px 0 4px">${k === 'tut' ? '你學會開車、用武器和衝刺了。接下來看「主線」的新手任務。' : endWhy}</div>`;
+  if (k !== 'tut' && out.hl) h += `<div class="hl">${out.hl.map(([n, v]) => `<div><small>${n}</small><b>${v}</b></div>`).join('')}</div>` + (out.newBest && k === 'tower' ? `<div class="muted" style="margin-top:4px">這關最高評分：${SV.grade['L' + MX.stage]}</div>` : '');
   if (k === 'tower' && out.stars) {
     const s = LIGHT[MX.stage], all = SV.stars['L' + MX.stage];
     h += `<h3>星星</h3>` + s.st.map(([n], i) => `<div class="cond${out.stars[i] ? ' got' : ''}"><i>★</i>${n}${!out.stars[i] && all[i] ? '<span class="muted">（之前拿過）</span>' : ''}</div>`).join('');
@@ -1215,6 +1315,7 @@ function showView(v) {
   $('menu').hidden = true;
   for (const [k, id] of [['main', 'pgMain'], ['map', 'pgMap'], ['shop', 'pgShop']]) $(id).hidden = m || tab !== k;
   $('gar').hidden = m || tab !== 'bot';
+  if (m) $('qhint').hidden = true;
   if (!m) { $('ban').hidden = true; $('vs').hidden = true; $('tip').hidden = true; $('skip').hidden = true; }
 }
 function toMenu(t) {
@@ -1223,6 +1324,7 @@ function toMenu(t) {
   for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('sel', b.dataset.t === tab);
   $('ttl').textContent = TTL[tab];
   showView('menu'); render(); refreshDots();
+  if (tab === 'main' && !SV.guide) startGuide();
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { AU.play('tab'); toMenu(b.dataset.t); } });
 // 介面按鈕的點擊聲
@@ -1234,13 +1336,38 @@ function render() {
   if (tab === 'map') renderMap();
   if (tab === 'shop') renderShop();
 }
+// 新手任務提示：下一個還沒做的任務在哪個分頁，那個分頁亮黃點，進去時上方顯示一句提示
+const QHINT = { win1: ['main', '點主線第 1 場開打'], swap: ['bot', '點一個掛點，換一個零件'], buy: ['shop', '在商店買一個零件'], repair: ['bot', '打完受傷的機器人會自己慢慢修，等它修好'], prhz: ['map', '點進擂台的練習場，把對手推到陷阱上'], chal: ['map', '點進擂台，完成一個挑戰'], star3: ['main', '回主線把任一場打到 3 星'] };
+const nextQ = () => { if (!SV.guide) return null; const q = QUEST.find(q => q.id !== 'tut' && !SV.q[q.id]); return q && QHINT[q.id] ? { q, tab: QHINT[q.id][0], txt: QHINT[q.id][1] } : null; };
+function questHint() { const n = nextQ(), e = $('qhint'); if (n && n.tab === tab && state === 'menu' && n.tab !== 'main') { e.innerHTML = `<small>新手任務</small>${n.txt}`; e.hidden = false; } else e.hidden = true; }
+// 第一次進主畫面：箭頭帶 4 步
+const GUIDE = [['#qbox', '這是新手任務：照著做可以領廢鐵'], ['#curNode', '點這裡開始主線第 1 場'], ['#tabs [data-t="bot"]', '機器人：換零件、取名、看修理進度'], ['#tabs [data-t="shop"]', '工坊：用廢鐵買新零件']];
+let gStep = 0;
+function startGuide() { if (SV.guide || !SV.tut || tab !== 'main') return; gStep = 0; $('guide').hidden = false; setTimeout(showGuide, 250); }
+function showGuide() {
+  const [sel, txt] = GUIDE[gStep], el = document.querySelector(sel); if (!el) { endGuide(); return; }
+  if (!el.closest('#tabs')) { el.scrollIntoView({ block: 'center' }); }
+  setTimeout(() => placeGuide(el, txt), 60);
+}
+function placeGuide(el, txt) {
+  const r = el.getBoundingClientRect(), pd = 6, H = $('guide').querySelector('.hole'), G = $('guide').querySelector('.gtxt');
+  Object.assign(H.style, { left: r.left - pd + 'px', top: r.top - pd + 'px', width: r.width + pd * 2 + 'px', height: r.height + pd * 2 + 'px' });
+  $('gT').textContent = txt; $('gNext').textContent = gStep === GUIDE.length - 1 ? '開始！' : '下一步';
+  if (r.top > innerHeight / 2) { G.style.top = ''; G.style.bottom = (innerHeight - r.top + pd + 12) + 'px'; } else { G.style.bottom = ''; G.style.top = (r.bottom + pd + 12) + 'px'; }
+}
+function endGuide() { $('guide').hidden = true; SV.guide = 1; save(); refreshDots(); questHint(); }
+$('gNext').onclick = () => { gStep++; if (gStep >= GUIDE.length) endGuide(); else showGuide(); };
+$('gSkip').onclick = endGuide;
 function refreshDots() {
+  const nq = nextQ();
   const qc = QUEST.some(q => SV.q[q.id] && !SV.qc[q.id]) || STAR_MS.some(([n]) => totalStars() >= n && !SV.ms[n]);
   const mc = Object.keys(SV.arNew).length > 0;
-  for (const b of document.querySelectorAll('#tabs button')) { let d = b.querySelector('.dot'); const on = (b.dataset.t === 'main' && qc) || (b.dataset.t === 'map' && mc); if (on && !d) { d = document.createElement('i'); d.className = 'dot'; b.appendChild(d); } if (!on && d) d.remove(); }
+  for (const b of document.querySelectorAll('#tabs button')) { let d = b.querySelector('.dot'); const on = (b.dataset.t === 'main' && qc) || (b.dataset.t === 'map' && mc); const hint = !on && nq && nq.tab === b.dataset.t && b.dataset.t !== tab; if ((on || hint) && !d) { d = document.createElement('i'); b.appendChild(d); } if (d) d.className = 'dot' + (on ? '' : ' hint'); if (!on && !hint && d) d.remove(); }
+  questHint();
 }
 const hb = (f, attrs = '') => `<div class="hb"><i ${attrs} class="${f < .3 ? 'r' : f < .7 ? 'y' : ''}" style="width:${Math.round(clamp(f, 0, 1) * 100)}%"></i></div>`;
-const ava = (o, sz = 64) => `<div class="ava" style="background:${o.col};width:${sz}px;height:${sz}px;font-size:${sz * .4}px">${o.n[0]}</div>`;
+const ava = (o, sz = 64) => o.img ? `<div class="ava" style="width:${sz}px;height:${sz}px;background:${o.col} url(${o.img}) center/cover"></div>` : `<div class="ava" style="background:${o.col};width:${sz}px;height:${sz}px;font-size:${sz * .4}px">${o.n[0]}</div>`;
+const ptIcon = (k, sz = 44) => PT[k] && PT[k].img ? `<img class="pic" src="${PT[k].img}" width="${sz}" height="${sz}" alt="">` : '';
 
 // ---------- 主線分頁 ----------
 function renderMain() {
@@ -1263,14 +1390,14 @@ function renderMain() {
   h += `<div class="cls"><b>輕量級</b><span>地下車庫聯賽・上限 ${CLS.light.cap} 公斤</span></div>`;
   // 淘汰賽
   const koOpen = SV.tower >= LIGHT.length;
-  h += `<div class="box${koOpen ? ' click' : ''}" data-ko="1" style="${koOpen ? 'border-color:var(--a)' : 'opacity:.5'}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>冠軍賽・淘汰賽</b><span class="muted">${SV.ko.champ ? '冠軍：你' : koOpen ? '下一場：' + KO.rounds[SV.ko.r].n : '打完 10 場開放'}</span></div>${bracketHTML()}</div>`;
+  h += `<div class="box${koOpen ? ' click' : ''}" data-ko="1" style="${koOpen ? 'border-color:var(--a)' : 'opacity:.5'}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>冠軍賽・淘汰賽</b><span class="muted">${koOpen ? '下一場：' + KO.rounds[SV.ko.r].n : '打完 10 場開放'}</span></div>${SV.ko.wins ? `<div class="troph">冠軍獎盃 ×${SV.ko.wins}<span>三場最快 ${fmt(SV.ko.best)}</span></div>` : ''}${bracketHTML()}</div>`;
   // 爬塔
   h += '<div class="tower">';
   LIGHT.forEach((s, i) => {
     const O = OPP[s.o], st = SV.stars['L' + i] || [0, 0, 0], done = i < SV.tower, cur = i === SV.tower, lock = i > SV.tower;
     h += `<button class="node${done ? ' done' : ''}${cur ? ' cur' : ''}${lock ? ' lock' : ''}${O.rival ? ' rival' : ''}" data-st="${i}"${cur ? ' id="curNode"' : ''}>
       <span class="no">${i + 1}</span>${ava(O, 38)}<span class="who"><b>${O.n}${O.rival ? '<span class="tag">宿敵</span>' : ''}</b><small>「${O.nick}」・${AR[s.ar].n}</small></span>
-      <span class="star">${st.map(v => v ? '<b>★</b>' : '★').join('')}</span></button>`;
+      ${SV.grade && SV.grade['L' + i] ? `<span class="gb g${SV.grade['L' + i]}">${SV.grade['L' + i]}</span>` : ''}<span class="star">${st.map(v => v ? '<b>★</b>' : '★').join('')}</span></button>`;
   });
   h += '</div>';
   $('pgMain').innerHTML = h;
@@ -1359,7 +1486,7 @@ function openParts(m) {
   const mk = t => { const sp = JSON.parse(JSON.stringify(base)); if (t === 'none') delete sp.m[m]; else sp.m[m] = t; return sp; };
   let h = `<div class="shd"><b>${MN[m]}掛點</b><span class="muted">目前：${cur ? PT[cur.t].n : '空'}</span></div><div class="plist">`;
   const row = (t, title, sub, info, ok) => { const sp = mk(t), d = deltaHTML(bv, statVals(sp)), w = calc(sp).w, dw = w - bw, isCur = (cur ? cur.t : 'none') === t;
-    return `<button class="pr${isCur ? ' cur' : ''}" data-pick="${t}" ${ok ? '' : 'disabled'}><div class="prt"><b>${title}</b>${isCur ? '<span class="tag2">裝著</span>' : ''}<span class="muted" style="margin-left:auto">${dw ? (dw > 0 ? '+' : '') + dw + ' 公斤' : ''}</span></div><small>${sub}</small>${info ? `<small>${info}</small>` : ''}${!isCur && d ? `<div class="dlt">${d}</div>` : ''}${!isCur && w > CLS.light.cap ? `<div class="dlt"><span class="dn">換上去會超過輕量級上限（${w} 公斤）</span></div>` : ''}</button>`; };
+    return `<button class="pr${isCur ? ' cur' : ''}" data-pick="${t}" ${ok ? '' : 'disabled'}><div class="prt">${ptIcon(t, 34)}<b>${title}</b>${isCur ? '<span class="tag2">裝著</span>' : ''}<span class="muted" style="margin-left:auto">${dw ? (dw > 0 ? '+' : '') + dw + ' 公斤' : ''}</span></div><small>${sub}</small>${info ? `<small>${info}</small>` : ''}${!isCur && d ? `<div class="dlt">${d}</div>` : ''}${!isCur && w > CLS.light.cap ? `<div class="dlt"><span class="dn">換上去會超過輕量級上限（${w} 公斤）</span></div>` : ''}</button>`; };
   h += row('none', '空', '拆下來放回倉庫', '', true);
   for (const [k, p] of Object.entries(PT)) {
     if (k === 'none' || !p.at.includes(m)) continue;
@@ -1379,6 +1506,15 @@ function openParts(m) {
   };
 }
 $('dlg').addEventListener('click', e => { if (e.target.id === 'dlg' && $('dlg').classList.contains('sheet')) closeSheet(); });
+function openRename() {
+  const b = SV.bots[SV.cur];
+  $('dlgC').innerHTML = `<h2>幫機器人取名</h2><div class="muted">最多 8 個字，比賽時會顯示在血條上。</div><input id="nmIn" maxlength="8" value="${(b.name || '').replace(/"/g, '')}" placeholder="${SV.cur + 1} 號車" autocomplete="off"><button class="go" id="nmOk">確定</button><button class="go alt" id="nmX">取消</button>`;
+  $('dlg').hidden = false; setTimeout(() => $('nmIn').focus(), 50);
+  $('dlgC').onclick = e => {
+    if (e.target.id === 'nmX') { $('dlg').hidden = true; return; }
+    if (e.target.id === 'nmOk') { const v = [...$('nmIn').value.trim()].slice(0, 8).join(''); b.name = v || null; save(); $('dlg').hidden = true; renderGarage(); toast(v ? `改名為「${v}」` : '名字改回預設'); }
+  };
+}
 function closeSheet() { $('dlg').hidden = true; $('dlg').classList.remove('sheet'); }
 // 換完零件：數值條上閃一下變化量
 function flashStats(before) {
@@ -1389,8 +1525,9 @@ function renderGarage() {
   const b = SV.bots[SV.cur], c = CH[b.ch];
   if (!c.mounts.includes(selMt)) selMt = c.mounts[0];
   let h = `<div class="chips">`;
-  for (let i = 0; i < 5; i++) h += i < SV.slots ? `<button class="chip${i === SV.cur ? ' sel' : ''}" data-slot="${i}"><b>${i + 1} 號車</b><small>${CH[SV.bots[i].ch].n}</small></button>` : `<button class="chip lk" data-lock="${i}"><b>${i + 1} 號車</b><small>${SLOT_LOCK[i]}</small></button>`;
+  for (let i = 0; i < 5; i++) h += i < SV.slots ? `<button class="chip${i === SV.cur ? ' sel' : ''}" data-slot="${i}"><b>${botName(i)}</b><small>${CH[SV.bots[i].ch].n}</small></button>` : `<button class="chip lk lock" data-lock="${i}" aria-label="${i + 1} 號車位（未解鎖）"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>`;
   h += `</div>`;
+  h += `<div class="nmrow"><b>${botName(SV.cur)}</b><button class="sbtn alt" id="rename">改名</button><div class="paint">${PAINT.map(([n, c], k) => `<button class="pt${(b.col ?? null) === c ? ' sel' : ''}" data-paint="${k}" style="background:${c == null ? 'conic-gradient(#34d17a,#ff8a1f,#3d84ff,#d94bd4,#34d17a)' : '#' + c.toString(16).padStart(6, '0')}" aria-label="${n}"></button>`).join('')}</div></div>`;
   const bh = botHP(b);
   h += `<div class="bodyst">車身 <span class="tmr" data-botp="${SV.cur}">${Math.floor(bh * 100)}%${bh < 1 ? '・修好還要 ' + fmt(botLeft(b)) : ''}</span>${isBrokenBot(b) ? ' <span style="color:var(--r)">（被擊倒，修好才能上場）</span>' : ''}</div>${hb(bh, `data-botb="${SV.cur}"`)}`;
   h += `<div class="lab">底盤</div><div class="chips">` + Object.entries(CH).map(([k, o]) => SV.own.ch[k] ? `<button class="chip${k === b.ch ? ' sel' : ''}" data-ch="${k}"><b>${o.n}</b><small>${o.d}・${o.w} 公斤</small></button>` : `<button class="chip lk" data-buy="1"><b>${o.n}</b><small>工坊 ${o.price} 廢鐵</small></button>`).join('') + `</div>`;
@@ -1412,13 +1549,15 @@ function renderGarage() {
   h += `<div class="muted" style="margin-top:8px">零件打壞了會自己慢慢修好；壞掉的零件拆下來，空著也能上場。電腦可用 WASD 開車，J 武器、K 衝刺、L 甩尾。</div>`;
   $('gar').innerHTML = h;
   const rotY = preview ? preview.rotation.y : -.6; hidePreview();
-  preview = makeVisual(sp); preview.position.set(GX, c.sz[1] / 2 + .15, 0); preview.rotation.y = rotY; scene.add(preview);
+  preview = makeVisual(sp, botCol(SV.cur)); preview.position.set(GX, c.sz[1] / 2 + .15, 0); preview.rotation.y = rotY; scene.add(preview);
 }
 $('gar').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   const b = SV.bots[SV.cur], before = statVals(spec(b)), wasSlot = SV.cur;
   if (t.dataset.slot) { SV.cur = +t.dataset.slot; }
-  else if (t.dataset.lock) { toast(SLOT_LOCK[+t.dataset.lock]); return; }
+  else if (t.dataset.lock) { toast(`${+t.dataset.lock + 1} 號車位：${SLOT_LOCK[+t.dataset.lock]}`); return; }
+  else if (t.dataset.paint) { b.col = PAINT[+t.dataset.paint][1]; }
+  else if (t.id === 'rename') { openRename(); return; }
   else if (t.dataset.buy) { toMenu('shop'); return; }
   else if (t.dataset.ch) { b.ch = t.dataset.ch; for (const m of Object.keys(b.m)) if (!CH[b.ch].mounts.includes(m)) delete b.m[m]; }
   else if (t.dataset.mt) { selMt = t.dataset.mt; openParts(selMt); return; }
@@ -1475,7 +1614,7 @@ function renderShop() {
   let h = `<div class="sub">${[['shop', '商店'], ['inv', '倉庫'], ['res', '研究'], ['sal', '拆解']].map(([k, n]) => `<button class="${k === shopSub ? 'sel' : ''}${k === 'res' || k === 'sal' ? ' soon' : ''}" data-sub="${k}">${n}</button>`).join('')}</div>`;
   if (shopSub === 'shop') {
     h += `<h3>零件（一次買一個，可以裝在任何一台車上）</h3><div class="shop">`;
-    for (const [k, p] of Object.entries(PT)) { if (k === 'none') continue; const n = SV.inv.filter(x => x.t === k).length; h += `<div class="it"><b>${p.n}</b><small>${p.d}</small><small>${p.w} 公斤・耐久 ${PHP(k)}・裝在${p.at.map(m => MN[m]).join('、')}</small><small>擁有 ${n} 個</small>${buyBtn(`data-bp="${k}"`, p.price)}</div>`; }
+    for (const [k, p] of Object.entries(PT)) { if (k === 'none') continue; const n = SV.inv.filter(x => x.t === k).length; h += `<div class="it">${ptIcon(k, 64)}<b>${p.n}</b><small>${p.d}</small><small>${p.w} 公斤・耐久 ${PHP(k)}・裝在${p.at.map(m => MN[m]).join('、')}</small><small>擁有 ${n} 個</small>${buyBtn(`data-bp="${k}"`, p.price)}</div>`; }
     h += `</div>`;
     for (const [lab, obj, key] of [['底盤（買一次，所有車都能用）', CH, 'ch'], ['驅動（買一次，所有車都能用）', DR, 'dr'], ['電池（買一次，所有車都能用）', BT, 'bt']]) {
       h += `<h3>${lab}</h3><div class="shop">` + Object.entries(obj).map(([k, o]) => `<div class="it"><b>${o.n}</b><small>${o.d}・${o.w} 公斤</small>${SV.own[key][k] ? '<small class="ok">已擁有</small>' : buyBtn(`data-bo="${key}:${k}"`, o.price)}</div>`).join('') + `</div>`;
@@ -1567,6 +1706,7 @@ function frame(nowT) {
   shakeA *= .88;
   if (sayT > 0) { sayT -= dt; if (sayT <= 0) $('say').style.opacity = 0; }
   if (bots.length) ui();
+  popUI(dt);
   const pr = Math.min(2, devicePixelRatio || 1); if (R.getPixelRatio() !== pr) R.setPixelRatio(pr);
   if (cv.width !== Math.floor(innerWidth * pr) || cv.height !== Math.floor(innerHeight * pr)) resize();
   R.setViewport(0, 0, innerWidth, innerHeight);
@@ -1613,9 +1753,10 @@ window.__scrap = { setT(v) { T = v; }, AU, DBG, cam, R, scene, get SV() { return
 <script>
 // 防止手機長按跳出複製／貼上選單、放大鏡、雙指縮放、雙擊放大
 (()=>{const stop=e=>e.preventDefault();
-for(const t of ['contextmenu','selectstart','dragstart','gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(t,stop,{passive:false});
+const inInput=e=>e.target&&e.target.closest&&e.target.closest('input,textarea');
+for(const t of ['contextmenu','selectstart','dragstart','gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(t,e=>{if(!inInput(e))stop(e);},{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault();},{passive:false});
-document.addEventListener('selectionchange',()=>{const s=getSelection();if(s&&s.rangeCount&&!s.isCollapsed)s.removeAllRanges();});})();
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(s&&s.rangeCount&&!s.isCollapsed&&!(document.activeElement&&document.activeElement.matches('input,textarea')))s.removeAllRanges();});})();
 </script>
 </body>
 </html>

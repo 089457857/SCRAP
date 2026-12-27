@@ -1,9 +1,10 @@
 <script>
 // 防止手機長按跳出複製／貼上選單、放大鏡、雙指縮放、雙擊放大
 (()=>{const stop=e=>e.preventDefault();
-for(const t of ['contextmenu','selectstart','dragstart','gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(t,stop,{passive:false});
+const inInput=e=>e.target&&e.target.closest&&e.target.closest('input,textarea');
+for(const t of ['contextmenu','selectstart','dragstart','gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(t,e=>{if(!inInput(e))stop(e);},{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault();},{passive:false});
-document.addEventListener('selectionchange',()=>{const s=getSelection();if(s&&s.rangeCount&&!s.isCollapsed)s.removeAllRanges();});})();
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(s&&s.rangeCount&&!s.isCollapsed&&!(document.activeElement&&document.activeElement.matches('input,textarea')))s.removeAllRanges();});})();
 </script>
 </body>
 </html>

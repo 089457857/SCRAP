@@ -72,6 +72,24 @@ const OPP = {
   shadowF:{ n: '影子', nick: '銀翼翻轉手', line: '終於等到你了。這一場，我不會再留手。', b: B('wedge', { front: 'flipper', left: 'armor', right: 'armor', top: 'armor' }, 'big', 'big'), sk: .82, st: 'flank', col: '#b04bff', rival: 1 }
 };
 
+// ---------- 對手比賽中的台詞 ----------
+// hit 打中你一大下、hurt 被你打痛或打爛零件、low 快輸了、trap 你踩到陷阱
+const TAUNT = {
+  can:    { hit: ['欸？我打到了？', '對不起對不起！'], hurt: ['我的車是借來的啦！', '不要打那裡！'], low: ['我想回家了……'], trap: ['哇，看起來好痛'] },
+  hog:    { hit: ['痛吧～', '刺刺的感覺如何？'], hurt: ['你、你敢打我？'], low: ['刺刺不夠多……'], trap: ['笨蛋，看路啦！'] },
+  drill:  { hit: ['滾筒吃掉你！', '再來一口！'], hurt: ['我的滾筒！'], low: ['轉不動了……'], trap: ['哈，自己掉下去'] },
+  fat:    { hit: ['推推推！', '你很輕喔'], hurt: ['唔，有兩下子'], low: ['我、我推不動了'], trap: ['歡迎來到火爐'] },
+  skate:  { hit: ['太慢了！', '追不到吧～'], hurt: ['冰上居然被打到？'], low: ['滑……滑不動了'], trap: ['小心腳下喔'] },
+  nail:   { hit: ['一錘一個！', '站好別動！'], hurt: ['嘖，閃得真快'], low: ['錘子好重……'], trap: ['不用我出手了'] },
+  gale:   { hit: ['碎吧！', '轉速拉滿！'], hurt: ['刀片缺角了！'], low: ['轉速掉了……'], trap: ['風往那邊吹'] },
+  gang:   { hit: ['這就是八強的拳頭！', '哭了沒？'], hurt: ['哼，有點意思'], low: ['不可能……'], trap: ['自己找死'] },
+  frost:  { hit: ['冷吧？', '凍住了嗎？'], hurt: ['……你很煩'], low: ['冰……要裂了'], trap: ['冰下很冷喔'] },
+  shadow1:{ hit: ['這就是翻轉。', '太好懂了。'], hurt: ['……運氣不錯。'], low: ['看來我小看你了。'], trap: ['連路都看不清？'] },
+  shadow2:{ hit: ['上次沒學乖？', '你的破綻還是一樣多。'], hurt: ['嘖，你變強了。', '有點意思。'], low: ['不……我還沒認真！'], trap: ['這就是你的極限？'] },
+  shadow3:{ hit: ['你追不上我的。', '看清楚了嗎？'], hurt: ['很好，再來！', '這才像樣。'], low: ['……你到底是什麼人？'], trap: ['太嫩了。'] },
+  shadowF:{ hit: ['這一下，是替上次討回來的！', '冠軍是我的！'], hurt: ['哈……這才像話！', '全力來吧！'], low: ['輸給你……也不丟臉。'], trap: ['冠軍不會掉進這種陷阱。'] }
+};
+
 // ---------- 星星條件 ----------
 // 都要在「贏了」的前提下才算
 const CND = {
@@ -89,6 +107,9 @@ const CND = {
   hits:  n => [`武器命中 ${n} 次`, r => r.hits >= n]
 };
 const C = (k, ...a) => CND[k](...a);
+// GE 畫好的圖（還沒畫的先用色塊和字）
+for (const k of ['shadow1', 'shadow2', 'shadow3', 'shadowF']) OPP[k].img = 'art/opp_shadow.webp';
+PT.spinner.img = 'art/pt_spinner.png';
 
 // ---------- 主線（輕量級） ----------
 const LIGHT = [
@@ -152,6 +173,10 @@ function newSave() {
   return s;
 }
 let SV = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 2) return s; } catch (e) { } return newSave(); })();
+// 機器人塗裝（8 種免費顏色；null = 底盤原本的顏色）
+const PAINT = [['原色', null], ['綠', 0x34d17a], ['橘', 0xff8a1f], ['藍', 0x3d84ff], ['紫', 0xb04bff], ['紅', 0xff4d5a], ['黃', 0xffd23f], ['白', 0xe8eef5], ['黑', 0x2a2e36]];
+const botName = i => (SV.bots[i] && SV.bots[i].name) || `${i + 1} 號車`;
+const botCol = i => { const b = SV.bots[i]; return b && b.col != null ? b.col : null; };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch (e) { } };
 
 // 目前血量（修理用真實時間算，關掉 App 也照樣在修）

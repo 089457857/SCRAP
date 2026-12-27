@@ -44,6 +44,7 @@ function frame(nowT) {
   shakeA *= .88;
   if (sayT > 0) { sayT -= dt; if (sayT <= 0) $('say').style.opacity = 0; }
   if (bots.length) ui();
+  popUI(dt);
   const pr = Math.min(2, devicePixelRatio || 1); if (R.getPixelRatio() !== pr) R.setPixelRatio(pr);
   if (cv.width !== Math.floor(innerWidth * pr) || cv.height !== Math.floor(innerHeight * pr)) resize();
   R.setViewport(0, 0, innerWidth, innerHeight);

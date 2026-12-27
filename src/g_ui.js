@@ -9,6 +9,7 @@ function showView(v) {
   $('menu').hidden = true;
   for (const [k, id] of [['main', 'pgMain'], ['map', 'pgMap'], ['shop', 'pgShop']]) $(id).hidden = m || tab !== k;
   $('gar').hidden = m || tab !== 'bot';
+  if (m) $('qhint').hidden = true;
   if (!m) { $('ban').hidden = true; $('vs').hidden = true; $('tip').hidden = true; $('skip').hidden = true; }
 }
 function toMenu(t) {
@@ -17,6 +18,7 @@ function toMenu(t) {
   for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('sel', b.dataset.t === tab);
   $('ttl').textContent = TTL[tab];
   showView('menu'); render(); refreshDots();
+  if (tab === 'main' && !SV.guide) startGuide();
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { AU.play('tab'); toMenu(b.dataset.t); } });
 // 介面按鈕的點擊聲
@@ -28,13 +30,38 @@ function render() {
   if (tab === 'map') renderMap();
   if (tab === 'shop') renderShop();
 }
+// 新手任務提示：下一個還沒做的任務在哪個分頁，那個分頁亮黃點，進去時上方顯示一句提示
+const QHINT = { win1: ['main', '點主線第 1 場開打'], swap: ['bot', '點一個掛點，換一個零件'], buy: ['shop', '在商店買一個零件'], repair: ['bot', '打完受傷的機器人會自己慢慢修，等它修好'], prhz: ['map', '點進擂台的練習場，把對手推到陷阱上'], chal: ['map', '點進擂台，完成一個挑戰'], star3: ['main', '回主線把任一場打到 3 星'] };
+const nextQ = () => { if (!SV.guide) return null; const q = QUEST.find(q => q.id !== 'tut' && !SV.q[q.id]); return q && QHINT[q.id] ? { q, tab: QHINT[q.id][0], txt: QHINT[q.id][1] } : null; };
+function questHint() { const n = nextQ(), e = $('qhint'); if (n && n.tab === tab && state === 'menu' && n.tab !== 'main') { e.innerHTML = `<small>新手任務</small>${n.txt}`; e.hidden = false; } else e.hidden = true; }
+// 第一次進主畫面：箭頭帶 4 步
+const GUIDE = [['#qbox', '這是新手任務：照著做可以領廢鐵'], ['#curNode', '點這裡開始主線第 1 場'], ['#tabs [data-t="bot"]', '機器人：換零件、取名、看修理進度'], ['#tabs [data-t="shop"]', '工坊：用廢鐵買新零件']];
+let gStep = 0;
+function startGuide() { if (SV.guide || !SV.tut || tab !== 'main') return; gStep = 0; $('guide').hidden = false; setTimeout(showGuide, 250); }
+function showGuide() {
+  const [sel, txt] = GUIDE[gStep], el = document.querySelector(sel); if (!el) { endGuide(); return; }
+  if (!el.closest('#tabs')) { el.scrollIntoView({ block: 'center' }); }
+  setTimeout(() => placeGuide(el, txt), 60);
+}
+function placeGuide(el, txt) {
+  const r = el.getBoundingClientRect(), pd = 6, H = $('guide').querySelector('.hole'), G = $('guide').querySelector('.gtxt');
+  Object.assign(H.style, { left: r.left - pd + 'px', top: r.top - pd + 'px', width: r.width + pd * 2 + 'px', height: r.height + pd * 2 + 'px' });
+  $('gT').textContent = txt; $('gNext').textContent = gStep === GUIDE.length - 1 ? '開始！' : '下一步';
+  if (r.top > innerHeight / 2) { G.style.top = ''; G.style.bottom = (innerHeight - r.top + pd + 12) + 'px'; } else { G.style.bottom = ''; G.style.top = (r.bottom + pd + 12) + 'px'; }
+}
+function endGuide() { $('guide').hidden = true; SV.guide = 1; save(); refreshDots(); questHint(); }
+$('gNext').onclick = () => { gStep++; if (gStep >= GUIDE.length) endGuide(); else showGuide(); };
+$('gSkip').onclick = endGuide;
 function refreshDots() {
+  const nq = nextQ();
   const qc = QUEST.some(q => SV.q[q.id] && !SV.qc[q.id]) || STAR_MS.some(([n]) => totalStars() >= n && !SV.ms[n]);
   const mc = Object.keys(SV.arNew).length > 0;
-  for (const b of document.querySelectorAll('#tabs button')) { let d = b.querySelector('.dot'); const on = (b.dataset.t === 'main' && qc) || (b.dataset.t === 'map' && mc); if (on && !d) { d = document.createElement('i'); d.className = 'dot'; b.appendChild(d); } if (!on && d) d.remove(); }
+  for (const b of document.querySelectorAll('#tabs button')) { let d = b.querySelector('.dot'); const on = (b.dataset.t === 'main' && qc) || (b.dataset.t === 'map' && mc); const hint = !on && nq && nq.tab === b.dataset.t && b.dataset.t !== tab; if ((on || hint) && !d) { d = document.createElement('i'); b.appendChild(d); } if (d) d.className = 'dot' + (on ? '' : ' hint'); if (!on && !hint && d) d.remove(); }
+  questHint();
 }
 const hb = (f, attrs = '') => `<div class="hb"><i ${attrs} class="${f < .3 ? 'r' : f < .7 ? 'y' : ''}" style="width:${Math.round(clamp(f, 0, 1) * 100)}%"></i></div>`;
-const ava = (o, sz = 64) => `<div class="ava" style="background:${o.col};width:${sz}px;height:${sz}px;font-size:${sz * .4}px">${o.n[0]}</div>`;
+const ava = (o, sz = 64) => o.img ? `<div class="ava" style="width:${sz}px;height:${sz}px;background:${o.col} url(${o.img}) center/cover"></div>` : `<div class="ava" style="background:${o.col};width:${sz}px;height:${sz}px;font-size:${sz * .4}px">${o.n[0]}</div>`;
+const ptIcon = (k, sz = 44) => PT[k] && PT[k].img ? `<img class="pic" src="${PT[k].img}" width="${sz}" height="${sz}" alt="">` : '';
 
 // ---------- 主線分頁 ----------
 function renderMain() {
@@ -57,14 +84,14 @@ function renderMain() {
   h += `<div class="cls"><b>輕量級</b><span>地下車庫聯賽・上限 ${CLS.light.cap} 公斤</span></div>`;
   // 淘汰賽
   const koOpen = SV.tower >= LIGHT.length;
-  h += `<div class="box${koOpen ? ' click' : ''}" data-ko="1" style="${koOpen ? 'border-color:var(--a)' : 'opacity:.5'}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>冠軍賽・淘汰賽</b><span class="muted">${SV.ko.champ ? '冠軍：你' : koOpen ? '下一場：' + KO.rounds[SV.ko.r].n : '打完 10 場開放'}</span></div>${bracketHTML()}</div>`;
+  h += `<div class="box${koOpen ? ' click' : ''}" data-ko="1" style="${koOpen ? 'border-color:var(--a)' : 'opacity:.5'}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>冠軍賽・淘汰賽</b><span class="muted">${koOpen ? '下一場：' + KO.rounds[SV.ko.r].n : '打完 10 場開放'}</span></div>${SV.ko.wins ? `<div class="troph">冠軍獎盃 ×${SV.ko.wins}<span>三場最快 ${fmt(SV.ko.best)}</span></div>` : ''}${bracketHTML()}</div>`;
   // 爬塔
   h += '<div class="tower">';
   LIGHT.forEach((s, i) => {
     const O = OPP[s.o], st = SV.stars['L' + i] || [0, 0, 0], done = i < SV.tower, cur = i === SV.tower, lock = i > SV.tower;
     h += `<button class="node${done ? ' done' : ''}${cur ? ' cur' : ''}${lock ? ' lock' : ''}${O.rival ? ' rival' : ''}" data-st="${i}"${cur ? ' id="curNode"' : ''}>
       <span class="no">${i + 1}</span>${ava(O, 38)}<span class="who"><b>${O.n}${O.rival ? '<span class="tag">宿敵</span>' : ''}</b><small>「${O.nick}」・${AR[s.ar].n}</small></span>
-      <span class="star">${st.map(v => v ? '<b>★</b>' : '★').join('')}</span></button>`;
+      ${SV.grade && SV.grade['L' + i] ? `<span class="gb g${SV.grade['L' + i]}">${SV.grade['L' + i]}</span>` : ''}<span class="star">${st.map(v => v ? '<b>★</b>' : '★').join('')}</span></button>`;
   });
   h += '</div>';
   $('pgMain').innerHTML = h;
@@ -153,7 +180,7 @@ function openParts(m) {
   const mk = t => { const sp = JSON.parse(JSON.stringify(base)); if (t === 'none') delete sp.m[m]; else sp.m[m] = t; return sp; };
   let h = `<div class="shd"><b>${MN[m]}掛點</b><span class="muted">目前：${cur ? PT[cur.t].n : '空'}</span></div><div class="plist">`;
   const row = (t, title, sub, info, ok) => { const sp = mk(t), d = deltaHTML(bv, statVals(sp)), w = calc(sp).w, dw = w - bw, isCur = (cur ? cur.t : 'none') === t;
-    return `<button class="pr${isCur ? ' cur' : ''}" data-pick="${t}" ${ok ? '' : 'disabled'}><div class="prt"><b>${title}</b>${isCur ? '<span class="tag2">裝著</span>' : ''}<span class="muted" style="margin-left:auto">${dw ? (dw > 0 ? '+' : '') + dw + ' 公斤' : ''}</span></div><small>${sub}</small>${info ? `<small>${info}</small>` : ''}${!isCur && d ? `<div class="dlt">${d}</div>` : ''}${!isCur && w > CLS.light.cap ? `<div class="dlt"><span class="dn">換上去會超過輕量級上限（${w} 公斤）</span></div>` : ''}</button>`; };
+    return `<button class="pr${isCur ? ' cur' : ''}" data-pick="${t}" ${ok ? '' : 'disabled'}><div class="prt">${ptIcon(t, 34)}<b>${title}</b>${isCur ? '<span class="tag2">裝著</span>' : ''}<span class="muted" style="margin-left:auto">${dw ? (dw > 0 ? '+' : '') + dw + ' 公斤' : ''}</span></div><small>${sub}</small>${info ? `<small>${info}</small>` : ''}${!isCur && d ? `<div class="dlt">${d}</div>` : ''}${!isCur && w > CLS.light.cap ? `<div class="dlt"><span class="dn">換上去會超過輕量級上限（${w} 公斤）</span></div>` : ''}</button>`; };
   h += row('none', '空', '拆下來放回倉庫', '', true);
   for (const [k, p] of Object.entries(PT)) {
     if (k === 'none' || !p.at.includes(m)) continue;
@@ -173,6 +200,15 @@ function openParts(m) {
   };
 }
 $('dlg').addEventListener('click', e => { if (e.target.id === 'dlg' && $('dlg').classList.contains('sheet')) closeSheet(); });
+function openRename() {
+  const b = SV.bots[SV.cur];
+  $('dlgC').innerHTML = `<h2>幫機器人取名</h2><div class="muted">最多 8 個字，比賽時會顯示在血條上。</div><input id="nmIn" maxlength="8" value="${(b.name || '').replace(/"/g, '')}" placeholder="${SV.cur + 1} 號車" autocomplete="off"><button class="go" id="nmOk">確定</button><button class="go alt" id="nmX">取消</button>`;
+  $('dlg').hidden = false; setTimeout(() => $('nmIn').focus(), 50);
+  $('dlgC').onclick = e => {
+    if (e.target.id === 'nmX') { $('dlg').hidden = true; return; }
+    if (e.target.id === 'nmOk') { const v = [...$('nmIn').value.trim()].slice(0, 8).join(''); b.name = v || null; save(); $('dlg').hidden = true; renderGarage(); toast(v ? `改名為「${v}」` : '名字改回預設'); }
+  };
+}
 function closeSheet() { $('dlg').hidden = true; $('dlg').classList.remove('sheet'); }
 // 換完零件：數值條上閃一下變化量
 function flashStats(before) {
@@ -183,8 +219,9 @@ function renderGarage() {
   const b = SV.bots[SV.cur], c = CH[b.ch];
   if (!c.mounts.includes(selMt)) selMt = c.mounts[0];
   let h = `<div class="chips">`;
-  for (let i = 0; i < 5; i++) h += i < SV.slots ? `<button class="chip${i === SV.cur ? ' sel' : ''}" data-slot="${i}"><b>${i + 1} 號車</b><small>${CH[SV.bots[i].ch].n}</small></button>` : `<button class="chip lk" data-lock="${i}"><b>${i + 1} 號車</b><small>${SLOT_LOCK[i]}</small></button>`;
+  for (let i = 0; i < 5; i++) h += i < SV.slots ? `<button class="chip${i === SV.cur ? ' sel' : ''}" data-slot="${i}"><b>${botName(i)}</b><small>${CH[SV.bots[i].ch].n}</small></button>` : `<button class="chip lk lock" data-lock="${i}" aria-label="${i + 1} 號車位（未解鎖）"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>`;
   h += `</div>`;
+  h += `<div class="nmrow"><b>${botName(SV.cur)}</b><button class="sbtn alt" id="rename">改名</button><div class="paint">${PAINT.map(([n, c], k) => `<button class="pt${(b.col ?? null) === c ? ' sel' : ''}" data-paint="${k}" style="background:${c == null ? 'conic-gradient(#34d17a,#ff8a1f,#3d84ff,#d94bd4,#34d17a)' : '#' + c.toString(16).padStart(6, '0')}" aria-label="${n}"></button>`).join('')}</div></div>`;
   const bh = botHP(b);
   h += `<div class="bodyst">車身 <span class="tmr" data-botp="${SV.cur}">${Math.floor(bh * 100)}%${bh < 1 ? '・修好還要 ' + fmt(botLeft(b)) : ''}</span>${isBrokenBot(b) ? ' <span style="color:var(--r)">（被擊倒，修好才能上場）</span>' : ''}</div>${hb(bh, `data-botb="${SV.cur}"`)}`;
   h += `<div class="lab">底盤</div><div class="chips">` + Object.entries(CH).map(([k, o]) => SV.own.ch[k] ? `<button class="chip${k === b.ch ? ' sel' : ''}" data-ch="${k}"><b>${o.n}</b><small>${o.d}・${o.w} 公斤</small></button>` : `<button class="chip lk" data-buy="1"><b>${o.n}</b><small>工坊 ${o.price} 廢鐵</small></button>`).join('') + `</div>`;
@@ -206,13 +243,15 @@ function renderGarage() {
   h += `<div class="muted" style="margin-top:8px">零件打壞了會自己慢慢修好；壞掉的零件拆下來，空著也能上場。電腦可用 WASD 開車，J 武器、K 衝刺、L 甩尾。</div>`;
   $('gar').innerHTML = h;
   const rotY = preview ? preview.rotation.y : -.6; hidePreview();
-  preview = makeVisual(sp); preview.position.set(GX, c.sz[1] / 2 + .15, 0); preview.rotation.y = rotY; scene.add(preview);
+  preview = makeVisual(sp, botCol(SV.cur)); preview.position.set(GX, c.sz[1] / 2 + .15, 0); preview.rotation.y = rotY; scene.add(preview);
 }
 $('gar').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   const b = SV.bots[SV.cur], before = statVals(spec(b)), wasSlot = SV.cur;
   if (t.dataset.slot) { SV.cur = +t.dataset.slot; }
-  else if (t.dataset.lock) { toast(SLOT_LOCK[+t.dataset.lock]); return; }
+  else if (t.dataset.lock) { toast(`${+t.dataset.lock + 1} 號車位：${SLOT_LOCK[+t.dataset.lock]}`); return; }
+  else if (t.dataset.paint) { b.col = PAINT[+t.dataset.paint][1]; }
+  else if (t.id === 'rename') { openRename(); return; }
   else if (t.dataset.buy) { toMenu('shop'); return; }
   else if (t.dataset.ch) { b.ch = t.dataset.ch; for (const m of Object.keys(b.m)) if (!CH[b.ch].mounts.includes(m)) delete b.m[m]; }
   else if (t.dataset.mt) { selMt = t.dataset.mt; openParts(selMt); return; }
@@ -269,7 +308,7 @@ function renderShop() {
   let h = `<div class="sub">${[['shop', '商店'], ['inv', '倉庫'], ['res', '研究'], ['sal', '拆解']].map(([k, n]) => `<button class="${k === shopSub ? 'sel' : ''}${k === 'res' || k === 'sal' ? ' soon' : ''}" data-sub="${k}">${n}</button>`).join('')}</div>`;
   if (shopSub === 'shop') {
     h += `<h3>零件（一次買一個，可以裝在任何一台車上）</h3><div class="shop">`;
-    for (const [k, p] of Object.entries(PT)) { if (k === 'none') continue; const n = SV.inv.filter(x => x.t === k).length; h += `<div class="it"><b>${p.n}</b><small>${p.d}</small><small>${p.w} 公斤・耐久 ${PHP(k)}・裝在${p.at.map(m => MN[m]).join('、')}</small><small>擁有 ${n} 個</small>${buyBtn(`data-bp="${k}"`, p.price)}</div>`; }
+    for (const [k, p] of Object.entries(PT)) { if (k === 'none') continue; const n = SV.inv.filter(x => x.t === k).length; h += `<div class="it">${ptIcon(k, 64)}<b>${p.n}</b><small>${p.d}</small><small>${p.w} 公斤・耐久 ${PHP(k)}・裝在${p.at.map(m => MN[m]).join('、')}</small><small>擁有 ${n} 個</small>${buyBtn(`data-bp="${k}"`, p.price)}</div>`; }
     h += `</div>`;
     for (const [lab, obj, key] of [['底盤（買一次，所有車都能用）', CH, 'ch'], ['驅動（買一次，所有車都能用）', DR, 'dr'], ['電池（買一次，所有車都能用）', BT, 'bt']]) {
       h += `<h3>${lab}</h3><div class="shop">` + Object.entries(obj).map(([k, o]) => `<div class="it"><b>${o.n}</b><small>${o.d}・${o.w} 公斤</small>${SV.own[key][k] ? '<small class="ok">已擁有</small>' : buyBtn(`data-bo="${key}:${k}"`, o.price)}</div>`).join('') + `</div>`;

@@ -18,7 +18,26 @@ function readPlayer() {
 
 // ---------- 比賽狀態 ----------
 let bots = [], T = 0, state = 'menu', haz = {}, slow = 0, endWhy = '', winner = null, simT = 0, lastBang = -1, MX = null, introT = 0, cdT = 0, cdN = 0, judgeT = 0, koBot = null, tutS = 0, tutK = 0;
-function clearBots() { AU.stopLoops(); for (const b of bots) { world.removeBody(b.body); scene.remove(b.g); } bots = []; for (const d of debris) scene.remove(d.m); debris.length = 0; }
+// 傷害數字：在 3D 位置上跳出文字，往上飄、淡出
+const pops = [];
+function popNum(pos, txt, cls) { if (!pos) return; const e = document.createElement('div'); e.className = 'pn ' + cls; e.textContent = txt; $('fx').appendChild(e); pops.push({ e, p: new THREE.Vector3(pos.x, pos.y + .9, pos.z), t: 0, dx: (Math.random() - .5) * .8 }); if (pops.length > 14) { const o = pops.shift(); o.e.remove(); } }
+function popUI(dt) {
+  const v = new THREE.Vector3();
+  for (let i = pops.length - 1; i >= 0; i--) { const q = pops[i]; q.t += dt; q.p.y += dt * 1.6; q.p.x += q.dx * dt; v.copy(q.p).project(cam);
+    q.e.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; q.e.style.top = ((1 - v.y) / 2 * innerHeight) + 'px'; q.e.style.opacity = q.t < .9 ? 1 : Math.max(0, 1 - (q.t - .9) / .4); q.e.style.transform = `translate(-50%,-50%) scale(${q.t < .12 ? 1.6 - q.t * 5 : 1})`;
+    if (q.t > 1.3) { q.e.remove(); pops.splice(i, 1); } }
+}
+// 對手說話：白色對話框在對手血條下面，5 秒內最多一句（快輸了那句一定會說）
+let sayCd = -9, bubTo = 0;
+function oppSay(k, force) {
+  if (!MX || !MX.o || MX.kind === 'prac' || MX.kind === 'tut' || state !== 'play') return;
+  const L = TAUNT[MX.o] && TAUNT[MX.o][k]; if (!L || !L.length) return;
+  if (!force && simT - sayCd < 5) return; sayCd = simT;
+  const e = $('bub'); e.textContent = L[Math.floor(Math.random() * L.length)]; e.hidden = false; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop');
+  clearTimeout(bubTo); bubTo = setTimeout(() => { e.hidden = true; }, 2300);
+}
+function clearPops() { $('bub').hidden = true; for (const q of pops) q.e.remove(); pops.length = 0; }
+function clearBots() { clearPops(); AU.stopLoops(); for (const b of bots) { world.removeBody(b.body); scene.remove(b.g); } bots = []; for (const d of debris) scene.remove(d.m); debris.length = 0; }
 
 // 傷害：先看從哪一面被打，那一面有零件就由零件先吃一部分
 const blame = b => b.lastBy && simT - b.lastByT < 3 ? b.lastBy : null;   // 陷阱傷害：3 秒內碰過他的對手算分
@@ -34,13 +53,18 @@ function damage(b, n, by, why, from, top) {
     if (p.hp <= 0) breakPart(b, s);
   }
   body = Math.max(1, Math.round(body));
-  b.hp = Math.max(0, b.hp - body); b.hurtT = .15; if (by) { by.dmgOut += body; by.hits++; b.lastBy = by; b.lastByT = simT; }
+  if (MX.kind !== 'tut' || b.side) { const crit = n >= 18 && by, me = b.side === 0 ? ' me' : ''; popNum(b.body.position, (crit ? '爆擊！' : '') + (p ? PT[p.t].n + ' ' : '') + '−' + Math.round(n), (crit ? 'crit' : p ? 'part' : '') + me); }
+  if (by && by.side === 0) by.maxHit = Math.max(by.maxHit || 0, Math.round(n));
+  if (b.side === 0 && by && n >= 10) oppSay('hit'); else if (b.side === 1 && by && n >= 12) oppSay('hurt');
+  b.hp = Math.max(0, b.hp - body); b.hurtT = .15;
+  if (b.side === 1 && !b.saidLow && b.hp > 0 && b.hp / b.mhp < .35) { b.saidLow = 1; oppSay('low', true); } if (by) { by.dmgOut += body; by.hits++; b.lastBy = by; b.lastByT = simT; }
   if (b.hp <= 0) ko(b, why || '被打到不能動了！');
 }
 // 零件被打爛：從車上掉下來、冒煙，武器失效
 function breakPart(b, m) {
   const p = b.parts[m]; if (p.dead) return; p.dead = 1; p.hp = 0; b.lost++;
   const vis = b.g.userData.parts[m];
+  popNum(vis ? vis.getWorldPosition(new THREE.Vector3()) : b.body.position, '打爛 ' + PT[p.t].n + '！', 'brk' + (b.side === 0 ? ' me' : ''));
   if (vis) {
     scene.attach(vis); delete b.g.userData.parts[m];
     const out = axisOf(b, m);
@@ -51,6 +75,7 @@ function breakPart(b, m) {
   b.wpn = b.wpn.filter(w => w.m !== m);
   if (p.t === 'spikes') delete b.S.spikes[m];
   if (p.t === 'thrust') b.S.thrust = Math.max(0, b.S.thrust - 1);
+  if (b.side === 1) oppSay('hurt', true);
   const isW = PT[p.t].wpn;
   say(b.side ? (isW ? '打爛對手的武器！' : '打爛對手的' + PT[p.t].n + '！') : '你的' + PT[p.t].n + '被打爛了！');
   shake(.5); AU.play('crunch');
@@ -229,7 +254,7 @@ function aiCtl(b, o, dt) {
 }
 
 // ---------- 陷阱 ----------
-function hazHit(b, n, kind, why, top) { if (!b.alive) return; const by = blame(b); b.hazIn += n; damage(b, n, by, why, null, top); }
+function hazHit(b, n, kind, why, top) { if (!b.alive) return; if (b.side === 0) oppSay('trap'); const by = blame(b); b.hazIn += n; damage(b, n, by, why, null, top); }
 function hazards(dt) {
   if (curAr === 'scrap') {
     // 中央推板：每 7 秒彈一次

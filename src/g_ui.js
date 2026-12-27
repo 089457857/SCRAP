@@ -268,7 +268,7 @@ function renderMap() {
   let h = `<div class="muted" style="margin:4px 0 10px">點進擂台：看陷阱、練習、完成挑戰拿獎勵。擂台跟著主線解鎖。</div><div class="arenas">`;
   for (const [k, a] of Object.entries(AR)) {
     const op = SV.ar[k], done = CHAL[k].filter(c => SV.chal[c.id]).length, first = LIGHT.findIndex(s => s.ar === k) + 1;
-    h += `<button class="ar${op ? '' : ' lk'}" data-ar="${k}"><div class="pic" style="background:${a.col}">${op ? a.n : '？'}</div><div class="inf"><b>${op ? a.n : '未解鎖'}</b><small>${op ? `挑戰 ${done} / 3` : `主線第 ${first} 場解鎖`}</small></div>${SV.arNew[k] ? '<span class="new">新擂台</span>' : ''}</button>`;
+    h += `<button class="ar${op ? '' : ' lk'}" data-ar="${k}"><div class="pic" style="background:${a.img ? `url(${a.img}) center/cover, ` : ''}${a.col}">${op ? '' : '？'}</div><div class="inf"><b>${op ? a.n : '未解鎖'}</b><small>${op ? `挑戰 ${done} / 3` : `主線第 ${first} 場解鎖`}</small></div>${SV.arNew[k] ? '<span class="new">新擂台</span>' : ''}</button>`;
   }
   for (const n of AR_LATER) h += `<div class="ar lk"><div class="pic" style="background:#222">？</div><div class="inf"><b>${n}</b><small>之後的量級</small></div></div>`;
   h += `</div>`;
@@ -286,7 +286,7 @@ const AR_HELP = {
   ice: ['冰面：輪子抓不住，轉彎會滑、煞車很慢', '冰窟窿：中間的洞，掉下去直接輸']
 };
 function openArena(k) {
-  let h = `<div class="ar" style="margin-bottom:10px;pointer-events:none"><div class="pic" style="background:${AR[k].col};height:100px">${AR[k].n}</div></div>`;
+  let h = `<div class="ar" style="margin-bottom:10px;pointer-events:none"><div class="pic" style="background:${AR[k].img ? `url(${AR[k].img}) center/cover, ` : ''}${AR[k].col};height:150px"></div><h2 style="margin:8px 0 0">${AR[k].n}</h2></div>`;
   h += `<h3>陷阱</h3>` + AR_HELP[k].map(t => `<div class="row"><span>${t}</span></div>`).join('');
   h += `<h3>練習場（不受傷、沒獎勵）</h3><button class="go alt" data-prac="${k}" style="margin-top:0">進練習場</button>`;
   h += `<h3>擂台挑戰（會受傷，獎勵 ${CHAL_PAY} 廢鐵，只能拿一次）</h3>`;
@@ -311,7 +311,7 @@ function renderShop() {
     for (const [k, p] of Object.entries(PT)) { if (k === 'none') continue; const n = SV.inv.filter(x => x.t === k).length; h += `<div class="it">${ptIcon(k, 64)}<b>${p.n}</b><small>${p.d}</small><small>${p.w} 公斤・耐久 ${PHP(k)}・裝在${p.at.map(m => MN[m]).join('、')}</small><small>擁有 ${n} 個</small>${buyBtn(`data-bp="${k}"`, p.price)}</div>`; }
     h += `</div>`;
     for (const [lab, obj, key] of [['底盤（買一次，所有車都能用）', CH, 'ch'], ['驅動（買一次，所有車都能用）', DR, 'dr'], ['電池（買一次，所有車都能用）', BT, 'bt']]) {
-      h += `<h3>${lab}</h3><div class="shop">` + Object.entries(obj).map(([k, o]) => `<div class="it"><b>${o.n}</b><small>${o.d}・${o.w} 公斤</small>${SV.own[key][k] ? '<small class="ok">已擁有</small>' : buyBtn(`data-bo="${key}:${k}"`, o.price)}</div>`).join('') + `</div>`;
+      h += `<h3>${lab}</h3><div class="shop">` + Object.entries(obj).map(([k, o]) => `<div class="it">${o.img ? `<img class="pic" src="${o.img}" width="64" height="64" alt="">` : ''}<b>${o.n}</b><small>${o.d}・${o.w} 公斤</small>${SV.own[key][k] ? '<small class="ok">已擁有</small>' : buyBtn(`data-bo="${key}:${k}"`, o.price)}</div>`).join('') + `</div>`;
     }
   }
   if (shopSub === 'inv') {

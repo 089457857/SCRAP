@@ -110,6 +110,10 @@ const C = (k, ...a) => CND[k](...a);
 // GE 畫好的圖（還沒畫的先用色塊和字）
 for (const k of ['shadow1', 'shadow2', 'shadow3', 'shadowF']) OPP[k].img = 'art/opp_shadow.webp';
 for (const k of ['can', 'hog', 'drill', 'fat', 'skate', 'nail', 'gale', 'gang', 'frost']) OPP[k].img = `art/opp_${k}.webp`;
+for (const k of ['scrap', 'forge', 'ice']) AR[k].img = `art/ar_${k}.webp`;
+for (const k of Object.keys(CH)) CH[k].img = `art/ch_${k}.png`;
+for (const k of Object.keys(DR)) DR[k].img = `art/dr_${k}.png`;
+BT.small.img = 'art/bt_small.png';
 for (const k of ['spinner', 'flipper', 'drum', 'hammer', 'armor', 'spikes', 'plow', 'thrust']) PT[k].img = `art/pt_${k}.png`;
 
 // ---------- 主線（輕量級） ----------

@@ -65,6 +65,7 @@ function ui() {
   const m = Math.floor(Math.ceil(T) / 60), s = Math.ceil(T) % 60; $('tm').textContent = m + ':' + String(s).padStart(2, '0');
   const ft = bots.find(b => b.flipT > 0); $('flip').textContent = ft ? (ft.side ? '對手' : '你') + '翻倒了 ' + Math.ceil(10 - ft.flipT) : '';
   if (++miniK % 6 === 0) miniUI();
+  rangeUI(bots[0], bots[1]);
 }
 unlockArenas(); save();
 $('load').remove();

@@ -99,7 +99,7 @@ function weapons(b, o, c, dt) {
       if (c.w && w.cd <= 0 && b.en >= 22) {
         b.en -= 22; w.cd = 1.2; f.rotation.x = -1.1;
         if (up.y < .3) { B.velocity.y += 7; B.angularVelocity.x += 7; B.angularVelocity.z += 4; say(b.side ? '對手自己翻回來了' : '自己翻回來！'); continue; }   // 翻倒時：用鏟子把自己撐回來
-        if (zone(b, o, w.m, .3, reach(b, o, w.m, 1.05), .75 + oh * .55)) {
+        if (inRange(b, o, w)) {
           const r = new CANNON.Vec3(ax.z, 0, -ax.x), nf = o.S.noflip;
           O.velocity.y += 11 * nf; O.velocity.x += ax.x * 3.5; O.velocity.z += ax.z * 3.5; O.angularVelocity.x += r.x * 9 * nf; O.angularVelocity.z += r.z * 9 * nf;
           b.wh = (b.wh || 0) + 1; damage(o, 7, b, null, B.position); spark(mid(), 18); shake(.35); say(o.S.noflip < 1 ? '長車身很難翻！' : '鏟飛！');
@@ -111,7 +111,7 @@ function weapons(b, o, c, dt) {
       w.spin = Math.min(boost ? 1.25 : 1, w.spin + dt * (boost ? .9 : .45));
       if (w.t === 'spinner') { P.userData.s.rotation.y += w.spin * 40 * dt; P.userData.bl.material.color.setHex(w.spin > .7 ? 0xffffff : 0x9aa3ad); }
       else P.userData.s.rotation.x += w.spin * 35 * dt;
-      if (w.cd <= 0 && w.spin > .35 && zone(b, o, w.m, .3, reach(b, o, w.m, w.t === 'spinner' ? .95 : .55), w.t === 'spinner' ? 1.45 : .75 + oh * .5)) {
+      if (w.cd <= 0 && w.spin > .35 && inRange(b, o, w)) {
         const d = O.position.vsub(B.position); d.y = 0; d.normalize();
         b.wh = (b.wh || 0) + 1;
         if (w.t === 'spinner') { const pw = 6 + w.spin * 13; O.velocity.x += d.x * pw; O.velocity.z += d.z * pw; O.velocity.y += 3 + w.spin * 3; O.angularVelocity.y += 9 * (Math.random() < .5 ? -1 : 1); B.velocity.x -= d.x * pw * .45; B.velocity.z -= d.z * pw * .45; damage(o, 5 + w.spin * 15, b, null, B.position); }
@@ -124,10 +124,50 @@ function weapons(b, o, c, dt) {
       const a = P.userData.a; a.rotation.x += ((w.cd > .75 ? .35 : -1.1) - a.rotation.x) * Math.min(1, dt * (w.cd > .75 ? 30 : 6));
       if (c.w && w.cd <= 0 && b.en >= 20) {
         b.en -= 20; w.cd = 1.1; a.rotation.x = .35;
-        if (zone(b, o, 'front', .2, 2.5, 1.1)) { b.wh = (b.wh || 0) + 1; damage(o, 15, b, null, null, true); O.velocity.y -= 5; o.stun = .5; spark(new THREE.Vector3(O.position.x, .9, O.position.z), 20, 0xffffff, 7); shake(.45); say('重錘砸中！'); }
+        if (inRange(b, o, w)) { b.wh = (b.wh || 0) + 1; damage(o, 15, b, null, null, true); O.velocity.y -= 5; o.stun = .5; spark(new THREE.Vector3(O.position.x, .9, O.position.z), 20, 0xffffff, 7); shake(.45); say('重錘砸中！'); }
       }
     }
   }
+}
+
+// 這把武器現在打不打得到（出手判定和範圍提示共用）
+function inRange(b, o, w) {
+  const oh = Math.max(o.c.sz[0], o.c.sz[2]) / 2;
+  if (w.t === 'flipper') return zone(b, o, w.m, .3, reach(b, o, w.m, 1.05), .75 + oh * .55);
+  if (w.t === 'spinner') return zone(b, o, w.m, .3, reach(b, o, w.m, .95), 1.45);
+  if (w.t === 'drum') return zone(b, o, w.m, .3, reach(b, o, w.m, .55), .75 + oh * .5);
+  if (w.t === 'hammer') return zone(b, o, 'front', .2, 2.5, 1.1);
+  return false;
+}
+const WLEN = { flipper: 1.05, spinner: .95, drum: .55 };
+// 範圍提示：你的車每把武器前面的地上一塊淡淡的框；對手進到範圍就變亮
+function buildRange(b) {
+  b.rng = {};
+  const [w, h, l] = b.c.sz;
+  for (const x of b.wpn) {
+    const m = x.t === 'hammer' ? 'front' : x.m, side = m === 'left' || m === 'right';
+    const len = x.t === 'hammer' ? Math.max(.5, 2.5 - l / 2 - .5) : WLEN[x.t], wid = x.t === 'spinner' ? 2.5 : (side ? l : w) + .35;
+    const g = new THREE.Group(), half = (side ? w : l) / 2;
+    const fill = new THREE.Mesh(new THREE.PlaneGeometry(wid, len), new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: .14, depthWrite: false }));
+    fill.rotation.x = -Math.PI / 2; fill.position.set(0, 0, half + len / 2); g.add(fill);
+    const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(wid, len)), new THREE.LineBasicMaterial({ color: 0xffd23f, transparent: true, opacity: .6 }));
+    edge.rotation.x = -Math.PI / 2; edge.position.copy(fill.position); g.add(edge);
+    g.position.y = -h / 2 + .03; g.rotation.y = ROT[m]; b.g.add(g);
+    b.rng[x.m] = { g, fill, edge };
+  }
+}
+function rangeUI(b, o) {
+  if (!b.rng) return;
+  let ready = false; const up = upv(b.body).y > .6;
+  for (const [m, r] of Object.entries(b.rng)) {
+    const w = b.wpn.find(x => x.m === m);
+    if (!w) { b.g.remove(r.g); delete b.rng[m]; continue; }
+    const hit = up && o.alive && inRange(b, o, w), can = w.t === 'spinner' || w.t === 'drum' ? w.spin > .35 : w.cd <= 0 && b.en >= (w.t === 'hammer' ? 20 : 22);
+    r.g.visible = up;
+    r.fill.material.opacity = hit ? (can ? .45 : .25) : .14; r.edge.material.opacity = hit ? 1 : .6;
+    if (hit && can) ready = true;
+  }
+  $('bW').classList.toggle('ready', ready && state === 'play');
 }
 
 // 碰撞：撞得越猛越痛；尖刺板反傷

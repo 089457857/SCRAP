@@ -33,7 +33,7 @@ function startMatch(cfg) {
   else { const O = OPP[cfg.o]; ob = O.b; on = O.n; ocol = parseInt(O.col.slice(1), 16); sk = O.sk; st = O.st; }
   const a = makeBot(ob, 1, on, { col: ocol, hp: cfg.kind === 'tut' ? .5 : 1 });
   a.ai = { jx: 0, jy: 0, react: .6, sk, st };
-  bots = [p, a];
+  bots = [p, a]; buildRange(p);
   $('n0').textContent = '你・' + CH[sp.ch].n; $('n1').textContent = on + '・' + CH[ob.ch].n;
   buildMini();
   T = 120; haz = { plateT: 5, hamT: 7, hamPh: 0, hit: 0, v: [3, 6], vf: [0, 0], vid: [0, 0] }; slow = 0; winner = null; simT = 0; lastBang = -1;

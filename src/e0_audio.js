@@ -32,6 +32,8 @@ const AU = (() => {
     click: () => { tone('square', 900, 700, .04, .14); },
     tab: () => { tone('triangle', 520, 780, .06, .12); },
     coin: () => { tone('square', 988, 988, .06, .1); tone('square', 1319, 1319, .18, .1, .07); },
+    beep: () => { tone('square', 660, 660, .12, .14); },
+    go: () => { tone('square', 1320, 1320, .3, .14); },
     ready: () => { tone('sine', 1400, 1800, .06, .14); },
     horn: () => { tone('sawtooth', 220, 220, .5, .18, 0, .02); tone('sawtooth', 277, 277, .5, .14, 0, .02); tone('sawtooth', 330, 330, .5, .12, 0, .02); noise(.6, .08, 'bandpass', 2000, 800, .8); },
     hit: k => { if (!gate('hit', 60)) return; tone('sine', 140 * (1.2 - k * .3), 45, .18 + k * .12, .35 * k + .1); noise(.08 + k * .1, .25 * k + .08, 'lowpass', 3000, 400); tone('square', 600 + Math.random() * 400, 300, .05, .05 * k); },

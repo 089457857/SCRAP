@@ -9,7 +9,7 @@ function showView(v) {
   $('menu').hidden = true;
   for (const [k, id] of [['main', 'pgMain'], ['map', 'pgMap'], ['shop', 'pgShop']]) $(id).hidden = m || tab !== k;
   $('gar').hidden = m || tab !== 'bot';
-  if (!m) { $('vs').hidden = true; $('tip').hidden = true; $('skip').hidden = true; }
+  if (!m) { $('ban').hidden = true; $('vs').hidden = true; $('tip').hidden = true; $('skip').hidden = true; }
 }
 function toMenu(t) {
   clearBots(); state = 'menu'; $('res').hidden = $('pre').hidden = $('dlg').hidden = true; tip();

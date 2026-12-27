@@ -44,6 +44,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #tm{font-weight:900;font-size:24px;background:var(--a);color:#16120a;border-radius:10px;padding:2px 10px;letter-spacing:1px}
 #flip{font-size:12px;color:var(--r);font-weight:900;height:16px;text-align:center}
 #say{position:fixed;left:0;right:0;top:calc(96px + env(safe-area-inset-top));text-align:center;font-weight:900;font-size:28px;color:var(--a);text-shadow:0 3px 0 #000,0 0 18px rgba(255,210,63,.6);pointer-events:none;opacity:0;transition:opacity .2s;padding:0 10px}
+#ban{position:fixed;left:0;right:0;top:34%;text-align:center;font-weight:900;font-size:76px;line-height:1;color:var(--a);text-shadow:0 5px 0 #000,0 0 30px rgba(255,210,63,.55);pointer-events:none;z-index:12}
+#ban small{display:block;font-size:20px;margin-top:10px;color:var(--ink);text-shadow:0 2px 0 #000}
+#ban.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(2.2);opacity:0}to{transform:scale(1);opacity:1}}
 #tip{position:fixed;left:12px;right:12px;top:calc(140px + env(safe-area-inset-top));text-align:center;pointer-events:none}
 #tip span{display:inline-block;background:rgba(10,14,20,.85);border:1px solid var(--b);border-radius:12px;padding:8px 14px;font-weight:900;font-size:16px}
 #skip{position:fixed;right:12px;top:calc(64px + env(safe-area-inset-top));border:1px solid rgba(255,255,255,.25);background:rgba(10,14,20,.7);border-radius:10px;padding:6px 12px;font-size:13px}
@@ -230,6 +234,7 @@ h3{margin:14px 0 6px;font-size:14px;opacity:.7;font-weight:700}
   <div class="pl r"><div class="mini" id="m1"></div><div class="in"><div class="nm" id="n1">對手</div><div class="bar hp"><i id="h1"></i></div><div class="bar en"><i id="e1"></i></div></div></div>
 </div>
 <div id="say"></div>
+<div id="ban" hidden></div>
 <div id="tip" hidden><span id="tipT"></span></div>
 <button id="skip" hidden>跳過</button>
 <div id="ctl" hidden>
@@ -673,6 +678,8 @@ const AU = (() => {
     click: () => { tone('square', 900, 700, .04, .14); },
     tab: () => { tone('triangle', 520, 780, .06, .12); },
     coin: () => { tone('square', 988, 988, .06, .1); tone('square', 1319, 1319, .18, .1, .07); },
+    beep: () => { tone('square', 660, 660, .12, .14); },
+    go: () => { tone('square', 1320, 1320, .3, .14); },
     ready: () => { tone('sine', 1400, 1800, .06, .14); },
     horn: () => { tone('sawtooth', 220, 220, .5, .18, 0, .02); tone('sawtooth', 277, 277, .5, .14, 0, .02); tone('sawtooth', 330, 330, .5, .12, 0, .02); noise(.6, .08, 'bandpass', 2000, 800, .8); },
     hit: k => { if (!gate('hit', 60)) return; tone('sine', 140 * (1.2 - k * .3), 45, .18 + k * .12, .35 * k + .1); noise(.08 + k * .1, .25 * k + .08, 'lowpass', 3000, 400); tone('square', 600 + Math.random() * 400, 300, .05, .05 * k); },
@@ -731,7 +738,7 @@ function readPlayer() {
 }
 
 // ---------- 比賽狀態 ----------
-let bots = [], T = 0, state = 'menu', haz = {}, slow = 0, endWhy = '', winner = null, simT = 0, lastBang = -1, MX = null, introT = 0, tutS = 0, tutK = 0;
+let bots = [], T = 0, state = 'menu', haz = {}, slow = 0, endWhy = '', winner = null, simT = 0, lastBang = -1, MX = null, introT = 0, cdT = 0, cdN = 0, judgeT = 0, koBot = null, tutS = 0, tutK = 0;
 function clearBots() { AU.stopLoops(); for (const b of bots) { world.removeBody(b.body); scene.remove(b.g); } bots = []; for (const d of debris) scene.remove(d.m); debris.length = 0; }
 
 // 傷害：先看從哪一面被打，那一面有零件就由零件先吃一部分
@@ -770,7 +777,9 @@ function breakPart(b, m) {
   shake(.5); AU.play('crunch');
   if (b.side === 0) $('bW').classList.toggle('off', !b.wpn.length);
 }
-function ko(b, why) { if (state !== 'play') return; b.alive = false; winner = bots.find(x => x !== b); endWhy = why; state = 'ko'; slow = 1.4; AU.play('ko'); say(MX.kind === 'tut' ? '擊倒！' : b.side ? '擊倒！' : '被擊倒了…'); }
+function ko(b, why) { if (state !== 'play') return; b.alive = false; winner = bots.find(x => x !== b); endWhy = why; state = 'ko'; slow = 1.6; koBot = b; AU.play('ko'); $('say').style.opacity = 0; banner(b.pit ? '掉下去了！' : MX.kind === 'tut' || b.side ? '擊倒！' : '被擊倒了…', b.side || MX.kind === 'tut' ? 'var(--a)' : 'var(--r)'); }
+// 畫面中間的大字（倒數、擊倒、時間到）
+function banner(t, col = 'var(--a)', small) { const e = $('ban'); e.innerHTML = t + (small ? `<small>${small}</small>` : ''); e.style.color = col; e.hidden = false; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
 
 // 駕駛：搖桿方向 = 畫面方向；車子自己轉過去再往前開
 function drive(b, c, dt) {
@@ -1032,12 +1041,12 @@ function startMatch(cfg) {
   $('n0').textContent = '你・' + CH[sp.ch].n; $('n1').textContent = on + '・' + CH[ob.ch].n;
   buildMini();
   T = 120; haz = { plateT: 5, hamT: 7, hamPh: 0, hit: 0, v: [3, 6], vf: [0, 0], vid: [0, 0] }; slow = 0; winner = null; simT = 0; lastBang = -1;
-  showView('match'); camDist = innerHeight > innerWidth ? 30 : 19;
+  $('ban').hidden = true; koBot = null; showView('match'); camDist = innerHeight > innerWidth ? 30 : 19;
   $('bW').classList.toggle('off', !p.wpn.length);
   $('tm').style.visibility = cfg.kind === 'tut' ? 'hidden' : 'visible';
   if (cfg.kind === 'tut') { state = 'play'; tutS = 0; tutK = 0; haz.move = 0; $('skip').hidden = false; tip('用左手在畫面左半邊拖曳，開車'); }
   else {
-    state = 'intro'; introT = 1.9; $('skip').hidden = true; $('tip').hidden = true;
+    state = 'intro'; introT = 1.6; $('skip').hidden = true; $('tip').hidden = true;
     $('vsA').textContent = '你・' + CH[sp.ch].n;
     $('vsB').textContent = cfg.kind === 'prac' ? on : `${OPP[cfg.o].n}「${OPP[cfg.o].nick}」`;
     $('vsL').textContent = cfg.kind === 'prac' ? '練習場：不受傷、沒獎勵' : OPP[cfg.o].line;
@@ -1064,9 +1073,11 @@ function miniUI() {
 // ---------- 比賽結束 ----------
 function judge() {   // 時間到：裁判看命中次數、造成傷害、剩餘血量、打爛幾個零件
   const sc = bots.map(b => ({ b, t: Math.min(10, b.hits) * 2 + b.dmgOut + b.hp / b.mhp * 50 + (bots.find(x => x !== b).lost) * 12 }));
-  winner = sc[0].t >= sc[1].t ? bots[0] : bots[1]; endWhy = '時間到，裁判判定'; state = 'end'; endMatch(false);
+  winner = sc[0].t >= sc[1].t ? bots[0] : bots[1]; endWhy = '時間到，裁判判定'; state = 'end'; $('ban').hidden = true; endMatch(false);
 }
-function finish() { state = 'end'; endMatch(true); }
+// 時間到：先停下來打出大字，1.6 秒後再出結果
+function timeUp() { state = 'judge'; judgeT = 1.6; AU.play('horn'); $('say').style.opacity = 0; banner('時間到！', 'var(--a)', '裁判判定中…'); }
+function finish() { state = 'end'; $('ban').hidden = true; endMatch(true); }
 function persist(p) {
   const pb = SV.bots[SV.cur], f = p.hp / p.mhp;
   pb.hp = f; pb.at = now(); pb.cls = 'light'; if (f <= 0) pb.broken = 1; if (f < 1) pb.dmg = 1;
@@ -1179,7 +1190,7 @@ function showView(v) {
   $('menu').hidden = true;
   for (const [k, id] of [['main', 'pgMain'], ['map', 'pgMap'], ['shop', 'pgShop']]) $(id).hidden = m || tab !== k;
   $('gar').hidden = m || tab !== 'bot';
-  if (!m) { $('vs').hidden = true; $('tip').hidden = true; $('skip').hidden = true; }
+  if (!m) { $('ban').hidden = true; $('vs').hidden = true; $('tip').hidden = true; $('skip').hidden = true; }
 }
 function toMenu(t) {
   clearBots(); state = 'menu'; $('res').hidden = $('pre').hidden = $('dlg').hidden = true; tip();
@@ -1463,12 +1474,16 @@ setInterval(() => {
 // ---------- 主迴圈 ----------
 const DBG = { auto: 0 };
 const STEP = 1 / 60; let acc = 0, last = performance.now(), miniK = 0;
-const camT = new THREE.Vector3(); let camDist = 25;
+const camT = new THREE.Vector3(), camKo = new THREE.Vector3(); let camDist = 25;
 function frame(nowT) {
   requestAnimationFrame(frame);
   let dt = Math.min(.05, (nowT - last) / 1000); last = nowT;
   if (slow > 0) { slow -= dt; dt *= .3; if (slow <= 0 && state === 'ko') finish(); }
-  if (state === 'intro') { introT -= dt; if (introT <= 0) { state = 'play'; $('vs').hidden = true; say('開打！'); AU.play('horn'); } }
+  if (state === 'intro') { introT -= dt; if (introT <= 0) { state = 'count'; $('vs').hidden = true; cdT = 0; cdN = 4; } }
+  if (state === 'count') {   // 3、2、1、開打
+    cdT -= dt; if (cdT <= 0) { cdN--; cdT = .62; if (cdN > 0) { banner(String(cdN)); AU.play('beep'); } else { state = 'play'; banner('開打！'); AU.play('go'); AU.play('horn'); setTimeout(() => { if ($('ban').textContent === '開打！') $('ban').hidden = true; }, 700); } }
+  }
+  if (state === 'judge') { judgeT -= dt; if (judgeT <= 0) judge(); }
   if (state === 'play' || state === 'ko') { acc += dt; while (acc >= STEP && (state === 'play' || state === 'ko')) { acc -= STEP; tick(STEP); } }
   for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.t -= dt; s.v.y -= 20 * dt; s.m.position.addScaledVector(s.v, dt); if (s.t <= 0 || s.m.position.y < -2) { scene.remove(s.m); s.m.material.dispose(); sparks.splice(i, 1); } }
   for (let i = debris.length - 1; i >= 0; i--) { const d = debris[i]; d.t -= dt; d.v.y -= 20 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; d.m.rotation.z += d.w.z * dt;
@@ -1488,8 +1503,9 @@ function frame(nowT) {
   const portrait = innerHeight > innerWidth;
   const P0 = bots[0].body.position, P1 = bots[1].body.position, k = portrait ? .38 : .25;
   camT.set((P0.x + P1.x) * k, 0, (P0.z + P1.z) * k);
-  const sepX = Math.abs(P0.x - P1.x), want = portrait ? clamp(19 + sepX * 1.35, 21, 31) : clamp(15 + sepX * .5, 16, 21);   // 直式螢幕比較窄：兩台車離越遠鏡頭拉越遠
-  camDist += (want - camDist) * Math.min(1, dt * 2.5); const dist = camDist;
+  const sepX = Math.abs(P0.x - P1.x); let want = portrait ? clamp(19 + sepX * 1.35, 21, 31) : clamp(15 + sepX * .5, 16, 21);   // 直式螢幕比較窄：兩台車離越遠鏡頭拉越遠
+  if (state === 'ko' && koBot) { want = portrait ? 13 : 10; const K = koBot.body.position; camT.set(camKo.x += (K.x - camKo.x) * Math.min(1, dt * 4), 0, camKo.z += (Math.max(-A, K.z) - camKo.z) * Math.min(1, dt * 4)); } else camKo.copy(camT);   // 擊倒：鏡頭拉近被擊倒的那台
+  camDist += (want - camDist) * Math.min(1, dt * (state === 'ko' ? 5 : 2.5)); const dist = camDist;
   cam.position.set(camT.x + (Math.random() - .5) * shakeA, dist * .78 + (Math.random() - .5) * shakeA, camT.z + dist * .72);
   cam.lookAt(camT.x, 0, camT.z - .5);
   shakeA *= .88;
@@ -1503,7 +1519,7 @@ function frame(nowT) {
 }
 function tick(dt) {
   simT += dt;
-  if (state === 'play' && MX.kind !== 'tut') { T -= dt; if (T <= 0) { T = 0; judge(); return; } }
+  if (state === 'play' && MX.kind !== 'tut') { T -= dt; if (T <= 0) { T = 0; timeUp(); return; } }
   const [p, a] = bots, z = { x: 0, y: 0 }, cp = state === 'play' ? (DBG.auto ? (p.ai || (p.ai = { jx: 0, jy: 0, react: 0, sk: .6, st: 'flank' }), aiCtl(p, a, dt)) : readPlayer()) : z, ca = state === 'play' ? aiCtl(a, p, dt) : z;
   for (const [b, c, o] of [[p, cp, a], [a, ca, p]]) {
     b.cdD -= dt; b.boost -= dt; b.hurtT -= dt; b.spikeCd -= dt; b.stun -= dt; b.lavaCd -= dt; b.flameCd -= dt;
@@ -1535,7 +1551,7 @@ unlockArenas(); save(); $('muteB').textContent = '音效：' + (AU.muted ? '關'
 $('load').remove();
 if (!SV.tut) startMatch({ kind: 'tut', ar: 'scrap' }); else toMenu('main');
 requestAnimationFrame(frame);
-window.__scrap = { AU, DBG, cam, R, scene, get SV() { return SV; }, get state() { return state; }, get bots() { return bots; }, startMatch, openPre, toMenu, save, ko, judge, damage, breakPart, canGo, itemHP, botHP };
+window.__scrap = { setT(v) { T = v; }, AU, DBG, cam, R, scene, get SV() { return SV; }, get state() { return state; }, get bots() { return bots; }, startMatch, openPre, toMenu, save, ko, judge, damage, breakPart, canGo, itemHP, botHP };
 }
 </script>
 <script>

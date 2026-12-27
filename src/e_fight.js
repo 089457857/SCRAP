@@ -17,7 +17,7 @@ function readPlayer() {
 }
 
 // ---------- 比賽狀態 ----------
-let bots = [], T = 0, state = 'menu', haz = {}, slow = 0, endWhy = '', winner = null, simT = 0, lastBang = -1, MX = null, introT = 0, tutS = 0, tutK = 0;
+let bots = [], T = 0, state = 'menu', haz = {}, slow = 0, endWhy = '', winner = null, simT = 0, lastBang = -1, MX = null, introT = 0, cdT = 0, cdN = 0, judgeT = 0, koBot = null, tutS = 0, tutK = 0;
 function clearBots() { AU.stopLoops(); for (const b of bots) { world.removeBody(b.body); scene.remove(b.g); } bots = []; for (const d of debris) scene.remove(d.m); debris.length = 0; }
 
 // 傷害：先看從哪一面被打，那一面有零件就由零件先吃一部分
@@ -56,7 +56,9 @@ function breakPart(b, m) {
   shake(.5); AU.play('crunch');
   if (b.side === 0) $('bW').classList.toggle('off', !b.wpn.length);
 }
-function ko(b, why) { if (state !== 'play') return; b.alive = false; winner = bots.find(x => x !== b); endWhy = why; state = 'ko'; slow = 1.4; AU.play('ko'); say(MX.kind === 'tut' ? '擊倒！' : b.side ? '擊倒！' : '被擊倒了…'); }
+function ko(b, why) { if (state !== 'play') return; b.alive = false; winner = bots.find(x => x !== b); endWhy = why; state = 'ko'; slow = 1.6; koBot = b; AU.play('ko'); $('say').style.opacity = 0; banner(b.pit ? '掉下去了！' : MX.kind === 'tut' || b.side ? '擊倒！' : '被擊倒了…', b.side || MX.kind === 'tut' ? 'var(--a)' : 'var(--r)'); }
+// 畫面中間的大字（倒數、擊倒、時間到）
+function banner(t, col = 'var(--a)', small) { const e = $('ban'); e.innerHTML = t + (small ? `<small>${small}</small>` : ''); e.style.color = col; e.hidden = false; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
 
 // 駕駛：搖桿方向 = 畫面方向；車子自己轉過去再往前開
 function drive(b, c, dt) {

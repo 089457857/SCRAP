@@ -38,12 +38,12 @@ function startMatch(cfg) {
   $('n0').textContent = '你・' + CH[sp.ch].n; $('n1').textContent = on + '・' + CH[ob.ch].n;
   buildMini();
   T = 120; haz = { plateT: 5, hamT: 7, hamPh: 0, hit: 0, v: [3, 6], vf: [0, 0], vid: [0, 0] }; slow = 0; winner = null; simT = 0; lastBang = -1;
-  showView('match'); camDist = innerHeight > innerWidth ? 30 : 19;
+  $('ban').hidden = true; koBot = null; showView('match'); camDist = innerHeight > innerWidth ? 30 : 19;
   $('bW').classList.toggle('off', !p.wpn.length);
   $('tm').style.visibility = cfg.kind === 'tut' ? 'hidden' : 'visible';
   if (cfg.kind === 'tut') { state = 'play'; tutS = 0; tutK = 0; haz.move = 0; $('skip').hidden = false; tip('用左手在畫面左半邊拖曳，開車'); }
   else {
-    state = 'intro'; introT = 1.9; $('skip').hidden = true; $('tip').hidden = true;
+    state = 'intro'; introT = 1.6; $('skip').hidden = true; $('tip').hidden = true;
     $('vsA').textContent = '你・' + CH[sp.ch].n;
     $('vsB').textContent = cfg.kind === 'prac' ? on : `${OPP[cfg.o].n}「${OPP[cfg.o].nick}」`;
     $('vsL').textContent = cfg.kind === 'prac' ? '練習場：不受傷、沒獎勵' : OPP[cfg.o].line;
@@ -70,9 +70,11 @@ function miniUI() {
 // ---------- 比賽結束 ----------
 function judge() {   // 時間到：裁判看命中次數、造成傷害、剩餘血量、打爛幾個零件
   const sc = bots.map(b => ({ b, t: Math.min(10, b.hits) * 2 + b.dmgOut + b.hp / b.mhp * 50 + (bots.find(x => x !== b).lost) * 12 }));
-  winner = sc[0].t >= sc[1].t ? bots[0] : bots[1]; endWhy = '時間到，裁判判定'; state = 'end'; endMatch(false);
+  winner = sc[0].t >= sc[1].t ? bots[0] : bots[1]; endWhy = '時間到，裁判判定'; state = 'end'; $('ban').hidden = true; endMatch(false);
 }
-function finish() { state = 'end'; endMatch(true); }
+// 時間到：先停下來打出大字，1.6 秒後再出結果
+function timeUp() { state = 'judge'; judgeT = 1.6; AU.play('horn'); $('say').style.opacity = 0; banner('時間到！', 'var(--a)', '裁判判定中…'); }
+function finish() { state = 'end'; $('ban').hidden = true; endMatch(true); }
 function persist(p) {
   const pb = SV.bots[SV.cur], f = p.hp / p.mhp;
   pb.hp = f; pb.at = now(); pb.cls = 'light'; if (f <= 0) pb.broken = 1; if (f < 1) pb.dmg = 1;

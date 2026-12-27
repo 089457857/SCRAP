@@ -14,9 +14,10 @@
 <meta name="claude:search" content="廢鐵擂台的測試版：先在車庫選底盤、在前後左右上方的掛點裝上翻轉鏟、旋轉刀、重錘、推土鏟、裝甲等零件，組出自己的戰鬥機器人，再開進斜 45 度的 3D 擂台跟 AI 對打。擂台有地刺、彈射推板和大鐵錘。類似機器人大擂台、BattleBots 的機器人組裝格鬥遊戲。">
 <style>
 :root{--bg:#0d1117;--ink:#f2f5f8;--a:#ffd23f;--b:#2fd4ff;--r:#ff4d5a;--g:#3ddc84;--p:#141a22;--p2:#1c2430}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+img,canvas{-webkit-user-drag:none;user-drag:none}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -66,7 +67,7 @@ h1{margin:0 0 4px;font-size:34px;line-height:1.05;font-weight:900;color:var(--a)
 #gtop h1{font-size:28px}
 #gtop .sub{font-size:13px;opacity:.75}
 .lab{font-size:12px;opacity:.65;margin:10px 0 5px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;padding-bottom:2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid rgba(255,255,255,.16);background:var(--p2);border-radius:10px;padding:7px 10px;min-height:44px;text-align:left}
 .chip b{display:block;font-size:14px}
@@ -603,6 +604,13 @@ function showRes(sc) {
 $('load').remove(); toGarage();
 requestAnimationFrame(frame);
 }
+</script>
+<script>
+// 防止手機長按跳出複製／貼上選單、放大鏡、雙指縮放、雙擊放大
+(()=>{const stop=e=>e.preventDefault();
+for(const t of ['contextmenu','selectstart','dragstart','gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(t,stop,{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault();},{passive:false});
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(s&&s.rangeCount&&!s.isCollapsed)s.removeAllRanges();});})();
 </script>
 </body>
 </html>

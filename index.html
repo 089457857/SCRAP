@@ -427,6 +427,7 @@ const CND = {
 const C = (k, ...a) => CND[k](...a);
 // GE 畫好的圖（還沒畫的先用色塊和字）
 for (const k of ['shadow1', 'shadow2', 'shadow3', 'shadowF']) OPP[k].img = 'art/opp_shadow.webp';
+for (const k of ['can', 'hog', 'drill', 'fat', 'skate', 'nail', 'gale', 'gang', 'frost']) OPP[k].img = `art/opp_${k}.webp`;
 PT.spinner.img = 'art/pt_spinner.png';
 
 // ---------- 主線（輕量級） ----------

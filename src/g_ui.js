@@ -136,6 +136,49 @@ let selMt = 'front', preview = null;
 function hidePreview() { if (preview) { scene.remove(preview); preview = null; } }
 const SLOT_LOCK = ['', '輕量級第 5 場解鎖', '拿下輕量級冠軍解鎖', '之後的量級解鎖', '之後的量級解鎖'];
 function itemStatus(x) { const h = itemHP(x); if (h >= 1) return '完好'; return (isBrokenItem(x) ? '壞了・' : '修理中・') + fmt(itemLeft(x)); }
+// 六項數值（0～100），車庫數值條和換零件清單共用
+function statVals(sp) {
+  const S = calc(sp), armK = (S.arm.front + S.arm.back + S.arm.left + S.arm.right) / 4, pc = v => Math.round(clamp(v, 0, 1) * 100);
+  return { 速度: pc(S.vmax / 10.5), 轉向: pc(S.turn / 5.2), 推力: pc(S.push * S.mass / 50), 耐打: pc(S.hp / 125 * (1.6 - armK)), 電量: pc(S.cap / 130), 武器: pc(S.wpn.reduce((t, w) => t + ({ flipper: .8, spinner: 1.2, drum: 1, hammer: 1 }[w.t] || 1), 0) / 2.5) };   // 武器：每種武器的威力不一樣
+}
+const freeItems = (k, m) => SV.inv.filter(x => x.t === k && (() => { const w = whereIs(x.id); return !w || (w[0] === SV.cur && w[1] === m); })());
+const bestItem = (k, m) => freeItems(k, m).sort((p, q) => (isBrokenItem(p) - isBrokenItem(q)) || (itemHP(q) - itemHP(p)))[0];
+function deltaHTML(a, b) {
+  const out = []; for (const k of Object.keys(a)) { const d = b[k] - a[k]; if (d) out.push(`<span class="${d > 0 ? 'up' : 'dn'}">${k} ${d > 0 ? '+' : ''}${d}</span>`); }
+  return out.join('');
+}
+// 點掛點：跳出零件清單
+function openParts(m) {
+  const b = SV.bots[SV.cur], cur = item(b.m[m]), base = spec(b), bv = statVals(base), bw = calc(base).w;
+  const mk = t => { const sp = JSON.parse(JSON.stringify(base)); if (t === 'none') delete sp.m[m]; else sp.m[m] = t; return sp; };
+  let h = `<div class="shd"><b>${MN[m]}掛點</b><span class="muted">目前：${cur ? PT[cur.t].n : '空'}</span></div><div class="plist">`;
+  const row = (t, title, sub, info, ok) => { const sp = mk(t), d = deltaHTML(bv, statVals(sp)), w = calc(sp).w, dw = w - bw, isCur = (cur ? cur.t : 'none') === t;
+    return `<button class="pr${isCur ? ' cur' : ''}" data-pick="${t}" ${ok ? '' : 'disabled'}><div class="prt"><b>${title}</b>${isCur ? '<span class="tag2">裝著</span>' : ''}<span class="muted" style="margin-left:auto">${dw ? (dw > 0 ? '+' : '') + dw + ' 公斤' : ''}</span></div><small>${sub}</small>${info ? `<small>${info}</small>` : ''}${!isCur && d ? `<div class="dlt">${d}</div>` : ''}${!isCur && w > CLS.light.cap ? `<div class="dlt"><span class="dn">換上去會超過輕量級上限（${w} 公斤）</span></div>` : ''}</button>`; };
+  h += row('none', '空', '拆下來放回倉庫', '', true);
+  for (const [k, p] of Object.entries(PT)) {
+    if (k === 'none' || !p.at.includes(m)) continue;
+    const all = SV.inv.filter(x => x.t === k), x = bestItem(k, m);
+    const info = !all.length ? '倉庫沒有，去工坊買' : !x ? `有 ${all.length} 個，都裝在別台車上` : `有 ${all.length} 個，可用 ${freeItems(k, m).length} 個・最好的那個：${itemStatus(x)}`;
+    h += row(k, p.n, `${p.d}・${p.w} 公斤・耐久 ${PHP(k)}`, info, !!x);
+  }
+  h += `</div><button class="go alt" id="pkX">關閉</button>`;
+  $('dlgC').innerHTML = h; $('dlg').classList.add('sheet'); $('dlg').hidden = false;
+  $('dlgC').onclick = e => {
+    if (e.target.id === 'pkX') { closeSheet(); return; }
+    const t = e.target.closest('[data-pick]'); if (!t || t.disabled) return;
+    const k = t.dataset.pick, old = b.m[m], before = statVals(spec(b));
+    if (k === 'none') delete b.m[m]; else { const x = bestItem(k, m); if (!x) return; b.m[m] = x.id; }
+    if (b.m[m] !== old) quest('swap');
+    selMt = m; save(); closeSheet(); const sc = $('gar').scrollTop; renderGarage(); $('gar').scrollTop = sc; flashStats(before);
+  };
+}
+$('dlg').addEventListener('click', e => { if (e.target.id === 'dlg' && $('dlg').classList.contains('sheet')) closeSheet(); });
+function closeSheet() { $('dlg').hidden = true; $('dlg').classList.remove('sheet'); }
+// 換完零件：數值條上閃一下變化量
+function flashStats(before) {
+  const now = statVals(spec(SV.bots[SV.cur]));
+  for (const e of document.querySelectorAll('#gar [data-stat]')) { const k = e.dataset.stat, d = now[k] - before[k]; if (!d) continue; const dl = e.querySelector('.dl'); dl.textContent = (d > 0 ? '+' : '') + d; dl.className = 'dl show ' + (d > 0 ? 'up' : 'dn'); e.classList.remove('fl'); void e.offsetWidth; e.classList.add('fl', d > 0 ? 'fup' : 'fdn'); }
+}
 function renderGarage() {
   const b = SV.bots[SV.cur], c = CH[b.ch];
   if (!c.mounts.includes(selMt)) selMt = c.mounts[0];
@@ -152,21 +195,12 @@ function renderGarage() {
     else h += `<button class="mt${m === selMt ? ' sel' : ''}" data-mt="${m}"><small>${MN[m]}</small><b>空</b></button>`;
   }
   h += `</div>`;
-  // 這個掛點能裝的零件：倉庫裡沒被別台車用的
-  const opts = Object.entries(PT).filter(([k, p]) => k !== 'none' && p.at.includes(selMt));
-  h += `<div class="chips" style="margin-top:6px"><button class="chip${!b.m[selMt] ? ' sel' : ''}" data-pt="none"><b>空</b><small>拆下來放回倉庫</small></button>`;
-  for (const [k, p] of opts) {
-    const all = SV.inv.filter(x => x.t === k), free = all.filter(x => { const w = whereIs(x.id); return !w || (w[0] === SV.cur && w[1] === selMt); });
-    const curT = item(b.m[selMt]); const sel = curT && curT.t === k;
-    h += `<button class="chip${sel ? ' sel' : ''}${free.length ? '' : ' lk'}" data-pt="${k}"><b>${p.n}</b><small>${p.w} 公斤・${all.length ? `有 ${all.length} 個，可用 ${free.length}` : '沒有，去工坊買'}</small></button>`;
-  }
-  h += `</div>`;
+  h += `<div class="muted" style="margin-top:5px">點掛點換零件</div>`;
   if (Object.values(b.m).some(id => { const x = item(id); return x && isBrokenItem(x); })) h += `<button class="go alt" id="stripBad" style="min-height:42px;font-size:15px">一鍵拆下壞掉的零件</button>`;
   h += `<div class="lab">驅動</div><div class="chips">` + Object.entries(DR).map(([k, o]) => SV.own.dr[k] ? `<button class="chip${k === b.dr ? ' sel' : ''}" data-dr="${k}"><b>${o.n}</b><small>${o.d}・${o.w} 公斤</small></button>` : `<button class="chip lk" data-buy="1"><b>${o.n}</b><small>工坊 ${o.price} 廢鐵</small></button>`).join('') + `</div>`;
   h += `<div class="lab">電池</div><div class="chips">` + Object.entries(BT).map(([k, o]) => SV.own.bt[k] ? `<button class="chip${k === b.bt ? ' sel' : ''}" data-bt="${k}"><b>${o.n}</b><small>${o.d}・${o.w} 公斤</small></button>` : `<button class="chip lk" data-buy="1"><b>${o.n}</b><small>工坊 ${o.price} 廢鐵</small></button>`).join('') + `</div>`;
-  const sp = spec(b), S = calc(sp), armK = (S.arm.front + S.arm.back + S.arm.left + S.arm.right) / 4;
-  const bars = [['速度', S.vmax / 10.5], ['轉向', S.turn / 5.2], ['推力', S.push * S.mass / 50], ['耐打', S.hp / 125 * (1.6 - armK)], ['電量', S.cap / 130], ['武器', S.wpn.length / 2.5]];
-  h += `<div class="stats">` + bars.map(([n, v]) => `<div class="st">${n}<div class="bar"><i style="width:${Math.round(clamp(v, .05, 1) * 100)}%"></i></div></div>`).join('') + `</div>`;
+  const sp = spec(b), S = calc(sp), sv = statVals(sp);
+  h += `<div class="stats">` + Object.entries(sv).map(([n, v]) => `<div class="st" data-stat="${n}"><span>${n}</span><b class="sv">${v}</b><em class="dl"></em><div class="bar"><i style="width:${Math.max(5, v)}%"></i></div></div>`).join('') + `</div>`;
   const cl = clsOf(S.w), ok = S.w <= CLS.light.cap;
   h += `<div class="wt${ok ? '' : ' over'}">重量 ${S.w} 公斤・${ok ? '可以打輕量級（上限 100）' : cl ? `超過輕量級，只能打${CLS[cl].n}（尚未開放）` : '超過所有量級上限'}<div class="bar"><i style="width:${Math.min(100, S.w / CLS.light.cap * 100)}%"></i></div></div>`;
   h += `<div class="muted" style="margin-top:8px">零件打壞了會自己慢慢修好；壞掉的零件拆下來，空著也能上場。電腦可用 WASD 開車，J 武器、K 衝刺、L 甩尾。</div>`;
@@ -176,28 +210,18 @@ function renderGarage() {
 }
 $('gar').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  const b = SV.bots[SV.cur];
+  const b = SV.bots[SV.cur], before = statVals(spec(b)), wasSlot = SV.cur;
   if (t.dataset.slot) { SV.cur = +t.dataset.slot; }
   else if (t.dataset.lock) { toast(SLOT_LOCK[+t.dataset.lock]); return; }
   else if (t.dataset.buy) { toMenu('shop'); return; }
   else if (t.dataset.ch) { b.ch = t.dataset.ch; for (const m of Object.keys(b.m)) if (!CH[b.ch].mounts.includes(m)) delete b.m[m]; }
-  else if (t.dataset.mt) selMt = t.dataset.mt;
-  else if (t.dataset.pt) {
-    const k = t.dataset.pt, old = b.m[selMt];
-    if (k === 'none') delete b.m[selMt];
-    else {
-      const cands = SV.inv.filter(x => x.t === k && (() => { const w = whereIs(x.id); return !w || (w[0] === SV.cur && w[1] === selMt); })());
-      if (!cands.length) { toast('沒有可用的' + PT[k].n + '，去工坊買'); return; }
-      cands.sort((p, q) => (isBrokenItem(p) - isBrokenItem(q)) || (itemHP(q) - itemHP(p)));
-      b.m[selMt] = cands[0].id;
-    }
-    if (b.m[selMt] !== old) quest('swap');
-  }
+  else if (t.dataset.mt) { selMt = t.dataset.mt; openParts(selMt); return; }
   else if (t.id === 'stripBad') { for (const [m, id] of Object.entries(b.m)) { const x = item(id); if (x && isBrokenItem(x)) delete b.m[m]; } toast('壞掉的零件拆下來放回倉庫了'); }
   else if (t.dataset.dr) b.dr = t.dataset.dr;
   else if (t.dataset.bt) b.bt = t.dataset.bt;
   else return;
   save(); const sc = $('gar').scrollTop; renderGarage(); $('gar').scrollTop = sc;
+  if (SV.cur === wasSlot) flashStats(before);
 });
 
 // ---------- 地圖分頁 ----------

@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>廢鐵擂台</title>
-<meta name="claude:search" content="廢鐵擂台的測試版：先在車庫選底盤、在前後左右上方的掛點裝上翻轉鏟、旋轉刀、重錘、推土鏟、裝甲等零件，組出自己的戰鬥機器人，再開進斜 45 度的 3D 擂台跟 AI 對打。擂台有地刺、彈射推板和大鐵錘。類似機器人大擂台、BattleBots 的機器人組裝格鬥遊戲。">
+<meta name="claude:search" content="廢鐵擂台：組裝戰鬥機器人、開進 3D 擂台跟 AI 對打的手機遊戲。有主線爬塔、淘汰賽冠軍賽、宿敵、星星條件，零件會一個一個被打爛、會自己慢慢修好，商店買零件、倉庫管理、最多 5 個車位，三張擂台（廢鐵場、熔爐場、冰面場）各有陷阱、練習場和挑戰，還有教學戰和新手任務。類似機器人大擂台、BattleBots。">
 <style>
 :root{--bg:#0d1117;--ink:#f2f5f8;--a:#ffd23f;--b:#2fd4ff;--r:#ff4d5a;--g:#3ddc84;--p:#141a22;--p2:#1c2430}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -21,23 +21,32 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-
 </head>
 <body>
 <style>
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
-#hud{position:fixed;left:0;right:0;top:env(safe-area-inset-top);display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start;padding:10px 12px;pointer-events:none}
-.pl{background:rgba(10,14,20,.72);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 9px}
-.pl.r{text-align:right}
-.nm{font-weight:900;font-size:14px}
+:root{--tb:calc(60px + env(safe-area-inset-bottom))}
+/* ---- 比賽 HUD ---- */
+#hud{position:fixed;left:0;right:0;top:env(safe-area-inset-top);display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:start;padding:10px 10px;pointer-events:none}
+.pl{background:rgba(10,14,20,.72);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 8px;display:flex;gap:7px;align-items:center}
+.pl.r{flex-direction:row-reverse;text-align:right}
+.pl .in{flex:1}
+.nm{font-weight:900;font-size:13px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar{height:9px;background:rgba(255,255,255,.12);border-radius:5px;overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;width:100%;transition:width .15s}
 .hp i{background:var(--g)}.en i{background:var(--b)}
 .en{height:5px}
 .pl.r .bar i{margin-left:auto}
-#tm{font-weight:900;font-size:26px;background:var(--a);color:#16120a;border-radius:10px;padding:2px 12px;letter-spacing:1px}
-#flip{font-size:12px;color:var(--r);font-weight:900;height:16px}
-#say{position:fixed;left:0;right:0;top:calc(92px + env(safe-area-inset-top));text-align:center;font-weight:900;font-size:30px;color:var(--a);text-shadow:0 3px 0 #000,0 0 18px rgba(255,210,63,.6);pointer-events:none;opacity:0;transition:opacity .2s}
+.mini{display:grid;grid-template-columns:repeat(3,11px);grid-template-rows:repeat(3,11px);gap:2px;flex:none}
+.mini i{border-radius:2px;background:rgba(255,255,255,.08)}
+.mini i.on{background:var(--g)}.mini i.mid{background:var(--a)}.mini i.low{background:#ff8a1f}.mini i.dead{background:var(--r)}
+.mini i.body{background:#8a95a3}
+#tm{font-weight:900;font-size:24px;background:var(--a);color:#16120a;border-radius:10px;padding:2px 10px;letter-spacing:1px}
+#flip{font-size:12px;color:var(--r);font-weight:900;height:16px;text-align:center}
+#say{position:fixed;left:0;right:0;top:calc(96px + env(safe-area-inset-top));text-align:center;font-weight:900;font-size:28px;color:var(--a);text-shadow:0 3px 0 #000,0 0 18px rgba(255,210,63,.6);pointer-events:none;opacity:0;transition:opacity .2s;padding:0 10px}
+#tip{position:fixed;left:12px;right:12px;top:calc(140px + env(safe-area-inset-top));text-align:center;pointer-events:none}
+#tip span{display:inline-block;background:rgba(10,14,20,.85);border:1px solid var(--b);border-radius:12px;padding:8px 14px;font-weight:900;font-size:16px}
+#skip{position:fixed;right:12px;top:calc(64px + env(safe-area-inset-top));border:1px solid rgba(255,255,255,.25);background:rgba(10,14,20,.7);border-radius:10px;padding:6px 12px;font-size:13px}
 #ctl{position:fixed;inset:auto 0 0 0;height:46%;pointer-events:none}
 #joy{position:absolute;left:0;top:0;width:50%;height:100%;pointer-events:auto}
 #stick{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);display:none}
@@ -45,27 +54,97 @@ button{font:inherit;color:inherit;cursor:pointer}
 #btns{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:210px;height:190px;pointer-events:auto}
 .bt{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(15,20,28,.7);font-weight:900;display:grid;place-items:center;touch-action:none}
 .bt.on{background:rgba(255,210,63,.85);color:#16120a}
+.bt.off{opacity:.35}
 #bW{width:96px;height:96px;right:0;bottom:0;font-size:18px;border-color:var(--a)}
 #bD{width:70px;height:70px;right:108px;bottom:6px;font-size:15px;border-color:var(--b)}
 #bS{width:70px;height:70px;right:22px;bottom:110px;font-size:15px;border-color:var(--r)}
-.hint{position:absolute;left:14px;bottom:14px;font-size:12px;opacity:.55;pointer-events:none}
-.ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,9,13,.82);padding:18px;overflow:auto}
-.card{width:min(560px,100%);background:var(--p);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:20px}
-h1{margin:0 0 4px;font-size:34px;line-height:1.05;font-weight:900;color:var(--a)}
-.go{display:block;width:100%;margin-top:12px;min-height:52px;border:0;border-radius:12px;background:var(--a);color:#16120a;font-weight:900;font-size:18px}
+.hint{position:absolute;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));font-size:12px;opacity:.55;pointer-events:none}
+/* ---- 共用 ---- */
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,9,13,.86);padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));overflow:auto;touch-action:pan-y;z-index:20}
+.card{width:min(560px,100%);background:var(--p);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px}
+h1{margin:0 0 4px;font-size:30px;line-height:1.05;font-weight:900;color:var(--a)}
+h2{margin:0 0 8px;font-size:20px;font-weight:900}
+h3{margin:14px 0 6px;font-size:14px;opacity:.7;font-weight:700}
+.go{display:block;width:100%;margin-top:10px;min-height:50px;border:0;border-radius:12px;background:var(--a);color:#16120a;font-weight:900;font-size:17px;transition:transform .08s}
+.go:active{transform:scale(.97)}
 .go[disabled]{opacity:.4}
 .go.alt{background:#2a3442;color:var(--ink)}
-#res .big{font-size:40px;font-weight:900;line-height:1.1}
-#res .why{opacity:.8;margin:6px 0 4px}
-.row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}
+.row:last-child{border-bottom:0}
+.muted{opacity:.6;font-size:12px}
+.warn{color:var(--r);font-size:13px;font-weight:700;margin-top:6px}
+.ok{color:var(--g)}
+.star{color:#3a4250;font-size:18px;letter-spacing:1px}.star b{color:var(--a)}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-weight:900;color:var(--a)}
-</style>
-<style>
-#gar{position:fixed;left:0;right:0;bottom:0;max-height:62%;overflow:auto;background:var(--p);border-top:1px solid rgba(255,255,255,.12);border-radius:16px 16px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom));touch-action:pan-y}
-@media(min-width:760px){#gar{left:auto;top:0;width:420px;max-height:none;border-radius:0;border-top:0;border-left:1px solid rgba(255,255,255,.12)}}
-#gtop{position:fixed;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
-#gtop h1{font-size:28px}
-#gtop .sub{font-size:13px;opacity:.75}
+/* ---- 分頁列 ---- */
+#tabs{position:fixed;left:0;right:0;bottom:0;height:var(--tb);padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(4,1fr);background:#0a0e14;border-top:1px solid rgba(255,255,255,.1);z-index:10}
+#tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;opacity:.55;position:relative}
+#tabs button svg{width:24px;height:24px}
+#tabs button.sel{opacity:1;color:var(--a)}
+#tabs .dot{position:absolute;top:6px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:var(--r)}
+#top{position:fixed;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px;z-index:9;background:linear-gradient(#0d1117 70%,rgba(13,17,23,0))}
+#top .ttl{font-weight:900;font-size:20px;color:var(--a);flex:1}
+.money{background:#1c2430;border:1px solid rgba(255,210,63,.4);border-radius:20px;padding:4px 12px;font-weight:900;font-size:14px}
+.money b{color:var(--a)}
+#menuB{width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#1c2430;font-size:18px}
+#menu{position:fixed;right:12px;top:calc(56px + env(safe-area-inset-top));background:var(--p2);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:6px;z-index:30;min-width:180px}
+#menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:8px}
+#menu button:active{background:#2a3442}
+.page{background:var(--bg);position:fixed;left:0;right:0;top:calc(58px + env(safe-area-inset-top));bottom:var(--tb);overflow:auto;padding:6px 14px 20px;touch-action:pan-y;overscroll-behavior:contain}
+/* ---- 主線 ---- */
+.box{background:var(--p);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px;margin-bottom:10px}
+.box.click{cursor:pointer}
+.qrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px}
+.qrow:last-child{border-bottom:0}
+.qrow .q{flex:1}
+.qrow.done .q{opacity:.5;text-decoration:line-through}
+.sbtn{border:0;border-radius:8px;background:var(--a);color:#16120a;font-weight:900;padding:6px 10px;font-size:13px}
+.sbtn.alt{background:#2a3442;color:var(--ink)}
+.sbtn[disabled]{opacity:.35}
+.cls{margin:14px 0 8px;display:flex;align-items:baseline;gap:8px}
+.cls b{font-size:18px;font-weight:900}
+.cls span{font-size:12px;opacity:.6}
+.tower{display:flex;flex-direction:column-reverse;gap:8px;position:relative;padding-left:22px}
+.tower:before{content:"";position:absolute;left:9px;top:10px;bottom:10px;width:3px;background:#263040;border-radius:2px}
+.node{position:relative;background:var(--p);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:9px 11px;display:flex;align-items:center;gap:10px;text-align:left;width:100%}
+.node:before{content:"";position:absolute;left:-19px;top:50%;width:13px;height:13px;margin-top:-7px;border-radius:50%;background:#263040;border:2px solid #0d1117}
+.node.done:before{background:var(--g)}
+.node.cur{border-color:var(--a);box-shadow:0 0 0 1px var(--a) inset}
+.node.cur:before{background:var(--a)}
+.node.lock{opacity:.4}
+.node .no{font-weight:900;font-size:13px;width:30px;opacity:.7}
+.node .who{flex:1;min-width:0}
+.node .who b{display:block;font-size:15px}
+.node .who small{display:block;font-size:12px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node.rival{border-color:#b04bff}
+.tag{font-size:11px;font-weight:900;border-radius:6px;padding:1px 6px;background:#3a1f55;color:#e0b8ff;margin-left:6px;vertical-align:middle}
+.bracket{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center;font-size:12px}
+.bracket .col{display:flex;flex-direction:column;gap:6px;justify-content:space-around;height:100%}
+.bm{background:#1a212b;border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:4px 6px}
+.bm div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 0}
+.bm .w{color:var(--a);font-weight:900}
+.bm .me{color:var(--b);font-weight:900}
+.bm .out{opacity:.4;text-decoration:line-through}
+.lockbox{border:1px dashed rgba(255,255,255,.2);border-radius:12px;padding:14px;text-align:center;opacity:.6;margin-bottom:10px}
+/* ---- 對手卡 ---- */
+.vsh{display:flex;gap:12px;align-items:center}
+.ava{width:64px;height:64px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:26px;flex:none;color:#0d1117}
+.line{font-style:italic;opacity:.85;margin:8px 0;padding:8px 10px;background:#1a212b;border-radius:10px;font-size:14px}
+.cond{display:flex;align-items:center;gap:8px;font-size:14px;padding:3px 0}
+.cond i{font-style:normal;color:#3a4250;font-size:16px}
+.cond.got i{color:var(--a)}
+.pick{display:flex;flex-direction:column;gap:6px}
+.pk{border:1px solid rgba(255,255,255,.14);background:var(--p2);border-radius:10px;padding:8px 10px;text-align:left}
+.pk.sel{border-color:var(--a);background:#2b2715}
+.pk b{font-size:14px}
+.pk small{display:block;font-size:12px;opacity:.7}
+#vs{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,9,13,.75);z-index:15;pointer-events:none}
+#vs .in{text-align:center;padding:0 20px}
+#vs .big{font-size:44px;font-weight:900;color:var(--a);line-height:1}
+#vs .nm2{font-size:20px;font-weight:900;margin:6px 0}
+/* ---- 車庫 ---- */
+#gar{position:fixed;left:0;right:0;bottom:var(--tb);max-height:58%;overflow:auto;background:var(--p);border-top:1px solid rgba(255,255,255,.12);border-radius:16px 16px 0 0;padding:10px 14px 16px;touch-action:pan-y;overscroll-behavior:contain}
+@media(min-width:760px){#gar{left:auto;top:calc(58px + env(safe-area-inset-top));width:420px;max-height:none;border-radius:0;border-top:0;border-left:1px solid rgba(255,255,255,.12)}}
 .lab{font-size:12px;opacity:.65;margin:10px 0 5px}
 .chips{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;padding-bottom:2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -73,11 +152,16 @@ h1{margin:0 0 4px;font-size:34px;line-height:1.05;font-weight:900;color:var(--a)
 .chip b{display:block;font-size:14px}
 .chip small{display:block;font-size:11px;opacity:.65}
 .chip.sel{border-color:var(--a);background:#2b2715}
+.chip.lk{opacity:.4}
 .mounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
-.mt{border:1px solid rgba(255,255,255,.16);background:var(--p2);border-radius:10px;padding:6px 8px;min-height:50px;text-align:left}
+.mt{border:1px solid rgba(255,255,255,.16);background:var(--p2);border-radius:10px;padding:6px 8px;min-height:54px;text-align:left}
 .mt small{display:block;font-size:11px;opacity:.6}
 .mt b{font-size:13px}
 .mt.sel{border-color:var(--b);background:#122733}
+.mt.bad{border-color:var(--r)}
+.hb{height:4px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:4px;overflow:hidden}
+.hb i{display:block;height:100%;background:var(--g)}
+.hb i.r{background:var(--r)}.hb i.y{background:var(--a)}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin-top:8px}
 .st{font-size:12px}
 .st .bar{height:6px;margin-top:2px}
@@ -86,16 +170,65 @@ h1{margin:0 0 4px;font-size:34px;line-height:1.05;font-weight:900;color:var(--a)
 .wt .bar{height:10px}
 .wt .bar i{background:var(--g)}
 .wt.over{color:var(--r)}.wt.over .bar i{background:var(--r)}
-.note{font-size:11px;opacity:.5;margin-top:8px}
+.bodyst{font-size:13px;margin:6px 0 2px;font-weight:700}
+/* ---- 地圖 ---- */
+.arenas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ar{border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:var(--p);text-align:left;padding:0;position:relative}
+.ar .pic{height:84px;display:grid;place-items:center;font-weight:900;font-size:22px;color:rgba(255,255,255,.9);text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.ar .inf{padding:8px 10px}
+.ar .inf b{display:block}
+.ar .inf small{display:block;font-size:12px;opacity:.6}
+.ar.lk .pic{filter:grayscale(1) brightness(.35)}
+.ar.lk{opacity:.6}
+.new{position:absolute;top:6px;right:6px;background:var(--r);color:#fff;font-size:11px;font-weight:900;border-radius:6px;padding:1px 6px}
+.diff{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+/* ---- 工坊 ---- */
+.sub{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
+.sub button{flex:none;border:1px solid rgba(255,255,255,.15);background:var(--p2);border-radius:20px;padding:6px 14px;font-weight:700;font-size:14px}
+.sub button.sel{background:var(--a);color:#16120a;border-color:var(--a)}
+.sub button.soon{opacity:.45}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.it{background:var(--p);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:3px}
+.it b{font-size:15px}
+.it small{font-size:12px;opacity:.65}
+.it .sbtn{margin-top:6px}
+.inv{display:flex;flex-direction:column;gap:6px}
+.iv{background:var(--p);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 10px;font-size:13px}
+.iv .top{display:flex;justify-content:space-between;gap:8px}
+#toast{position:fixed;left:50%;bottom:calc(var(--tb) + 14px);transform:translateX(-50%);background:#1c2430;border:1px solid var(--a);border-radius:12px;padding:10px 16px;font-weight:900;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
 </style>
 <canvas id="c"></canvas>
 <div id="load">載入中…</div>
+
+<!-- 頂端列 -->
+<div id="top" hidden><div class="ttl" id="ttl">主線</div><div class="money">廢鐵 <b id="money">0</b></div><button id="menuB" aria-label="選單">≡</button></div>
+<div id="menu" hidden>
+  <button data-m="quest">新手任務</button>
+  <button data-m="tut">重打教學戰</button>
+  <button data-m="reset">重置所有進度</button>
+</div>
+
+<!-- 分頁 -->
+<div class="page" id="pgMain" hidden></div>
+<div class="page" id="pgMap" hidden></div>
+<div class="page" id="pgShop" hidden></div>
+<div id="gar" hidden></div>
+<nav id="tabs" hidden>
+  <button data-t="main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 21V4M6 4h10l-2 3.5L16 11H6"/></svg>主線</button>
+  <button data-t="bot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="9" rx="2"/><circle cx="8" cy="19" r="2"/><circle cx="16" cy="19" r="2"/><path d="M9 8V5h6v3"/></svg>機器人</button>
+  <button data-t="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M3 12h6M15 12h6"/></svg>地圖</button>
+  <button data-t="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>工坊</button>
+</nav>
+
+<!-- 比賽 -->
 <div id="hud" hidden>
-  <div class="pl"><div class="nm" id="n0">你</div><div class="bar hp"><i id="h0"></i></div><div class="bar en"><i id="e0"></i></div></div>
-  <div style="text-align:center"><div id="tm">2:00</div><div id="flip"></div></div>
-  <div class="pl r"><div class="nm" id="n1">對手</div><div class="bar hp"><i id="h1"></i></div><div class="bar en"><i id="e1"></i></div></div>
+  <div class="pl"><div class="mini" id="m0"></div><div class="in"><div class="nm" id="n0">你</div><div class="bar hp"><i id="h0"></i></div><div class="bar en"><i id="e0"></i></div></div></div>
+  <div><div id="tm">2:00</div><div id="flip"></div></div>
+  <div class="pl r"><div class="mini" id="m1"></div><div class="in"><div class="nm" id="n1">對手</div><div class="bar hp"><i id="h1"></i></div><div class="bar en"><i id="e1"></i></div></div></div>
 </div>
 <div id="say"></div>
+<div id="tip" hidden><span id="tipT"></span></div>
+<button id="skip" hidden>跳過</button>
 <div id="ctl" hidden>
   <div id="joy"><div id="stick"><div id="knob"></div></div></div>
   <div id="btns">
@@ -105,27 +238,11 @@ h1{margin:0 0 4px;font-size:34px;line-height:1.05;font-weight:900;color:var(--a)
   </div>
   <div class="hint">左半邊拖曳開車</div>
 </div>
-<div id="gtop" hidden><div><h1>廢鐵擂台</h1><div class="sub">車庫：組一台輕量級機器人</div></div></div>
-<div id="gar" hidden>
-  <div class="lab">底盤</div><div class="chips" id="gCh"></div>
-  <div class="lab">掛點（點一個掛點，再從下面選零件）</div><div class="mounts" id="gMt"></div>
-  <div class="chips" id="gPt" style="margin-top:6px"></div>
-  <div class="lab">驅動</div><div class="chips" id="gDr"></div>
-  <div class="lab">電池</div><div class="chips" id="gBt"></div>
-  <div class="stats" id="gSt"></div>
-  <div class="wt" id="gWt"></div>
-  <button class="go" id="start">開打</button>
-  <div class="note">測試版：輕量級上限 100 公斤，對手是隨機組出來的 AI 機器人；數值都還沒調整。電腦可用 WASD 開車，J 武器、K 衝刺、L 甩尾。</div>
-</div>
-<div class="ov" id="res" hidden>
-  <div class="card">
-    <div class="big" id="rT"></div>
-    <div class="why" id="rW"></div>
-    <div id="rS"></div>
-    <button class="go" id="again">再打一場</button>
-    <button class="go alt" id="back">回車庫改車</button>
-  </div>
-</div>
+<div id="vs" hidden><div class="in"><div class="nm2" id="vsA"></div><div class="big">VS</div><div class="nm2" id="vsB"></div><div class="line" id="vsL"></div></div></div>
+<div class="ov" id="pre" hidden><div class="card" id="preC"></div></div>
+<div class="ov" id="res" hidden><div class="card" id="resC"></div></div>
+<div class="ov" id="dlg" hidden><div class="card" id="dlgC"></div></div>
+<div id="toast"></div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","cannon-es":"./lib/cannon-es.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -134,69 +251,196 @@ import * as CANNON from 'cannon-es';
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ang = a => Math.atan2(Math.sin(a), Math.cos(a));
-const CAP = 100;   // 輕量級重量上限（公斤）
+const now = () => Date.now();
+const fmt = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+// ---------- 量級 ----------
+const CLS = { light: { n: '輕量級', cap: 100, rep: 120 }, mid: { n: '中量級', cap: 150, rep: 300 }, heavy: { n: '重量級', cap: 220, rep: 600 } };   // rep：車身從全壞修到全滿要幾秒
 
 // ---------- 零件資料 ----------
 // 掛點方向（車子自己的座標：前 = +z、左 = +x）
 const DIR = { front: [0, 1], back: [0, -1], left: [1, 0], right: [-1, 0], top: [0, 1] };
 const MN = { front: '前', back: '後', left: '左', right: '右', top: '上方' };
 const CH = {
-  wedge: { n: '楔形', d: '前低能鏟人，速度快', sz: [1.4, .45, 1.8], w: 28, mounts: ['front', 'left', 'right', 'top'], spd: 1.08, turn: 1.05, wheels: 4, col: 0x34d17a },
-  box:   { n: '方塊', d: '萬用型，5 個掛點', sz: [1.5, .55, 1.6], w: 32, mounts: ['front', 'back', 'left', 'right', 'top'], spd: 1, turn: 1, wheels: 4, col: 0xff8a1f },
-  long:  { n: '長車身', d: '最難被翻，轉彎慢', sz: [1.3, .4, 2.3], w: 30, mounts: ['front', 'back', 'top'], spd: 1.02, turn: .82, wheels: 6, col: 0x3d84ff, noflip: .5 },
-  heavy: { n: '重型六輪', d: '最耐打，很重', sz: [1.8, .6, 2.0], w: 46, mounts: ['front', 'back', 'left', 'right', 'top'], spd: .9, turn: .85, wheels: 6, col: 0xd94bd4, hp: 1.25 }
+  wedge: { n: '楔形', d: '前低能鏟人，速度快', sz: [1.4, .45, 1.8], w: 28, mounts: ['front', 'left', 'right', 'top'], spd: 1.08, turn: 1.05, wheels: 4, col: 0x34d17a, price: 0 },
+  box:   { n: '方塊', d: '萬用型，5 個掛點', sz: [1.5, .55, 1.6], w: 32, mounts: ['front', 'back', 'left', 'right', 'top'], spd: 1, turn: 1, wheels: 4, col: 0xff8a1f, price: 250 },
+  long:  { n: '長車身', d: '最難被翻，轉彎慢', sz: [1.3, .4, 2.3], w: 30, mounts: ['front', 'back', 'top'], spd: 1.02, turn: .82, wheels: 6, col: 0x3d84ff, noflip: .5, price: 300 },
+  heavy: { n: '重型六輪', d: '最耐打，很重', sz: [1.8, .6, 2.0], w: 46, mounts: ['front', 'back', 'left', 'right', 'top'], spd: .9, turn: .85, wheels: 6, col: 0xd94bd4, hp: 1.25, price: 500 }
 };
 const PT = {
   none:    { n: '空', w: 0, at: ['front', 'back', 'left', 'right', 'top'] },
-  flipper: { n: '翻轉鏟', d: '把人鏟起來翻倒', w: 18, at: ['front', 'back'], wpn: 1 },
-  spinner: { n: '水平旋轉刀', d: '轉越快砍越痛', w: 26, at: ['front', 'back'], wpn: 1 },
-  drum:    { n: '垂直旋轉鼓', d: '把人往上拋', w: 24, at: ['front', 'back'], wpn: 1 },
-  hammer:  { n: '重錘', d: '從上方砸前面的人', w: 20, at: ['top'], wpn: 1 },
-  plow:    { n: '推土鏟', d: '這面受傷減半，很會推', w: 14, at: ['front', 'back'] },
-  spikes:  { n: '尖刺板', d: '撞過來的人被反傷', w: 8, at: ['front', 'back', 'left', 'right'] },
-  armor:   { n: '裝甲板', d: '這面受傷 -45%', w: 10, at: ['front', 'back', 'left', 'right', 'top'] },
-  thrust:  { n: '推進器', d: '更快，衝刺更猛', w: 10, at: ['back'] }
+  flipper: { n: '翻轉鏟', d: '把人鏟起來翻倒', w: 18, at: ['front', 'back'], wpn: 1, price: 180 },
+  spinner: { n: '水平旋轉刀', d: '轉越快砍越痛', w: 26, at: ['front', 'back'], wpn: 1, price: 280 },
+  drum:    { n: '垂直旋轉鼓', d: '把人往上拋', w: 24, at: ['front', 'back'], wpn: 1, price: 240 },
+  hammer:  { n: '重錘', d: '從上方砸前面的人', w: 20, at: ['top'], wpn: 1, price: 200 },
+  plow:    { n: '推土鏟', d: '這面受傷減半，很會推', w: 14, at: ['front', 'back'], price: 100 },
+  spikes:  { n: '尖刺板', d: '撞過來的人被反傷', w: 8, at: ['front', 'back', 'left', 'right'], price: 60 },
+  armor:   { n: '裝甲板', d: '替這面擋傷害，被打爛就沒了', w: 10, at: ['front', 'back', 'left', 'right', 'top'], price: 60 },
+  thrust:  { n: '推進器', d: '更快，衝刺更猛', w: 10, at: ['back'], price: 120 }
 };
+const PHP = t => Math.round(22 + PT[t].w * 1.2);                       // 零件的血量
+const PREP = t => PT[t].w <= 10 ? 60 : PT[t].w <= 20 ? 120 : 180;    // 零件從全壞修到全滿要幾秒
 const DR = {
-  wheel: { n: '一般輪', d: '平均', w: 8, spd: 1, grip: 1, turn: 1, push: 1 },
-  big:   { n: '大輪', d: '快但比較滑', w: 10, spd: 1.12, grip: .85, turn: 1, push: .95 },
-  track: { n: '履帶', d: '推力強、抓地好，但慢', w: 16, spd: .85, grip: 1.3, turn: .85, push: 1.35 }
+  wheel: { n: '一般輪', d: '平均', w: 8, spd: 1, grip: 1, turn: 1, push: 1, price: 0 },
+  big:   { n: '大輪', d: '快但比較滑', w: 10, spd: 1.12, grip: .85, turn: 1, push: .95, price: 180 },
+  track: { n: '履帶', d: '推力強、抓地好，但慢', w: 16, spd: .85, grip: 1.3, turn: .85, push: 1.35, price: 300 }
 };
 const BT = {
-  small: { n: '小電池', d: '容量 80', w: 6, cap: 80, reg: 14 },
-  big:   { n: '大電池', d: '容量 130', w: 14, cap: 130, reg: 18 }
+  small: { n: '小電池', d: '容量 80', w: 6, cap: 80, reg: 14, price: 0 },
+  big:   { n: '大電池', d: '容量 130', w: 14, cap: 130, reg: 18, price: 220 }
 };
-const DEF = { ch: 'wedge', m: { front: 'flipper', left: 'armor', right: 'armor', top: 'none' }, dr: 'wheel', bt: 'small' };
-let build = (() => { try { const b = JSON.parse(localStorage.getItem('scrap_build_v1')); if (b && CH[b.ch]) return b; } catch (e) { } return JSON.parse(JSON.stringify(DEF)); })();
-const save = () => { try { localStorage.setItem('scrap_build_v1', JSON.stringify(build)); } catch (e) { } };
+
+// ---------- 擂台 ----------
+const AR = {
+  scrap: { n: '廢鐵場', d: '四角地刺、中央推板、場邊大鐵錘', col: 'linear-gradient(135deg,#3a4250,#1b2027)' },
+  forge: { n: '熔爐場', d: '定時噴火口、邊緣熔岩溝', col: 'linear-gradient(135deg,#a8321c,#3a1208)' },
+  ice:   { n: '冰面場', d: '地面打滑、中間冰窟窿', col: 'linear-gradient(135deg,#7fd3ff,#1d4d6b)' }
+};
+const AR_LATER = ['旋轉平台', '電網場', '礦坑軌道', '壓縮廠', '搖晃甲板', '雙層塔', '暗夜探照燈'];
+
+// ---------- 對手 ----------
+// sk：AI 技術（0～1）；st：打法 push 推人進陷阱、flank 繞側面、ram 衝撞
+const B = (ch, m, dr = 'wheel', bt = 'small') => ({ ch, m, dr, bt });
+const OPP = {
+  can:    { n: '罐頭仔', nick: '生鏽新人', line: '拜託手下留情，我的車是借來的……', b: B('box', { front: 'plow' }), sk: .05, st: 'push', col: '#c8a96b' },
+  hog:    { n: '刺蝟妹', nick: '撞我試試', line: '撞我啊？痛的是你喔～', b: B('box', { front: 'spikes', left: 'spikes', right: 'spikes', back: 'armor' }), sk: .15, st: 'ram', col: '#ff8ad8' },
+  shadow1:{ n: '影子', nick: '銀翼翻轉手', line: '新來的？讓你見識什麼叫真正的翻轉。', b: B('wedge', { front: 'flipper', left: 'armor' }), sk: .3, st: 'flank', col: '#b04bff', rival: 1 },
+  drill:  { n: '小電鑽', nick: '滾筒狂', line: '我的滾筒最喜歡吃楔形車了！', b: B('box', { front: 'drum', back: 'armor' }), sk: .3, st: 'flank', col: '#ffd23f' },
+  fat:    { n: '大胖', nick: '推土王', line: '我不打你，我只是把你推進火裡。', b: B('heavy', { front: 'plow', back: 'armor' }, 'track'), sk: .35, st: 'push', col: '#ff8a1f' },
+  shadow2:{ n: '影子', nick: '銀翼翻轉手', line: '上次是熱身，這次我認真了。', b: B('wedge', { front: 'flipper', left: 'armor', right: 'armor', top: 'hammer' }), sk: .45, st: 'flank', col: '#b04bff', rival: 1 },
+  skate:  { n: '溜溜', nick: '冰上飛車', line: '冰上我最快，你追得到嗎？', b: B('long', { front: 'spinner', back: 'thrust' }, 'big'), sk: .45, st: 'ram', col: '#7fd3ff' },
+  nail:   { n: '釘釘', nick: '錘子哥', line: '乖乖站好，我一錘就好。', b: B('box', { front: 'plow', left: 'armor', top: 'hammer' }), sk: .5, st: 'push', col: '#9aa3ad' },
+  shadow3:{ n: '影子', nick: '銀翼翻轉手', line: '你進步很快……但冠軍只有一個。', b: B('wedge', { front: 'flipper', left: 'armor', right: 'armor', top: 'armor' }, 'wheel', 'big'), sk: .6, st: 'flank', col: '#b04bff', rival: 1 },
+  gale:   { n: '狂風', nick: '鋸齒旋風', line: '轉速拉滿，碰到就碎！', b: B('box', { front: 'spinner', back: 'armor', left: 'armor' }), sk: .6, st: 'ram', col: '#3ddc84' },
+  gang:   { n: '阿剛', nick: '鐵拳', line: '八強？我去年也在這裡把人打哭。', b: B('heavy', { front: 'drum', left: 'armor' }), sk: .6, st: 'flank', col: '#ff4d5a' },
+  frost:  { n: '白霜', nick: '冰后', line: '準決賽就到此為止吧。', b: B('long', { front: 'spinner', back: 'armor', top: 'armor' }, 'track'), sk: .7, st: 'flank', col: '#e8f6ff' },
+  shadowF:{ n: '影子', nick: '銀翼翻轉手', line: '終於等到你了。這一場，我不會再留手。', b: B('wedge', { front: 'flipper', left: 'armor', right: 'armor', top: 'armor' }, 'big', 'big'), sk: .82, st: 'flank', col: '#b04bff', rival: 1 }
+};
+
+// ---------- 星星條件 ----------
+// 都要在「贏了」的前提下才算
+const CND = {
+  win:   () => ['獲勝', r => true],
+  hp:    p => [`獲勝時車身剩 ${p}% 以上`, r => r.hpLeft >= p],
+  time:  s => [`${s} 秒內獲勝`, r => r.t <= s],
+  ko:    () => ['擊倒對手（不靠裁判）', r => r.ko],
+  keep:  () => ['沒有零件被打爛', r => r.lost === 0],
+  noflip:() => ['全場沒被翻倒', r => !r.flipped],
+  flip:  n => [`翻倒對手 ${n} 次`, r => r.flips >= n],
+  brk:   n => [`打爛對手 ${n} 個零件`, r => r.brk >= n],
+  haz:   n => [`陷阱對對手造成 ${n} 點傷害`, r => r.hazOut >= n],
+  nohaz: () => ['沒被陷阱傷到', r => r.hazIn === 0],
+  pit:   () => ['讓對手掉進冰窟窿', r => r.pit],
+  hits:  n => [`武器命中 ${n} 次`, r => r.hits >= n]
+};
+const C = (k, ...a) => CND[k](...a);
+
+// ---------- 主線（輕量級） ----------
+const LIGHT = [
+  { o: 'can',     ar: 'scrap', st: [C('win'), C('hp', 60), C('time', 90)] },
+  { o: 'hog',     ar: 'scrap', st: [C('win'), C('keep'), C('ko')] },
+  { o: 'shadow1', ar: 'scrap', st: [C('win'), C('noflip'), C('flip', 2)] },
+  { o: 'drill',   ar: 'forge', st: [C('win'), C('brk', 1), C('haz', 15)] },
+  { o: 'fat',     ar: 'forge', st: [C('win'), C('hp', 50), C('nohaz')] },
+  { o: 'shadow2', ar: 'forge', st: [C('win'), C('ko'), C('keep')] },
+  { o: 'skate',   ar: 'ice',   st: [C('win'), C('pit'), C('time', 60)] },
+  { o: 'nail',    ar: 'ice',   st: [C('win'), C('hits', 6), C('hp', 50)] },
+  { o: 'shadow3', ar: 'ice',   st: [C('win'), C('ko'), C('noflip')] },
+  { o: 'gale',    ar: 'scrap', st: [C('win'), C('brk', 2), C('hp', 40)] }
+];
+LIGHT.forEach((s, i) => { s.i = i; s.first = 80 + i * 20; s.again = 25 + i * 5; });
+const LOOT1 = ['plow', 'spikes', 'armor', 'drum', 'plow', 'flipper', 'thrust', 'hammer', 'armor', 'spinner'];   // 第一次打贏拆到的零件
+// 淘汰賽：八強對戰樹。你一定在上半邊，宿敵一定在下半邊，決賽才碰頭
+const KO = { rounds: [{ n: '八強', o: 'gang', ar: 'scrap', pay: 150, again: 60 }, { n: '四強', o: 'frost', ar: 'forge', pay: 200, again: 80 }, { n: '決賽', o: 'shadowF', ar: 'ice', pay: 400, again: 150 }],
+  qf: [['你', 'gang'], ['frost', 'fat'], ['gale', 'nail'], ['shadowF', 'skate']] };
+const STAR_MS = [[5, 100], [10, 150], [15, 200, 'armor'], [20, 250], [25, 300, 'spinner'], [30, 500]];
+
+// ---------- 地圖挑戰（會受傷、獎勵只拿一次） ----------
+const CHAL = {
+  scrap: [
+    { id: 's1', n: '用地刺傷害對手 9 點', o: 'can', ok: r => r.hzE.spike >= 9 },
+    { id: 's2', n: '讓大鐵錘砸中對手', o: 'hog', ok: r => r.hzE.hammer >= 1 },
+    { id: 's3', n: '用推板彈飛對手 2 次', o: 'can', ok: r => r.hzE.plate >= 2 }
+  ],
+  forge: [
+    { id: 'f1', n: '讓對手被噴火口燒到 3 次', o: 'drill', ok: r => r.hzE.flame >= 3 },
+    { id: 'f2', n: '讓對手在熔岩溝受到 15 點傷害', o: 'can', ok: r => r.hzE.lava >= 15 },
+    { id: 'f3', n: '不碰任何陷阱打贏', o: 'fat', ok: r => r.win && r.hazIn === 0 }
+  ],
+  ice: [
+    { id: 'i1', n: '把對手推進冰窟窿', o: 'hog', ok: r => r.pit },
+    { id: 'i2', n: '60 秒內打贏', o: 'skate', ok: r => r.win && r.t <= 60 },
+    { id: 'i3', n: '撐到最後不被擊倒', o: 'gale', ok: r => !r.koMe }
+  ]
+};
+const CHAL_PAY = 150;
+
+// ---------- 新手任務 ----------
+const QUEST = [
+  { id: 'tut', n: '完成教學戰', pay: 50 },
+  { id: 'win1', n: '打贏主線第 1 場', pay: 80 },
+  { id: 'swap', n: '在「機器人」換一個零件', pay: 50 },
+  { id: 'buy', n: '在「工坊」買一個零件', pay: 50 },
+  { id: 'repair', n: '等機器人修理完成一次', pay: 60 },
+  { id: 'prhz', n: '在練習場用陷阱傷害對手', pay: 60 },
+  { id: 'chal', n: '完成任一個地圖挑戰', pay: 100 },
+  { id: 'star3', n: '主線任一場拿到 3 星', pay: 120 }
+];
+
+// ---------- 存檔 ----------
+const KEY = 'scrap_save_v2';
+function newSave() {
+  const s = { v: 2, money: 200, nid: 1, inv: [], bots: [], slots: 1, cur: 0, own: { ch: { wedge: 1 }, dr: { wheel: 1 }, bt: { small: 1 } },
+    tower: 0, stars: {}, ko: { r: 0, champ: 0 }, ar: { scrap: 1 }, arNew: {}, chal: {}, tut: 0, q: {}, qc: {}, ms: {}, seenQ: 0 };
+  const it = t => { const x = { id: s.nid++, t, hp: 1, at: now() }; s.inv.push(x); return x.id; };
+  s.bots.push({ ch: 'wedge', m: { front: it('flipper'), left: it('armor'), right: it('armor') }, dr: 'wheel', bt: 'small', hp: 1, at: now(), cls: 'light' });
+  return s;
+}
+let SV = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 2) return s; } catch (e) { } return newSave(); })();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch (e) { } };
+
+// 目前血量（修理用真實時間算，關掉 App 也照樣在修）
+const itemHP = x => Math.min(1, x.hp + (now() - x.at) / (PREP(x.t) * 1000));
+const botHP = b => Math.min(1, b.hp + (now() - b.at) / (CLS[b.cls || 'light'].rep * 1000));
+const itemLeft = x => (1 - itemHP(x)) * PREP(x.t);
+const botLeft = b => (1 - botHP(b)) * CLS[b.cls || 'light'].rep;
+const item = id => SV.inv.find(x => x.id === id);
+const whereIs = id => { for (let i = 0; i < SV.bots.length; i++) for (const [m, v] of Object.entries(SV.bots[i].m)) if (v === id) return [i, m]; return null; };
+// 機器人的組裝（零件 id → 種類），給數值計算和畫模型用
+const spec = b => { const m = {}; for (const [k, v] of Object.entries(b.m)) { const x = item(v); if (x) m[k] = x.t; } return { ch: b.ch, m, dr: b.dr, bt: b.bt }; };
+const addItem = (t, hp = 1) => { const x = { id: SV.nid++, t, hp, at: now() }; SV.inv.push(x); return x; };
+function quest(id) { if (SV.q[id]) return; SV.q[id] = 1; save(); toast('新手任務完成：' + QUEST.find(q => q.id === id).n); refreshDots(); }
+let toastT = 0;
+function toast(t) { const e = $('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => e.style.opacity = 0, 2200); }
 
 // 組好的車 → 實際數值
 function calc(bd) {
   const c = CH[bd.ch], d = DR[bd.dr], bt = BT[bd.bt];
-  let w = c.w + d.w + bt.w, thrust = 0; const arm = { front: 1, back: 1, left: 1, right: 1 }, wpn = [], spikes = {};
+  let w = c.w + d.w + bt.w, thrust = 0; const arm = { front: 1, back: 1, left: 1, right: 1, top: 1 }, wpn = [], spikes = {};
   for (const m of c.mounts) {
-    const p = PT[bd.m[m] || 'none']; w += p.w;
-    if (p.wpn) wpn.push({ t: bd.m[m], m });
-    if (bd.m[m] === 'armor' && arm[m]) arm[m] *= .55;
-    if (bd.m[m] === 'plow' && arm[m]) arm[m] *= .5;
-    if (bd.m[m] === 'spikes') spikes[m] = 1;
-    if (bd.m[m] === 'thrust') thrust++;
+    const t = bd.m[m] || 'none', p = PT[t]; w += p.w;
+    if (p.wpn) wpn.push({ t, m });
+    if (t === 'armor') arm[m] *= .45;
+    if (t === 'plow') arm[m] *= .5;
+    if (t === 'spikes') spikes[m] = 1;
+    if (t === 'thrust') thrust++;
   }
   const heavyK = clamp(1.25 - w / 220, .7, 1.1);   // 越重越慢
-  return { w, ok: w <= CAP, mass: w * .45, hp: Math.round(100 * (c.hp || 1)), force: 15 * 38 * c.spd * d.spd * (1 + thrust * .15), vmax: 8.8 * c.spd * d.spd * heavyK * (1 + thrust * .1),
+  return { w, mass: w * .45, hp: Math.round(100 * (c.hp || 1)), force: 15 * 38 * c.spd * d.spd * (1 + thrust * .15), vmax: 8.8 * c.spd * d.spd * heavyK * (1 + thrust * .1),
     turn: 4.4 * c.turn * d.turn * clamp(1.2 - w / 300, .75, 1), grip: d.grip, push: d.push, cap: bt.cap, reg: bt.reg, arm, wpn, spikes, thrust, noflip: c.noflip || 1 };
 }
-const legal = (ch, m) => CH[ch].mounts.includes(m);
-function randomBuild() {
-  for (let k = 0; k < 200; k++) {
+const clsOf = w => w <= CLS.light.cap ? 'light' : w <= CLS.mid.cap ? 'mid' : w <= CLS.heavy.cap ? 'heavy' : null;
+function randomBuild(cap = 100) {
+  for (let k = 0; k < 300; k++) {
     const ch = Object.keys(CH)[Math.floor(Math.random() * 4)], m = {};
-    for (const mt of CH[ch].mounts) { const opts = Object.keys(PT).filter(p => PT[p].at.includes(mt)); m[mt] = Math.random() < .3 ? 'none' : opts[Math.floor(Math.random() * opts.length)]; }
+    for (const mt of CH[ch].mounts) { const opts = Object.keys(PT).filter(p => PT[p].at.includes(mt)); m[mt] = Math.random() < .35 ? 'none' : opts[Math.floor(Math.random() * opts.length)]; }
     if (!['flipper', 'spinner', 'drum', 'plow'].includes(m.front)) m.front = ['flipper', 'spinner', 'drum', 'plow'][Math.floor(Math.random() * 4)];
     const bd = { ch, m, dr: Object.keys(DR)[Math.floor(Math.random() * 3)], bt: Math.random() < .5 ? 'small' : 'big' };
-    if (calc(bd).ok && calc(bd).w > 70) return bd;
+    const w = calc(bd).w; if (w <= cap && w > cap * .7) return bd;
   }
-  return { ch: 'box', m: { front: 'spinner', back: 'armor', left: 'none', right: 'none', top: 'none' }, dr: 'wheel', bt: 'small' };
+  return { ch: 'box', m: { front: 'spinner', back: 'armor' }, dr: 'wheel', bt: 'small' };
 }
+
 // ---------- 畫面 ----------
 const cv = $('c');
 const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
@@ -210,25 +454,7 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-8, 18, 
 sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 50 }); scene.add(sun);
 const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .55, metalness: .25 }, o));
 const add = (geo, mat, x = 0, y = 0, z = 0, par = scene) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; par.add(m); return m; };
-
-// 擂台：鋼板地面、霓虹邊框、觀眾席燈光
-const A = 9;   // 擂台半寬
-{
-  const t = document.createElement('canvas'); t.width = t.height = 512; const g = t.getContext('2d');
-  g.fillStyle = '#2a3038'; g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { g.fillStyle = (i + j) % 2 ? '#2f363f' : '#272d35'; g.fillRect(i * 57, j * 57, 56, 56); }
-  g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 3; for (let i = 0; i <= 9; i++) { g.beginPath(); g.moveTo(i * 57, 0); g.lineTo(i * 57, 512); g.stroke(); g.beginPath(); g.moveTo(0, i * 57); g.lineTo(512, i * 57); g.stroke(); }
-  for (let k = 0; k < 140; k++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .05})`; g.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 30, 1); }
-  const tex = new THREE.CanvasTexture(t); tex.colorSpace = THREE.SRGBColorSpace;
-  add(new THREE.BoxGeometry(A * 2, .4, A * 2), M(0xffffff, { map: tex, metalness: .5, roughness: .7 }), 0, -.2, 0);
-  const wallM = M(0x3a4250, { metalness: .6 }), neonA = new THREE.MeshBasicMaterial({ color: 0x2fd4ff }), neonB = new THREE.MeshBasicMaterial({ color: 0xff3d8b });
-  for (const [x, z, w, d, n] of [[0, -A - .3, A * 2 + 1.2, .6, neonA], [0, A + .3, A * 2 + 1.2, .6, neonA], [-A - .3, 0, .6, A * 2, neonB], [A + .3, 0, .6, A * 2, neonB]]) {
-    add(new THREE.BoxGeometry(w, 1.1, d), wallM, x, .55, z); add(new THREE.BoxGeometry(w, .08, d + .02), n, x, 1.12, z);
-  }
-  const crowd = new THREE.MeshBasicMaterial({ color: 0x1b2230 });
-  for (let i = 0; i < 4; i++) { const s = add(new THREE.BoxGeometry(A * 2 + 8, 3, 2), crowd, 0, 1.2, -A - 3); s.rotation.y = i * Math.PI / 2; s.position.set(Math.sin(i * Math.PI / 2) * (A + 3), 1.2, -Math.cos(i * Math.PI / 2) * (A + 3)); }
-  for (let i = 0; i < 60; i++) { const a = Math.random() * Math.PI * 2, r = A + 2.4 + Math.random() * 1.2; add(new THREE.SphereGeometry(.08, 6, 6), new THREE.MeshBasicMaterial({ color: [0xffd23f, 0x2fd4ff, 0xff3d8b][i % 3] }), Math.cos(a) * r, 2.4 + Math.random() * .6, Math.sin(a) * r); }
-}
+const tex = (fn, rep = 1) => { const t = document.createElement('canvas'); t.width = t.height = 512; fn(t.getContext('2d')); const x = new THREE.CanvasTexture(t); x.colorSpace = THREE.SRGBColorSpace; if (rep > 1) { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(rep, rep); } return x; };
 
 // ---------- 物理 ----------
 const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -22, 0) });
@@ -237,31 +463,120 @@ const mGround = new CANNON.Material('g'), mBot = new CANNON.Material('b');
 // 地面摩擦設 0：物理引擎的摩擦太黏，改由輪胎抓地程式自己算
 world.addContactMaterial(new CANNON.ContactMaterial(mGround, mBot, { friction: 0, restitution: .1 }));
 world.addContactMaterial(new CANNON.ContactMaterial(mBot, mBot, { friction: .005, restitution: .25 }));
-const ground = new CANNON.Body({ mass: 0, material: mGround }); ground.addShape(new CANNON.Box(new CANNON.Vec3(A, .2, A))); ground.position.set(0, -.2, 0); world.addBody(ground);
-for (const [x, z, w, d] of [[0, -A - .3, A + .6, .3], [0, A + .3, A + .6, .3], [-A - .3, 0, .3, A], [A + .3, 0, .3, A]]) { const b = new CANNON.Body({ mass: 0, material: mGround }); b.addShape(new CANNON.Box(new CANNON.Vec3(w, 1.5, d))); b.position.set(x, 1, z); world.addBody(b); }
+const box = (x, y, z, hx, hy, hz) => { const b = new CANNON.Body({ mass: 0, material: mGround }); b.addShape(new CANNON.Box(new CANNON.Vec3(hx, hy, hz))); b.position.set(x, y, z); return b; };
 
-// ---------- 陷阱 ----------
-const SP = [[-A + 1.6, -A + 1.6], [A - 1.6, -A + 1.6], [-A + 1.6, A - 1.6], [A - 1.6, A - 1.6]];   // 四角地刺
-const spikeM = M(0xd8dde3, { metalness: .9, roughness: .3 });
-for (const [x, z] of SP) {
-  add(new THREE.CylinderGeometry(1.6, 1.6, .06, 28), M(0x5a1418), x, .03, z);
-  for (let i = 0; i < 11; i++) { const a = i * 2.4, r = i ? .55 + (i % 3) * .35 : 0; add(new THREE.ConeGeometry(.16, .7, 6), spikeM, x + Math.cos(a) * r, .35, z + Math.sin(a) * r); }
+// ---------- 擂台（共用：圍牆、霓虹燈、觀眾席） ----------
+const A = 9;   // 擂台半寬
+{
+  const wallM = M(0x3a4250, { metalness: .6 }), neonA = new THREE.MeshBasicMaterial({ color: 0x2fd4ff }), neonB = new THREE.MeshBasicMaterial({ color: 0xff3d8b });
+  for (const [x, z, w, d, n] of [[0, -A - .3, A * 2 + 1.2, .6, neonA], [0, A + .3, A * 2 + 1.2, .6, neonA], [-A - .3, 0, .6, A * 2, neonB], [A + .3, 0, .6, A * 2, neonB]]) {
+    add(new THREE.BoxGeometry(w, 1.1, d), wallM, x, .55, z); add(new THREE.BoxGeometry(w, .08, d + .02), n, x, 1.12, z);
+  }
+  const crowd = new THREE.MeshBasicMaterial({ color: 0x1b2230 });
+  for (let i = 0; i < 4; i++) { const s = add(new THREE.BoxGeometry(A * 2 + 8, 3, 2), crowd, 0, 1.2, -A - 3); s.rotation.y = i * Math.PI / 2; s.position.set(Math.sin(i * Math.PI / 2) * (A + 3), 1.2, -Math.cos(i * Math.PI / 2) * (A + 3)); }
+  for (let i = 0; i < 60; i++) { const a = Math.random() * Math.PI * 2, r = A + 2.4 + Math.random() * 1.2; add(new THREE.SphereGeometry(.08, 6, 6), new THREE.MeshBasicMaterial({ color: [0xffd23f, 0x2fd4ff, 0xff3d8b][i % 3] }), Math.cos(a) * r, 2.4 + Math.random() * .6, Math.sin(a) * r); }
+  for (const [x, z, w, d] of [[0, -A - .3, A + .6, .3], [0, A + .3, A + .6, .3], [-A - .3, 0, .3, A], [A + .3, 0, .3, A]]) world.addBody(box(x, 1, z, w, 1.5, d));
 }
-const plate = add(new THREE.BoxGeometry(2.4, .12, 2.4), M(0xffd23f, { metalness: .4 }), 0, .02, 0);   // 中央推板
-add(new THREE.BoxGeometry(2.5, .02, .25), M(0x16120a), 0, .09, 0); add(new THREE.BoxGeometry(.25, .02, 2.5), M(0x16120a), 0, .09, 0);
-const HZ = { x: 0, z: -A + 2.4, r: 1.8 };   // 大鐵錘砸的位置
-const hzRing = add(new THREE.CylinderGeometry(HZ.r, HZ.r, .04, 32), new THREE.MeshBasicMaterial({ color: 0xff4d5a, transparent: true, opacity: .25 }), HZ.x, .03, HZ.z);
-const hammer = new THREE.Group(); hammer.position.set(HZ.x, 2.6, -A - .6); scene.add(hammer);
-add(new THREE.BoxGeometry(.5, 4.2, .5), M(0x555c66), HZ.x, 1.2, -A - .6);
-add(new THREE.BoxGeometry(.25, .25, 3.1), M(0x777f8a), 0, 0, 1.6, hammer);
-add(new THREE.BoxGeometry(1.3, 1, 1), M(0x2a2e34, { metalness: .8 }), 0, 0, 3.1, hammer);
+const ARG = {}, ARB = {};   // 每張擂台的模型和地面
+
+// 廢鐵場：鋼板地面、四角地刺、中央推板、場邊大鐵錘
+const SP = [[-A + 1.6, -A + 1.6], [A - 1.6, -A + 1.6], [-A + 1.6, A - 1.6], [A - 1.6, A - 1.6]];
+const HZ = { x: 0, z: -A + 2.4, r: 1.8 };
+let plate, hzRing, hammer;
+{
+  const g = ARG.scrap = new THREE.Group(); scene.add(g);
+  const t = tex(c => {
+    c.fillStyle = '#2a3038'; c.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { c.fillStyle = (i + j) % 2 ? '#2f363f' : '#272d35'; c.fillRect(i * 57, j * 57, 56, 56); }
+    c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 3; for (let i = 0; i <= 9; i++) { c.beginPath(); c.moveTo(i * 57, 0); c.lineTo(i * 57, 512); c.stroke(); c.beginPath(); c.moveTo(0, i * 57); c.lineTo(512, i * 57); c.stroke(); }
+    for (let k = 0; k < 140; k++) { c.fillStyle = `rgba(255,255,255,${Math.random() * .05})`; c.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 30, 1); }
+  });
+  add(new THREE.BoxGeometry(A * 2, .4, A * 2), M(0xffffff, { map: t, metalness: .5, roughness: .7 }), 0, -.2, 0, g);
+  const spikeM = M(0xd8dde3, { metalness: .9, roughness: .3 });
+  for (const [x, z] of SP) {
+    add(new THREE.CylinderGeometry(1.6, 1.6, .06, 28), M(0x5a1418), x, .03, z, g);
+    for (let i = 0; i < 11; i++) { const a = i * 2.4, r = i ? .55 + (i % 3) * .35 : 0; add(new THREE.ConeGeometry(.16, .7, 6), spikeM, x + Math.cos(a) * r, .35, z + Math.sin(a) * r, g); }
+  }
+  plate = add(new THREE.BoxGeometry(2.4, .12, 2.4), M(0xffd23f, { metalness: .4 }), 0, .02, 0, g);
+  add(new THREE.BoxGeometry(2.5, .02, .25), M(0x16120a), 0, .09, 0, g); add(new THREE.BoxGeometry(.25, .02, 2.5), M(0x16120a), 0, .09, 0, g);
+  hzRing = add(new THREE.CylinderGeometry(HZ.r, HZ.r, .04, 32), new THREE.MeshBasicMaterial({ color: 0xff4d5a, transparent: true, opacity: .25 }), HZ.x, .03, HZ.z, g);
+  hammer = new THREE.Group(); hammer.position.set(HZ.x, 2.6, -A - .6); g.add(hammer);
+  add(new THREE.BoxGeometry(.5, 4.2, .5), M(0x555c66), HZ.x, 1.2, -A - .6, g);
+  add(new THREE.BoxGeometry(.25, .25, 3.1), M(0x777f8a), 0, 0, 1.6, hammer);
+  add(new THREE.BoxGeometry(1.3, 1, 1), M(0x2a2e34, { metalness: .8 }), 0, 0, 3.1, hammer);
+  ARB.scrap = [box(0, -.2, 0, A, .2, A)];
+}
+
+// 熔爐場：黑鐵地面、邊緣熔岩溝、四個定時噴火口
+const LV = 1.4;   // 熔岩溝寬度
+const VENT = [[-4, 0, 0], [4, 0, 0], [0, -4.5, 1], [0, 4.5, 1]];   // x, z, 哪一組（兩組輪流噴）
+const VR = 1.15;
+const flames = [], ventGlow = [];
+let lavaM;
+{
+  const g = ARG.forge = new THREE.Group(); scene.add(g);
+  const t = tex(c => {
+    c.fillStyle = '#1d1a19'; c.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { c.fillStyle = (i * 3 + j) % 4 ? '#242120' : '#2b2624'; c.fillRect(i * 64 + 2, j * 64 + 2, 60, 60); }
+    c.strokeStyle = 'rgba(255,110,30,.35)'; c.lineWidth = 2; for (let k = 0; k < 18; k++) { c.beginPath(); let x = Math.random() * 512, y = Math.random() * 512; c.moveTo(x, y); for (let s = 0; s < 4; s++) { x += (Math.random() - .5) * 60; y += (Math.random() - .5) * 60; c.lineTo(x, y); } c.stroke(); }
+  });
+  add(new THREE.BoxGeometry(A * 2, .4, A * 2), M(0xffffff, { map: t, metalness: .6, roughness: .8 }), 0, -.2, 0, g);
+  const lt = tex(c => { const gr = c.createLinearGradient(0, 0, 512, 512); gr.addColorStop(0, '#ff5a1a'); gr.addColorStop(.5, '#ffb02e'); gr.addColorStop(1, '#ff3d0a'); c.fillStyle = gr; c.fillRect(0, 0, 512, 512); for (let k = 0; k < 80; k++) { c.fillStyle = `rgba(80,10,0,${.2 + Math.random() * .4})`; c.beginPath(); c.arc(Math.random() * 512, Math.random() * 512, 6 + Math.random() * 26, 0, 7); c.fill(); } }, 3);
+  lavaM = new THREE.MeshBasicMaterial({ map: lt });
+  for (const [x, z, w, d] of [[0, -A + LV / 2, A * 2, LV], [0, A - LV / 2, A * 2, LV], [-A + LV / 2, 0, LV, A * 2 - LV * 2], [A - LV / 2, 0, LV, A * 2 - LV * 2]]) { const m = add(new THREE.BoxGeometry(w, .05, d), lavaM, x, .03, z, g); m.receiveShadow = false; }
+  const edgeM = M(0x4a4038, { metalness: .5 });
+  for (const [x, z, w, d] of [[0, -A + LV, A * 2 - LV * 2 + .2, .12], [0, A - LV, A * 2 - LV * 2 + .2, .12], [-A + LV, 0, .12, A * 2 - LV * 2], [A - LV, 0, .12, A * 2 - LV * 2]]) add(new THREE.BoxGeometry(w, .1, d), edgeM, x, .05, z, g);
+  const fM = () => new THREE.MeshBasicMaterial({ color: 0xff8a1f, transparent: true, opacity: 0, depthWrite: false });
+  for (const [x, z] of VENT) {
+    add(new THREE.CylinderGeometry(VR, VR, .06, 24), M(0x111111, { metalness: .8 }), x, .03, z, g);
+    for (let i = -2; i <= 2; i++) add(new THREE.BoxGeometry(VR * 1.6, .03, .08), M(0x3a3a3a, { metalness: .9 }), x, .07, z + i * .35, g);
+    const gl = add(new THREE.CylinderGeometry(VR + .05, VR + .05, .02, 24), new THREE.MeshBasicMaterial({ color: 0xff4d00, transparent: true, opacity: 0 }), x, .08, z, g); ventGlow.push(gl);
+    const f = new THREE.Group(); f.position.set(x, 0, z); g.add(f);
+    const outer = add(new THREE.ConeGeometry(VR * .9, 3.2, 16, 1, true), fM(), 0, 1.6, 0, f); outer.rotation.x = Math.PI; outer.castShadow = false;
+    const inner = add(new THREE.ConeGeometry(VR * .5, 2.4, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0, depthWrite: false }), 0, 1.2, 0, f); inner.rotation.x = Math.PI; inner.castShadow = false;
+    f.userData = { outer, inner }; f.scale.set(1, .01, 1); flames.push(f);
+  }
+  ARB.forge = [box(0, -.2, 0, A, .2, A)];
+}
+
+// 冰面場：冰地打滑、中間冰窟窿（掉下去直接輸）
+const HOLE = 1.9;   // 冰窟窿半寬（方形）
+{
+  const g = ARG.ice = new THREE.Group(); scene.add(g);
+  const t = tex(c => {
+    const gr = c.createLinearGradient(0, 0, 512, 512); gr.addColorStop(0, '#cdeeff'); gr.addColorStop(1, '#9fd6f2'); c.fillStyle = gr; c.fillRect(0, 0, 512, 512);
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.5; for (let k = 0; k < 40; k++) { c.beginPath(); let x = Math.random() * 512, y = Math.random() * 512; c.moveTo(x, y); for (let s = 0; s < 3; s++) { x += (Math.random() - .5) * 120; y += (Math.random() - .5) * 120; c.lineTo(x, y); } c.stroke(); }
+    for (let k = 0; k < 200; k++) { c.fillStyle = `rgba(255,255,255,${Math.random() * .35})`; c.fillRect(Math.random() * 512, Math.random() * 512, 3, 3); }
+  });
+  const iceM = M(0xffffff, { map: t, metalness: .1, roughness: .15 });
+  const H = HOLE, w2 = (A - H);
+  for (const [x, z, hx, hz] of [[0, (H + A) / 2, A, w2 / 2], [0, -(H + A) / 2, A, w2 / 2], [(H + A) / 2, 0, w2 / 2, H], [-(H + A) / 2, 0, w2 / 2, H]]) add(new THREE.BoxGeometry(hx * 2, .4, hz * 2), iceM, x, -.2, z, g);
+  add(new THREE.BoxGeometry(H * 2, .1, H * 2), new THREE.MeshBasicMaterial({ color: 0x06202e }), 0, -2.2, 0, g);
+  const rim = M(0xeefaff, { roughness: .2 });
+  for (const [x, z, w, d] of [[0, -H, H * 2 + .24, .12], [0, H, H * 2 + .24, .12], [-H, 0, .12, H * 2], [H, 0, .12, H * 2]]) add(new THREE.BoxGeometry(w, .08, d), rim, x, .02, z, g);
+  for (const [x, z] of [[-H, -H], [H, -H], [-H, H], [H, H]]) add(new THREE.ConeGeometry(.25, .5, 6), new THREE.MeshBasicMaterial({ color: 0xff4d5a }), x, .25, z, g);
+  ARB.ice = [[0, (H + A) / 2, A, w2 / 2], [0, -(H + A) / 2, A, w2 / 2], [(H + A) / 2, 0, w2 / 2, H], [-(H + A) / 2, 0, w2 / 2, H]].map(([x, z, hx, hz]) => box(x, -.2, z, hx, .2, hz));
+}
+let curAr = null;
+function setArena(k) {
+  if (curAr === k) return;
+  if (curAr) for (const b of ARB[curAr]) world.removeBody(b);
+  for (const [n, g] of Object.entries(ARG)) g.visible = n === k;
+  for (const b of ARB[k]) world.addBody(b);
+  curAr = k;
+}
+setArena('scrap');
+const GRIP = { scrap: 1, forge: 1, ice: .28 };
+// 陷阱位置：給 AI 推人用
+const HZPTS = { scrap: SP.concat([[HZ.x, HZ.z]]), forge: VENT.map(v => [v[0], v[1]]).concat([[0, -A + .6], [0, A - .6], [-A + .6, 0], [A - .6, 0]]), ice: [[0, 0]] };
+const AVOID = { scrap: SP.map(p => [p[0], p[1], 3]).concat([[HZ.x, HZ.z, 2.4]]), forge: VENT.map(v => [v[0], v[1], 2]), ice: [[0, 0, 3.4]] };
 
 // ---------- 機器人外觀（車庫預覽和比賽共用） ----------
 const LOC = { front: (w, h, l) => [0, 0, l / 2], back: (w, h, l) => [0, 0, -l / 2], left: (w, h, l) => [w / 2, 0, 0], right: (w, h, l) => [-w / 2, 0, 0], top: (w, h, l) => [0, h / 2, 0] };
 const ROT = { front: 0, back: Math.PI, left: Math.PI / 2, right: -Math.PI / 2, top: 0 };
-function makeVisual(bd) {
+function makeVisual(bd, col) {
   const c = CH[bd.ch], [w, h, l] = c.sz, g = new THREE.Group(), parts = {};
-  const paint = M(c.col, { metalness: .2, roughness: .45 }), dark = M(0x1d2228, { metalness: .5 }), tire = M(0x111316, { roughness: .9, metalness: 0 }), steel = M(0xd5dae1, { metalness: .9, roughness: .28 });
+  const paint = M(col || c.col, { metalness: .2, roughness: .45 }), dark = M(0x1d2228, { metalness: .5 }), tire = M(0x111316, { roughness: .9, metalness: 0 }), steel = M(0xd5dae1, { metalness: .9, roughness: .28 });
   const body = add(new THREE.BoxGeometry(w, h, l), paint, 0, 0, 0, g); g.userData.paint = body;
   if (bd.ch === 'wedge') { const s = add(new THREE.BoxGeometry(w * .98, .08, .9), paint, 0, -.02, l / 2 - .1, g); s.rotation.x = .38; }
   add(new THREE.BoxGeometry(w * .7, .08, l * .55), dark, 0, h / 2 + .04, -.1, g);
@@ -272,7 +587,7 @@ function makeVisual(bd) {
     const t = bd.m[m] || 'none'; if (t === 'none') continue;
     const p = new THREE.Group(), [x, y, z] = LOC[m](w, h, l); p.position.set(x, y, z); p.rotation.y = ROT[m]; g.add(p); parts[m] = p;
     if (t === 'flipper') { const f = new THREE.Group(); f.position.set(0, -h / 2 + .05, 0); p.add(f); add(new THREE.BoxGeometry(w * .96, .08, 1), steel, 0, 0, .45, f); f.rotation.x = .28; p.userData.f = f; }
-    if (t === 'spinner') { const s = new THREE.Group(); s.position.set(0, h / 2 + .12, -.2); p.add(s); add(new THREE.CylinderGeometry(.12, .12, .3, 10), dark, 0, -.1, 0, s); p.userData.bl = add(new THREE.BoxGeometry(2.3, .07, .26), steel, 0, 0, 0, s); p.userData.s = s; }
+    if (t === 'spinner') { const s = new THREE.Group(); s.position.set(0, h / 2 + .12, -.2); p.add(s); add(new THREE.CylinderGeometry(.12, .12, .3, 10), dark, 0, -.1, 0, s); p.userData.bl = add(new THREE.BoxGeometry(2.3, .07, .26), steel.clone(), 0, 0, 0, s); p.userData.s = s; }
     if (t === 'drum') { const s = add(new THREE.CylinderGeometry(.28, .28, w * .9, 14), steel, 0, -.02, .35, p); s.rotation.z = Math.PI / 2; for (let i = 0; i < 3; i++) add(new THREE.BoxGeometry(w * .9, .12, .12), dark, 0, Math.cos(i * 2.1) * .3, Math.sin(i * 2.1) * .3, s).rotation.x = i * 2.1; p.userData.s = s; }
     if (t === 'hammer') { const a = new THREE.Group(); a.position.set(0, .08, -.3); p.add(a); add(new THREE.BoxGeometry(.14, .14, 1.3), dark, 0, 0, .65, a); add(new THREE.BoxGeometry(.55, .4, .4), steel, 0, 0, 1.3, a); a.rotation.x = -1.1; p.userData.a = a; }
     if (t === 'plow') { const pl = add(new THREE.BoxGeometry(w * 1.15, h * 1.1, .14), M(0xffd23f, { metalness: .6 }), 0, -.02, .18, p); pl.rotation.x = -.35; }
@@ -284,34 +599,39 @@ function makeVisual(bd) {
 }
 
 // ---------- 比賽用的機器人 ----------
-function makeBot(bd, side, name) {
+// opt：hp 車身血量比例、php 各掛點零件血量比例、col 塗裝色
+function makeBot(bd, side, name, opt = {}) {
   const S = calc(bd), c = CH[bd.ch], [w, h, l] = c.sz;
   const body = new CANNON.Body({ mass: S.mass, material: mBot, linearDamping: .05, angularDamping: .35 });
   body.addShape(new CANNON.Box(new CANNON.Vec3(w / 2, h / 2, l / 2)));
-  body.position.set(side ? 4 : -4, h / 2 + .15, side ? -3 : 3); body.quaternion.setFromEuler(0, side ? Math.PI * .75 : -Math.PI * .25, 0);
+  body.position.set(side ? 4 : -4, h / 2 + .15, side ? -3.2 : 3.2); body.quaternion.setFromEuler(0, side ? Math.PI * .75 : -Math.PI * .25, 0);
   world.addBody(body);
-  const g = makeVisual(bd); scene.add(g);
-  return { bd, S, c, body, g, side, name, hp: S.hp, mhp: S.hp, en: S.cap, cdD: 0, boost: 0, flipT: 0, dmgOut: 0, hits: 0, hurtT: 0, stun: 0, spikeCd: 0, alive: true,
+  const g = makeVisual(bd, opt.col); scene.add(g);
+  const parts = {};
+  for (const m of c.mounts) { const t = bd.m[m]; if (!t || t === 'none') continue; const mhp = PHP(t); parts[m] = { t, mhp, hp: mhp * (opt.php && opt.php[m] != null ? opt.php[m] : 1), dead: 0 }; }
+  const mhp = S.hp;
+  return { bd, S, c, body, g, side, name, parts, hp: mhp * (opt.hp != null ? opt.hp : 1), mhp, en: S.cap, cdD: 0, boost: 0, flipT: 0, dmgOut: 0, hits: 0, hurtT: 0, stun: 0, spikeCd: 0, lavaCd: 0, flameCd: 0, alive: true,
+    flips: 0, wasFlip: 0, everFlip: 0, lost: 0, hz: { spike: 0, hammer: 0, plate: 0, flame: 0, lava: 0 }, hazIn: 0,
     wpn: S.wpn.map(x => ({ ...x, cd: 0, spin: 0, part: g.userData.parts[x.m] })) };
 }
 const fwd = b => b.quaternion.vmult(new CANNON.Vec3(0, 0, 1));
 const upv = b => b.quaternion.vmult(new CANNON.Vec3(0, 1, 0));
 // 對手在我某個方向的範圍內嗎（dir：掛點方向；z0~z1 前後距離、wx 左右寬度）
 function zone(b, o, m, z0, z1, wx) {
-  const B = b.body, d = o.body.position.vsub(B.position), f = fwd(B), r = new CANNON.Vec3(f.z, 0, -f.x);   // r = 車子的左邊（+x）
+  const B = b.body, d = o.body.position.vsub(B.position), f = fwd(B), r = new CANNON.Vec3(f.z, 0, -f.x);
   const [dx, dz] = DIR[m === 'top' ? 'front' : m], ax = { x: f.x * dz + r.x * dx, z: f.z * dz + r.z * dx }, px = { x: -ax.z, z: ax.x };
   const lz = d.x * ax.x + d.z * ax.z, lx = d.x * px.x + d.z * px.z;
   return lz > z0 && lz < z1 && Math.abs(lx) < wx && Math.abs(d.y) < 1.4;
 }
-// 從哪一面被打（給裝甲、推土鏟、尖刺板用）
+// 從哪一面被打
 function sideOf(b, fromPos) {
   const B = b.body, d = fromPos.vsub(B.position), f = fwd(B), r = new CANNON.Vec3(f.z, 0, -f.x);
   const lz = d.x * f.x + d.z * f.z, lx = d.x * r.x + d.z * r.z;
   return Math.abs(lz) > Math.abs(lx) ? (lz > 0 ? 'front' : 'back') : (lx > 0 ? 'left' : 'right');
 }
 const axisOf = (b, m) => { const f = fwd(b.body), r = new CANNON.Vec3(f.z, 0, -f.x), [dx, dz] = DIR[m === 'top' ? 'front' : m]; return new CANNON.Vec3(f.x * dz + r.x * dx, 0, f.z * dz + r.z * dx); };
-// ---------- 火花、晃動、解說 ----------
-const sparks = [];
+// ---------- 火花、殘骸、晃動、解說 ----------
+const sparks = [], debris = [];
 const sparkGeo = new THREE.BoxGeometry(.07, .07, .07);
 function spark(p, n = 14, col = 0xffd23f, sp = 7) { for (let i = 0; i < n; i++) { const m = new THREE.Mesh(sparkGeo, new THREE.MeshBasicMaterial({ color: col })); m.position.copy(p); scene.add(m); sparks.push({ m, v: new THREE.Vector3((Math.random() - .5) * sp, Math.random() * sp * .8, (Math.random() - .5) * sp), t: .5 + Math.random() * .4 }); } }
 let shakeA = 0; const shake = a => { shakeA = Math.max(shakeA, a); };
@@ -334,78 +654,51 @@ function readPlayer() {
   return { x, y, w: inp.w || keys.j, d: inp.d || keys.k, s: inp.s || keys.l || keys.shift };
 }
 
-// ---------- 車庫 ----------
-// 車庫在擂台旁邊另一個地方：一個轉盤，機器人放在上面慢慢轉
-const GX = 60;
-add(new THREE.CylinderGeometry(2.6, 2.8, .3, 40), M(0x2a3038, { metalness: .6 }), GX, -.15, 0);
-add(new THREE.CylinderGeometry(2.62, 2.62, .04, 40), new THREE.MeshBasicMaterial({ color: 0x2fd4ff }), GX, .01, 0).scale.set(1, 1, 1);
-add(new THREE.CylinderGeometry(2.5, 2.5, .05, 40), M(0x1b2027, { metalness: .5 }), GX, .02, 0);
-let selMt = 'front', preview = null;
-function chipHTML(obj, cur, k) { return Object.entries(obj).map(([id, o]) => `<button class="chip${id === cur ? ' sel' : ''}" data-${k}="${id}"><b>${o.n}</b><small>${o.d || ''}${o.w ? ` · ${o.w} 公斤` : ''}</small></button>`).join(''); }
-function garage() {
-  const c = CH[build.ch];
-  if (!c.mounts.includes(selMt)) selMt = c.mounts[0];
-  for (const m of Object.keys(build.m)) if (!c.mounts.includes(m)) delete build.m[m];
-  $('gCh').innerHTML = chipHTML(CH, build.ch, 'ch');
-  $('gMt').innerHTML = c.mounts.map(m => `<button class="mt${m === selMt ? ' sel' : ''}" data-mt="${m}"><small>${MN[m]}</small><b>${PT[build.m[m] || 'none'].n}</b></button>`).join('');
-  const opts = Object.fromEntries(Object.entries(PT).filter(([, p]) => p.at.includes(selMt)));
-  $('gPt').innerHTML = chipHTML(opts, build.m[selMt] || 'none', 'pt');
-  $('gDr').innerHTML = chipHTML(DR, build.dr, 'dr'); $('gBt').innerHTML = chipHTML(BT, build.bt, 'bt');
-  const S = calc(build), bars = [['速度', S.vmax / 10.5], ['轉向', S.turn / 5.2], ['推力', S.push * S.mass / 50], ['耐打', S.hp / 125 * (2.6 / (S.arm.front + S.arm.back + S.arm.left + S.arm.right) * 1.6)], ['電量', S.cap / 130], ['武器', S.wpn.length / 2.5]];
-  $('gSt').innerHTML = bars.map(([n, v]) => `<div class="st">${n}<div class="bar"><i style="width:${Math.round(clamp(v, .05, 1) * 100)}%"></i></div></div>`).join('');
-  $('gWt').className = 'wt' + (S.ok ? '' : ' over');
-  $('gWt').innerHTML = `重量 ${S.w} / ${CAP} 公斤${S.ok ? '' : '　超重了！拿掉一些零件'}<div class="bar"><i style="width:${Math.min(100, S.w / CAP * 100)}%"></i></div>`;
-  $('start').disabled = !S.ok;
-  if (preview) scene.remove(preview);
-  preview = makeVisual(build); preview.position.set(GX, CH[build.ch].sz[1] / 2 + .15, 0); scene.add(preview);
-  save();
-}
-$('gar').addEventListener('click', e => {
-  const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.ch) { build.ch = t.dataset.ch; }
-  else if (t.dataset.mt) selMt = t.dataset.mt;
-  else if (t.dataset.pt) build.m[selMt] = t.dataset.pt;
-  else if (t.dataset.dr) build.dr = t.dataset.dr;
-  else if (t.dataset.bt) build.bt = t.dataset.bt;
-  else return;
-  garage();
-});
-function toGarage() {
-  clearBots(); state = 'garage';
-  $('res').hidden = $('hud').hidden = $('ctl').hidden = true; $('gar').hidden = $('gtop').hidden = false;
-  garage();
-}
+// ---------- 比賽狀態 ----------
+let bots = [], T = 0, state = 'menu', haz = {}, slow = 0, endWhy = '', winner = null, simT = 0, lastBang = -1, MX = null, introT = 0, tutS = 0, tutK = 0;
+function clearBots() { for (const b of bots) { world.removeBody(b.body); scene.remove(b.g); } bots = []; for (const d of debris) scene.remove(d.m); debris.length = 0; }
 
-// ---------- 遊戲 ----------
-let bots = [], T = 0, state = 'garage', haz = { plateT: 4, hamT: 6, hamPh: 0 }, slow = 0, endWhy = '', winner = null, simT = 0, lastBang = -1;
-function clearBots() { for (const b of bots) { world.removeBody(b.body); scene.remove(b.g); } bots = []; }
-function start() {
-  if (!calc(build).ok) return;
-  clearBots(); if (preview) { scene.remove(preview); preview = null; }
-  bots = [makeBot(build, 0, '你'), makeBot(randomBuild(), 1, 'AI')];
-  bots[1].ai = { jx: 0, jy: 0, react: 0 };
-  $('n0').textContent = '你・' + CH[build.ch].n; $('n1').textContent = 'AI・' + CH[bots[1].bd.ch].n + '・' + (bots[1].wpn.map(w => PT[w.t].n).join('、') || PT[bots[1].bd.m.front].n);
-  T = 120; haz = { plateT: 5, hamT: 7, hamPh: 0 }; slow = 0; winner = null; state = 'play';
-  $('gar').hidden = $('gtop').hidden = $('res').hidden = true; $('hud').hidden = $('ctl').hidden = false;
-  say('開打！');
-}
-$('start').onclick = start; $('again').onclick = start; $('back').onclick = toGarage;
-
-// 傷害：看從哪一面被打，裝甲和推土鏟減傷
+// 傷害：先看從哪一面被打，那一面有零件就由零件先吃一部分
 const blame = b => b.lastBy && simT - b.lastByT < 3 ? b.lastBy : null;   // 陷阱傷害：3 秒內碰過他的對手算分
-function damage(b, n, by, why, from) {
+function damage(b, n, by, why, from, top) {
   if (!b.alive || state !== 'play') return;
-  if (from) n *= b.S.arm[sideOf(b, from)] || 1;
-  n = Math.max(1, Math.round(n));
-  b.hp = Math.max(0, b.hp - n); b.hurtT = .15; if (by) { by.dmgOut += n; by.hits++; b.lastBy = by; b.lastByT = simT; }
+  if (MX.kind === 'tut' && b.side === 0) return;   // 教學戰：你不會受傷
+  const s = top ? 'top' : from ? sideOf(b, from) : null;
+  const p = s && b.parts[s] && !b.parts[s].dead ? b.parts[s] : null;
+  let body = n;
+  if (p) {
+    const k = p.t === 'armor' ? [.85, .4] : p.t === 'plow' ? [.6, .45] : [.6, .8];
+    p.hp -= n * k[0]; body = n * k[1];
+    if (p.hp <= 0) breakPart(b, s);
+  }
+  body = Math.max(1, Math.round(body));
+  b.hp = Math.max(0, b.hp - body); b.hurtT = .15; if (by) { by.dmgOut += body; by.hits++; b.lastBy = by; b.lastByT = simT; }
   if (b.hp <= 0) ko(b, why || '被打到不能動了！');
 }
-function ko(b, why) { if (state !== 'play') return; b.alive = false; winner = bots.find(x => x !== b); endWhy = why; state = 'ko'; slow = 1.4; say(b.side ? '擊倒！' : '被擊倒了…'); }
+// 零件被打爛：從車上掉下來、冒煙，武器失效
+function breakPart(b, m) {
+  const p = b.parts[m]; if (p.dead) return; p.dead = 1; p.hp = 0; b.lost++;
+  const vis = b.g.userData.parts[m];
+  if (vis) {
+    scene.attach(vis); delete b.g.userData.parts[m];
+    const out = axisOf(b, m);
+    debris.push({ m: vis, v: new THREE.Vector3(out.x * 4 + (Math.random() - .5) * 2, 5 + Math.random() * 2, out.z * 4 + (Math.random() - .5) * 2), w: new THREE.Vector3(Math.random() * 8 - 4, Math.random() * 8 - 4, Math.random() * 8 - 4), t: 3.5 });
+    spark(vis.getWorldPosition(new THREE.Vector3()), 22, 0xffffff, 8); spark(vis.getWorldPosition(new THREE.Vector3()), 10, 0x777777, 3);
+  }
+  b.wpn = b.wpn.filter(w => w.m !== m);
+  if (p.t === 'spikes') delete b.S.spikes[m];
+  if (p.t === 'thrust') b.S.thrust = Math.max(0, b.S.thrust - 1);
+  const isW = PT[p.t].wpn;
+  say(b.side ? (isW ? '打爛對手的武器！' : '打爛對手的' + PT[p.t].n + '！') : '你的' + PT[p.t].n + '被打爛了！');
+  shake(.5);
+  if (b.side === 0) $('bW').classList.toggle('off', !b.wpn.length);
+}
+function ko(b, why) { if (state !== 'play') return; b.alive = false; winner = bots.find(x => x !== b); endWhy = why; state = 'ko'; slow = 1.4; say(MX.kind === 'tut' ? '擊倒！' : b.side ? '擊倒！' : '被擊倒了…'); }
 
 // 駕駛：搖桿方向 = 畫面方向；車子自己轉過去再往前開
 function drive(b, c, dt) {
-  const B = b.body, S = b.S, f = fwd(B), u = upv(B), h = b.c.sz[1];
-  const grounded = u.y > .55 && B.position.y < h / 2 + .45 && b.stun <= 0;
+  const B = b.body, S = b.S, f = fwd(B), u = upv(B), h = b.c.sz[1], G = GRIP[curAr];
+  const grounded = u.y > .55 && B.position.y < h / 2 + .45 && B.position.y > -.3 && b.stun <= 0;
   const drift = c.s && b.en > 2;
   if (drift) b.en -= 22 * dt;
   const mag = Math.min(1, Math.hypot(c.x, c.y));
@@ -414,20 +707,20 @@ function drive(b, c, dt) {
     if (mag > .15) {
       const want = Math.atan2(c.x, c.y), diff = ang(want - yaw), tr = S.turn * (drift ? 1.7 : 1);
       wv = clamp(diff * 7, -tr, tr);
-      const push = S.force * mag * Math.max(0, Math.cos(diff)) * (drift ? .6 : 1) * (B.mass / 38) ** .35;
+      const push = S.force * mag * Math.max(0, Math.cos(diff)) * (drift ? .6 : 1) * (B.mass / 38) ** .35 * (G < 1 ? .7 : 1);
       B.applyForce(new CANNON.Vec3(f.x * push, 0, f.z * push));
     }
-    B.angularVelocity.y += (wv - B.angularVelocity.y) * Math.min(1, dt * 12);
-    const v = B.velocity, vf = v.x * f.x + v.z * f.z, lx = v.x - f.x * vf, lz = v.z - f.z * vf, k = Math.min(1, dt * 9 * S.grip * (drift ? .12 : 1));
-    v.x -= lx * k; v.z -= lz * k;   // 輪胎抓地：吃掉側滑
-    if (mag < .15) { v.x *= 1 - Math.min(1, dt * 2.5); v.z *= 1 - Math.min(1, dt * 2.5); }
+    B.angularVelocity.y += (wv - B.angularVelocity.y) * Math.min(1, dt * 12 * (G < 1 ? .5 : 1));
+    const v = B.velocity, vf = v.x * f.x + v.z * f.z, lx = v.x - f.x * vf, lz = v.z - f.z * vf, k = Math.min(1, dt * 9 * S.grip * G * (drift ? .12 : 1));
+    v.x -= lx * k; v.z -= lz * k;   // 輪胎抓地：吃掉側滑（冰面抓不住）
+    if (mag < .15) { const br = Math.min(1, dt * 2.5 * G); v.x *= 1 - br; v.z *= 1 - br; }
     const hv = Math.hypot(v.x, v.z), mx = b.boost > 0 ? 17 : S.vmax;
     if (hv > mx) { v.x *= mx / hv; v.z *= mx / hv; }
   }
   for (const p of Object.values(b.g.userData.parts)) if (p.userData.fl) p.userData.fl.material.opacity = b.boost > 0 ? .9 : mag > .5 ? .35 : 0;
   if (c.d && b.cdD <= 0 && b.en >= 30 && grounded) {
-    const k = 11 * (1 + b.S.thrust * .4) * (b.bd.m.front === 'plow' ? 1.25 : 1);
-    b.en -= 30; b.cdD = .8; b.boost = .35; B.velocity.x += f.x * k; B.velocity.z += f.z * k; spark(new THREE.Vector3(B.position.x - f.x, .2, B.position.z - f.z), 8, 0x2fd4ff, 4);
+    const k = 11 * (1 + b.S.thrust * .4) * (b.parts.front && !b.parts.front.dead && b.parts.front.t === 'plow' ? 1.25 : 1);
+    b.en -= 30; b.cdD = .8; b.boost = .35; b.dashes = (b.dashes || 0) + 1; B.velocity.x += f.x * k; B.velocity.z += f.z * k; spark(new THREE.Vector3(B.position.x - f.x, .2, B.position.z - f.z), 8, 0x2fd4ff, 4);
   }
   return grounded;
 }
@@ -445,7 +738,7 @@ function weapons(b, o, c, dt) {
         if (zone(b, o, w.m, .4, 2.3, 1.2)) {
           const r = new CANNON.Vec3(ax.z, 0, -ax.x), nf = o.S.noflip;
           O.velocity.y += 11 * nf; O.velocity.x += ax.x * 3.5; O.velocity.z += ax.z * 3.5; O.angularVelocity.x += r.x * 9 * nf; O.angularVelocity.z += r.z * 9 * nf;
-          damage(o, 7, b, null, B.position); spark(mid(), 18); shake(.35); say(o.S.noflip < 1 ? '長車身很難翻！' : '鏟飛！');
+          b.wh = (b.wh || 0) + 1; damage(o, 7, b, null, B.position); spark(mid(), 18); shake(.35); say(o.S.noflip < 1 ? '長車身很難翻！' : '鏟飛！');
         }
       }
     }
@@ -456,6 +749,7 @@ function weapons(b, o, c, dt) {
       else P.userData.s.rotation.x += w.spin * 35 * dt;
       if (w.cd <= 0 && w.spin > .35 && zone(b, o, w.m, .3, w.t === 'spinner' ? 2.1 : 1.6, w.t === 'spinner' ? 1.45 : 1.1)) {
         const d = O.position.vsub(B.position); d.y = 0; d.normalize();
+        b.wh = (b.wh || 0) + 1;
         if (w.t === 'spinner') { const pw = 6 + w.spin * 13; O.velocity.x += d.x * pw; O.velocity.z += d.z * pw; O.velocity.y += 3 + w.spin * 3; O.angularVelocity.y += 9 * (Math.random() < .5 ? -1 : 1); B.velocity.x -= d.x * pw * .45; B.velocity.z -= d.z * pw * .45; damage(o, 5 + w.spin * 15, b, null, B.position); }
         else { O.velocity.y += (7 + w.spin * 6) * o.S.noflip; O.velocity.x += d.x * 3; O.velocity.z += d.z * 3; const r = new CANNON.Vec3(ax.z, 0, -ax.x); O.angularVelocity.x += r.x * 6; O.angularVelocity.z += r.z * 6; B.velocity.x -= d.x * 3; B.velocity.z -= d.z * 3; damage(o, 4 + w.spin * 11, b, null, B.position); }
         spark(mid(), 26, 0xffe27a, 9); shake(.5); if (w.spin > .9) say(w.t === 'drum' ? '拋飛！' : '重擊！');
@@ -466,7 +760,7 @@ function weapons(b, o, c, dt) {
       const a = P.userData.a; a.rotation.x += ((w.cd > .75 ? .35 : -1.1) - a.rotation.x) * Math.min(1, dt * (w.cd > .75 ? 30 : 6));
       if (c.w && w.cd <= 0 && b.en >= 20) {
         b.en -= 20; w.cd = 1.1; a.rotation.x = .35;
-        if (zone(b, o, 'front', .2, 2.5, 1.1)) { damage(o, 15, b, null, new CANNON.Vec3(O.position.x, O.position.y + 3, O.position.z)); O.velocity.y -= 5; o.stun = .5; spark(new THREE.Vector3(O.position.x, .9, O.position.z), 20, 0xffffff, 7); shake(.45); say('重錘砸中！'); }
+        if (zone(b, o, 'front', .2, 2.5, 1.1)) { b.wh = (b.wh || 0) + 1; damage(o, 15, b, null, null, true); O.velocity.y -= 5; o.stun = .5; spark(new THREE.Vector3(O.position.x, .9, O.position.z), 20, 0xffffff, 7); shake(.45); say('重錘砸中！'); }
       }
     }
   }
@@ -479,130 +773,638 @@ world.addEventListener('postStep', () => {
     const a = bots.find(b => b.body === c.bi), b = bots.find(x => x.body === c.bj);
     if (!a || !b) continue;
     a.lastBy = b; a.lastByT = simT; b.lastBy = a; b.lastByT = simT;
-    for (const [x, y] of [[a, b], [b, a]]) { const s = sideOf(x, y.body.position); if (x.S.spikes[s] && simT - (x.spkT || 0) > .5) { x.spkT = simT; damage(y, 4, x, '被尖刺板刺爛了！'); spark(new THREE.Vector3(y.body.position.x, .5, y.body.position.z), 6, 0xff4d5a, 3); } }
+    for (const [x, y] of [[a, b], [b, a]]) { const s = sideOf(x, y.body.position); if (x.S.spikes[s] && simT - (x.spkT || 0) > .5) { x.spkT = simT; damage(y, 4, x, '被尖刺板刺爛了！', x.body.position); spark(new THREE.Vector3(y.body.position.x, .5, y.body.position.z), 6, 0xff4d5a, 3); } }
     const v = Math.abs(c.getImpactVelocityAlongNormal());
     if (v < 5 || simT - lastBang < .25) continue;
     lastBang = simT;
     const hitter = a.body.velocity.length() > b.body.velocity.length() ? a : b, target = hitter === a ? b : a;
     const n = (v - 5) * 2.2 * (hitter.S.push * hitter.body.mass / 40);
     damage(target, n, hitter, null, hitter.body.position); damage(hitter, n * .3, null, null, target.body.position);
+    if (MX && MX.kind === 'tut' && hitter.side === 0) tutK |= 4;
     spark(new THREE.Vector3((a.body.position.x + b.body.position.x) / 2, .5, (a.body.position.z + b.body.position.z) / 2), 10, 0xffffff, 5); shake(.25);
   }
 });
 
-// AI：前面有推土鏟的會把人推向陷阱；其他的繞到側面再用武器那一面對著打
+// AI：sk 技術越高反應越快、越會閃陷阱；push 會把人推向陷阱、flank 繞到側面、ram 正面衝撞
 function aiCtl(b, o, dt) {
-  const A_ = b.ai; A_.react -= dt;
-  const B = b.body, O = o.body, of = fwd(O), front = b.bd.m.front, pusher = front === 'plow' || !b.wpn.length;
-  if (A_.react <= 0) {
-    A_.react = .18 + Math.random() * .12;
+  const I = b.ai; I.react -= dt;
+  const B = b.body, O = o.body, of = fwd(O), sk = I.sk;
+  if (I.st === 'dummy') { if (I.react <= 0) { I.react = 1.5; const a = Math.random() * 6.28; I.jx = Math.cos(a) * .4; I.jy = Math.sin(a) * .4; } return { x: I.jx, y: I.jy, w: 0, d: 0, s: 0 }; }
+  const pusher = I.st === 'push' || !b.wpn.length;
+  const dist = Math.hypot(B.position.x - O.position.x, B.position.z - O.position.z);
+  if (I.react <= 0) {
+    I.react = .42 - .28 * sk + Math.random() * .12;
     let tx, tz;
     if (pusher) {
       let best = null, bd = 1e9;
-      for (const [x, z] of SP.concat([[HZ.x, HZ.z]])) { const d = Math.hypot(O.position.x - x, O.position.z - z); if (d < bd) { bd = d; best = [x, z]; } }
+      for (const [x, z] of HZPTS[curAr]) { const d = Math.hypot(O.position.x - x, O.position.z - z); if (d < bd) { bd = d; best = [x, z]; } }
       const dx = best[0] - O.position.x, dz = best[1] - O.position.z, L = Math.hypot(dx, dz) || 1;
       tx = O.position.x - dx / L * 1.8; tz = O.position.z - dz / L * 1.8;
       if (Math.hypot(B.position.x - tx, B.position.z - tz) < 1.2) { tx = O.position.x; tz = O.position.z; }
-    } else { tx = O.position.x - of.x * 1.3; tz = O.position.z - of.z * 1.3; if (Math.hypot(B.position.x - O.position.x, B.position.z - O.position.z) < 3) { tx = O.position.x; tz = O.position.z; } }
-    for (const [x, z] of SP) { const d = Math.hypot(B.position.x - x, B.position.z - z); if (d < 3) { tx += (B.position.x - x) * 2; tz += (B.position.z - z) * 2; } }
+    } else if (I.st === 'ram') { tx = O.position.x; tz = O.position.z; }
+    else { tx = O.position.x - of.x * 1.3; tz = O.position.z - of.z * 1.3; if (dist < 3) { tx = O.position.x; tz = O.position.z; } }
+    const av = .5 + sk * 1.8;   // 技術越好越會閃陷阱
+    for (const [x, z, r] of AVOID[curAr]) { const d = Math.hypot(B.position.x - x, B.position.z - z); if (d < r) { tx += (B.position.x - x) * av; tz += (B.position.z - z) * av; } }
+    if (curAr === 'forge') { const e = A - LV - 1.3; if (Math.abs(B.position.x) > e) tx -= Math.sign(B.position.x) * 3 * av; if (Math.abs(B.position.z) > e) tz -= Math.sign(B.position.z) * 3 * av; }
+    const jit = (1 - sk) * .7;
     const dx = tx - B.position.x, dz = tz - B.position.z, L = Math.hypot(dx, dz) || 1;
-    A_.jx = dx / L; A_.jy = dz / L;
+    I.jx = dx / L + (Math.random() - .5) * jit; I.jy = dz / L + (Math.random() - .5) * jit;
   }
   const facing = zone(b, o, 'front', .2, pusher ? 4.5 : 2.4, 1.4), flipped = upv(B).y < .3;
-  const anyHit = b.wpn.some(w => zone(b, o, w.m, .2, 2.4, 1.3));
-  return { x: A_.jx, y: A_.jy, w: anyHit || (flipped && b.wpn.some(w => w.t === 'flipper')), d: pusher ? facing && b.en > 45 : facing && b.en > 70 && Math.random() < .02, s: 0 };
-}
-function hazards(dt) {
-  // 中央推板：每 7 秒彈一次
-  haz.plateT -= dt;
-  plate.position.y += ((haz.plateT < .6 && haz.plateT > 0 ? .02 + Math.sin(T * 60) * .02 : .02) - plate.position.y) * .5;
-  if (haz.plateT <= 0) {
-    haz.plateT = 7; plate.position.y = .7;
-    for (const b of bots) { const p = b.body.position; if (Math.abs(p.x) < 1.4 && Math.abs(p.z) < 1.4) { b.body.velocity.y += 13; b.body.angularVelocity.x += (Math.random() - .5) * 12; b.body.angularVelocity.z += (Math.random() - .5) * 12; damage(b, 6, blame(b)); say(b.side ? '推板把對手彈飛！' : '被推板彈飛！'); shake(.4); } }
-    spark(new THREE.Vector3(0, .3, 0), 16, 0xffd23f, 6);
-  }
-  plate.position.y += (.02 - plate.position.y) * Math.min(1, dt * 3);
-  // 大鐵錘：每 6 秒砸一次，砸之前 1 秒地上紅圈閃
-  haz.hamT -= dt;
-  hzRing.material.opacity = haz.hamT < 1 ? .25 + .35 * (Math.sin(T * 25) * .5 + .5) : .18;
-  if (haz.hamT <= 0) { haz.hamT = 6; haz.hamPh = 1; }
-  if (haz.hamPh > 0) {
-    haz.hamPh -= dt * 1.6; const k = haz.hamPh > .75 ? (1 - haz.hamPh) / .25 : haz.hamPh / .75;
-    hammer.rotation.x = k * 1.35;
-    if (haz.hamPh <= .75 && !haz.hit) { haz.hit = 1; shake(.6); spark(new THREE.Vector3(HZ.x, .4, HZ.z), 24, 0xffffff, 8);
-      for (const b of bots) { const p = b.body.position; if (Math.hypot(p.x - HZ.x, p.z - HZ.z) < HZ.r) { damage(b, 22, blame(b), '被大鐵錘砸爛了！'); b.body.velocity.y -= 4; b.body.velocity.z += 6; say('大鐵錘砸中！'); } } }
-    if (haz.hamPh <= 0) { haz.hamPh = 0; haz.hit = 0; hammer.rotation.x = 0; }
-  }
-  // 地刺：碰到持續扣血、往上彈
-  for (const b of bots) { const p = b.body.position; for (const [x, z] of SP) if (Math.hypot(p.x - x, p.z - z) < 1.6 && p.y < 1) { if (b.spikeCd <= 0) { damage(b, 4, blame(b), '被地刺戳爛了！'); const dx = p.x - x, dz = p.z - z, L = Math.hypot(dx, dz) || 1; b.body.velocity.y += 5; b.body.velocity.x += dx / L * 3; b.body.velocity.z += dz / L * 3; b.spikeCd = .5; spark(new THREE.Vector3(p.x, .3, p.z), 8, 0xff4d5a, 4); } } }   // 被戳到會往外彈，不會一直卡在地刺上
+  const anyHit = b.wpn.some(w => zone(b, o, w.m, .2, 2.4, 1.3)) && Math.random() < .35 + .65 * sk;
+  let dash = false;
+  if (pusher) dash = facing && b.en > 45 && Math.random() < .04 + .1 * sk;
+  else if (I.st === 'ram') dash = facing && b.en > 40 && dist < 6 && Math.random() < .03 + .06 * sk;
+  else dash = facing && b.en > 70 && Math.random() < .015;
+  return { x: I.jx, y: I.jy, w: anyHit || (flipped && b.wpn.some(w => w.t === 'flipper')), d: dash, s: 0 };
 }
 
-// ---------- 主迴圈 ----------
-const STEP = 1 / 60; let acc = 0, last = performance.now();
-const camT = new THREE.Vector3();
-function frame(now) {
-  requestAnimationFrame(frame);
-  let dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (slow > 0) { slow -= dt; dt *= .3; if (slow <= 0 && state === 'ko') finish(); }
-  if (state === 'play' || state === 'ko') { acc += dt; while (acc >= STEP) { acc -= STEP; tick(STEP); } }
-  for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.t -= dt; s.v.y -= 20 * dt; s.m.position.addScaledVector(s.v, dt); if (s.t <= 0 || s.m.position.y < 0) { scene.remove(s.m); s.m.material.dispose(); sparks.splice(i, 1); } }
-  for (const b of bots) { b.g.position.copy(b.body.position); b.g.quaternion.copy(b.body.quaternion); b.g.userData.paint.material.emissive.setHex(b.hurtT > 0 ? 0x661111 : 0); }
-  const portrait = innerHeight > innerWidth;
-  if (state === 'garage') {   // 車庫：機器人在擂台中央慢慢轉，鏡頭拉近
-    if (preview) { preview.rotation.y += dt * .6; for (const p of Object.values(preview.userData.parts)) { if (p.userData.s) p.userData.s.rotation[p.userData.bl ? 'y' : 'x'] += dt * 8; } }
-    const d = 7.2; cam.position.set(GX, d * .55, d); cam.lookAt(GX, .4, 0);
-  } else {
-    camT.set((bots[0].body.position.x + bots[1].body.position.x) / 4, 0, (bots[0].body.position.z + bots[1].body.position.z) / 4);
-    const dist = portrait ? 25 : 18;
-    cam.position.set(camT.x + (Math.random() - .5) * shakeA, dist * .78 + (Math.random() - .5) * shakeA, camT.z + dist * .72);
-    cam.lookAt(camT.x, 0, camT.z - .5);
+// ---------- 陷阱 ----------
+function hazHit(b, n, kind, why, top) { if (!b.alive) return; const by = blame(b); b.hazIn += n; damage(b, n, by, why, null, top); }
+function hazards(dt) {
+  if (curAr === 'scrap') {
+    // 中央推板：每 7 秒彈一次
+    haz.plateT -= dt;
+    plate.position.y += ((haz.plateT < .6 && haz.plateT > 0 ? .02 + Math.sin(T * 60) * .02 : .02) - plate.position.y) * .5;
+    if (haz.plateT <= 0) {
+      haz.plateT = 7; plate.position.y = .7;
+      for (const b of bots) { const p = b.body.position; if (Math.abs(p.x) < 1.4 && Math.abs(p.z) < 1.4 && p.y < 1.2) { b.body.velocity.y += 13; b.body.angularVelocity.x += (Math.random() - .5) * 12; b.body.angularVelocity.z += (Math.random() - .5) * 12; b.hz.plate++; hazHit(b, 6, 'plate'); say(b.side ? '推板把對手彈飛！' : '被推板彈飛！'); shake(.4); } }
+      spark(new THREE.Vector3(0, .3, 0), 16, 0xffd23f, 6);
+    }
+    plate.position.y += (.02 - plate.position.y) * Math.min(1, dt * 3);
+    // 大鐵錘：每 6 秒砸一次，砸之前 1 秒地上紅圈閃
+    haz.hamT -= dt;
+    hzRing.material.opacity = haz.hamT < 1 ? .25 + .35 * (Math.sin(T * 25) * .5 + .5) : .18;
+    if (haz.hamT <= 0) { haz.hamT = 6; haz.hamPh = 1; }
+    if (haz.hamPh > 0) {
+      haz.hamPh -= dt * 1.6; const k = haz.hamPh > .75 ? (1 - haz.hamPh) / .25 : haz.hamPh / .75;
+      hammer.rotation.x = k * 1.35;
+      if (haz.hamPh <= .75 && !haz.hit) { haz.hit = 1; shake(.6); spark(new THREE.Vector3(HZ.x, .4, HZ.z), 24, 0xffffff, 8);
+        for (const b of bots) { const p = b.body.position; if (Math.hypot(p.x - HZ.x, p.z - HZ.z) < HZ.r && p.y < 1.5) { b.hz.hammer++; hazHit(b, 22, 'hammer', '被大鐵錘砸爛了！', true); b.body.velocity.y -= 4; b.body.velocity.z += 6; say('大鐵錘砸中！'); } } }
+      if (haz.hamPh <= 0) { haz.hamPh = 0; haz.hit = 0; hammer.rotation.x = 0; }
+    }
+    // 地刺：碰到扣血、往外彈，不會一直卡在上面
+    for (const b of bots) { const p = b.body.position; for (const [x, z] of SP) if (Math.hypot(p.x - x, p.z - z) < 1.6 && p.y < 1) { if (b.spikeCd <= 0) { b.hz.spike += 3; hazHit(b, 3, 'spike', '被地刺戳爛了！'); const dx = p.x - x, dz = p.z - z, L = Math.hypot(dx, dz) || 1; b.body.velocity.y += 5; b.body.velocity.x += dx / L * 3; b.body.velocity.z += dz / L * 3; b.spikeCd = .5; spark(new THREE.Vector3(p.x, .3, p.z), 8, 0xff4d5a, 4); } } }
   }
+  if (curAr === 'forge') {
+    // 噴火口：兩組輪流，噴之前 1 秒會發紅
+    for (let gi = 0; gi < 2; gi++) {
+      haz.v[gi] -= dt;
+      if (haz.v[gi] <= 0 && haz.vf[gi] <= 0) { haz.vf[gi] = 1.4; haz.vid[gi] = Math.random(); }
+      if (haz.vf[gi] > 0) { haz.vf[gi] -= dt; if (haz.vf[gi] <= 0) haz.v[gi] = 6; }
+    }
+    VENT.forEach(([x, z, gi], i) => {
+      const firing = haz.vf[gi] > 0, warn = !firing && haz.v[gi] < 1;
+      const f = flames[i], tgt = firing ? 1 : 0; f.scale.y += (tgt - f.scale.y) * Math.min(1, dt * (firing ? 14 : 8)); f.scale.y = Math.max(.01, f.scale.y);
+      const fl = firing ? .75 + Math.sin(T * 40 + i) * .15 : f.scale.y; f.userData.outer.material.opacity = .8 * fl; f.userData.inner.material.opacity = .9 * fl;
+      ventGlow[i].material.opacity = firing ? .9 : warn ? .3 + .5 * (Math.sin(T * 22) * .5 + .5) : 0;
+      if (firing) for (const b of bots) { const p = b.body.position; if (Math.hypot(p.x - x, p.z - z) < VR + .25 && p.y < 2) {
+        if (b.burnId !== haz.vid[gi] + i) { b.burnId = haz.vid[gi] + i; b.hz.flame++; say(b.side ? '對手被火燒到！' : '被噴火燒到！'); }
+        if (b.flameCd <= 0) { b.flameCd = .35; hazHit(b, 4, 'flame', '被噴火口燒壞了！'); b.body.velocity.y += 2.5; spark(new THREE.Vector3(p.x, .6, p.z), 6, 0xff8a1f, 3); } } }
+    });
+    // 熔岩溝：掉進邊緣就一直燙，還會被彈回場中
+    lavaM.map.offset.x += dt * .03; lavaM.map.offset.y += dt * .02;
+    for (const b of bots) { const p = b.body.position; if ((Math.abs(p.x) > A - LV || Math.abs(p.z) > A - LV) && p.y < .9 && b.lavaCd <= 0) {
+      b.lavaCd = .5; b.hz.lava += 4; hazHit(b, 4, 'lava', '掉進熔岩溝燒壞了！');
+      const L = Math.hypot(p.x, p.z) || 1; b.body.velocity.x -= p.x / L * 4; b.body.velocity.z -= p.z / L * 4; b.body.velocity.y += 3; spark(new THREE.Vector3(p.x, .3, p.z), 10, 0xff6a00, 4);
+      if (simT - (b.lavaSay || -9) > 2) { b.lavaSay = simT; say(b.side ? '對手掉進熔岩溝！' : '掉進熔岩溝！'); } } }
+  }
+  if (curAr === 'ice') for (const b of bots) if (b.alive && b.body.position.y < -.7) { b.pit = 1; ko(b, '掉進冰窟窿了！'); }
+}
+
+// ---------- 上場前檢查 ----------
+const isBrokenItem = x => { if (x.broken && itemHP(x) >= 1) { x.broken = 0; } return !!x.broken; };
+const isBrokenBot = b => { if (b.broken && botHP(b) >= 1) b.broken = 0; return !!b.broken; };
+function canGo(i, kind) {
+  const b = SV.bots[i], w = calc(spec(b)).w;
+  if (kind === 'prac' || kind === 'tut') return w > CLS.light.cap ? { ok: 0, why: `超過輕量級上限（${w} / ${CLS.light.cap} 公斤）` } : { ok: 1 };
+  if (w > CLS.light.cap) return { ok: 0, why: `超過輕量級上限（${w} / ${CLS.light.cap} 公斤），去「機器人」拿掉一些零件` };
+  if (isBrokenBot(b)) return { ok: 0, why: `車子被擊倒過，修好才能上場（還要 ${fmt(botLeft(b))}）` };
+  const bad = Object.values(b.m).map(item).filter(x => x && isBrokenItem(x));
+  if (bad.length) return { ok: 0, why: `${bad.map(x => PT[x.t].n).join('、')}壞了：去「機器人」拆下來，或等修好（${fmt(Math.max(...bad.map(itemLeft)))}）` };
+  if (kind === 'ko') {
+    const hurt = botHP(b) < 1 || Object.values(b.m).some(id => { const x = item(id); return x && itemHP(x) < 1; });
+    if (hurt) { const t = Math.max(botLeft(b), ...Object.values(b.m).map(item).filter(Boolean).map(itemLeft)); return { ok: 0, why: `淘汰賽要滿血報名（還要 ${fmt(t)}），也可以換一台車` }; }
+  }
+  return { ok: 1 };
+}
+function botLine(i) {
+  const b = SV.bots[i], sp = spec(b), w = calc(sp).w, h = botHP(b);
+  return `${i + 1} 號車・${CH[b.ch].n}・${w} 公斤・車身 ${Math.floor(h * 100)}%`;
+}
+
+// ---------- 開始比賽 ----------
+const COLS = { flank: 0, push: 0, ram: 0 };
+function startMatch(cfg) {
+  MX = cfg; setArena(cfg.ar); clearBots(); hidePreview();
+  const pb = SV.bots[SV.cur], sp = spec(pb), counted = ['tower', 'ko', 'chal'].includes(cfg.kind);
+  const php = {}; for (const [m, id] of Object.entries(pb.m)) { const x = item(id); if (x) php[m] = counted ? itemHP(x) : 1; }
+  const p = makeBot(sp, 0, '你', { hp: counted ? botHP(pb) : 1, php });
+  let ob, on, ocol, sk, st;
+  if (cfg.kind === 'tut') { ob = { ch: 'box', m: {}, dr: 'wheel', bt: 'small' }; on = '練習假人'; ocol = 0xc8a96b; sk = 0; st = 'dummy'; }
+  else if (cfg.kind === 'prac') { ob = randomBuild(100); on = ['簡單', '普通', '困難'][cfg.lv] + '對手'; sk = [.1, .4, .75][cfg.lv]; st = ['push', 'flank', 'ram'][Math.floor(Math.random() * 3)]; }
+  else { const O = OPP[cfg.o]; ob = O.b; on = O.n; ocol = parseInt(O.col.slice(1), 16); sk = O.sk; st = O.st; }
+  const a = makeBot(ob, 1, on, { col: ocol, hp: cfg.kind === 'tut' ? .5 : 1 });
+  a.ai = { jx: 0, jy: 0, react: .6, sk, st };
+  bots = [p, a];
+  $('n0').textContent = '你・' + CH[sp.ch].n; $('n1').textContent = on + '・' + CH[ob.ch].n;
+  buildMini();
+  T = 120; haz = { plateT: 5, hamT: 7, hamPh: 0, hit: 0, v: [3, 6], vf: [0, 0], vid: [0, 0] }; slow = 0; winner = null; simT = 0; lastBang = -1;
+  showView('match'); camDist = innerHeight > innerWidth ? 30 : 19;
+  $('bW').classList.toggle('off', !p.wpn.length);
+  $('tm').style.visibility = cfg.kind === 'tut' ? 'hidden' : 'visible';
+  if (cfg.kind === 'tut') { state = 'play'; tutS = 0; tutK = 0; haz.move = 0; $('skip').hidden = false; tip('用左手在畫面左半邊拖曳，開車'); }
+  else {
+    state = 'intro'; introT = 1.9; $('skip').hidden = true; $('tip').hidden = true;
+    $('vsA').textContent = '你・' + CH[sp.ch].n;
+    $('vsB').textContent = cfg.kind === 'prac' ? on : `${OPP[cfg.o].n}「${OPP[cfg.o].nick}」`;
+    $('vsL').textContent = cfg.kind === 'prac' ? '練習場：不受傷、沒獎勵' : OPP[cfg.o].line;
+    $('vs').hidden = false;
+  }
+}
+function tip(t) { if (!t) { $('tip').hidden = true; return; } $('tipT').textContent = t; $('tip').hidden = false; }
+$('skip').onclick = () => { if (MX && MX.kind === 'tut') { SV.tut = 1; quest('tut'); save(); toMenu('main'); } };
+// 小車圖：九宮格，中間是車身，上下左右是前後左右掛點，左上角是上方掛點
+const MINI = [['top', 0], ['front', 1], [null, 2], ['left', 3], ['body', 4], ['right', 5], [null, 6], ['back', 7], [null, 8]];
+function buildMini() { for (const b of bots) $('m' + b.side).innerHTML = MINI.map(() => '<i></i>').join(''); }
+function miniUI() {
+  for (const b of bots) {
+    const cells = $('m' + b.side).children;
+    MINI.forEach(([m], k) => {
+      let c = '';
+      if (m === 'body') c = 'body';
+      else if (m && b.parts[m]) { const p = b.parts[m], f = p.hp / p.mhp; c = p.dead ? 'dead' : f > .6 ? 'on' : f > .3 ? 'mid' : 'low'; }
+      cells[k].className = c;
+    });
+  }
+}
+
+// ---------- 比賽結束 ----------
+function judge() {   // 時間到：裁判看命中次數、造成傷害、剩餘血量、打爛幾個零件
+  const sc = bots.map(b => ({ b, t: Math.min(10, b.hits) * 2 + b.dmgOut + b.hp / b.mhp * 50 + (bots.find(x => x !== b).lost) * 12 }));
+  winner = sc[0].t >= sc[1].t ? bots[0] : bots[1]; endWhy = '時間到，裁判判定'; state = 'end'; endMatch(false);
+}
+function finish() { state = 'end'; endMatch(true); }
+function persist(p) {
+  const pb = SV.bots[SV.cur], f = p.hp / p.mhp;
+  pb.hp = f; pb.at = now(); pb.cls = 'light'; if (f <= 0) pb.broken = 1; if (f < 1) pb.dmg = 1;
+  for (const [m, id] of Object.entries(pb.m)) { const x = item(id), q = p.parts[m]; if (!x || !q) continue; x.hp = q.dead ? 0 : q.hp / q.mhp; x.at = now(); if (q.dead) x.broken = 1; }
+}
+function fullRepair(pb) { pb.hp = 1; pb.at = now(); pb.broken = 0; for (const id of Object.values(pb.m)) { const x = item(id); if (x) { x.hp = 1; x.at = now(); x.broken = 0; } } }
+function unlockArenas() {
+  const need = new Set(); for (let i = 0; i <= Math.min(SV.tower, LIGHT.length - 1); i++) need.add(LIGHT[i].ar);
+  if (SV.tower >= LIGHT.length) KO.rounds.forEach(r => need.add(r.ar));
+  const got = []; for (const a of need) if (!SV.ar[a]) { SV.ar[a] = 1; SV.arNew[a] = 1; got.push(AR[a].n); }
+  return got;
+}
+function addSlot() { if (SV.slots >= 5) return; SV.slots++; while (SV.bots.length < SV.slots) SV.bots.push({ ch: 'wedge', m: {}, dr: 'wheel', bt: 'small', hp: 1, at: now(), cls: 'light' }); }
+const totalStars = () => Object.values(SV.stars).reduce((a, s) => a + s.filter(Boolean).length, 0);
+
+let lastRes = null;
+function endMatch(byKO) {
+  const [p, o] = bots, win = winner === p;
+  const r = { win, ko: win && byKO, koMe: !win && byKO, t: Math.round(120 - T), hpLeft: Math.round(p.hp / p.mhp * 100), lost: p.lost, flipped: p.everFlip, flips: o.flips, brk: o.lost,
+    hazOut: Object.values(o.hz).reduce((a, b) => a + b, 0), hazIn: p.hazIn, pit: !!o.pit, hits: p.wh || 0, hzE: o.hz };
+  if (MX.kind === 'tut') r.win = true;
+  const out = { r, lines: [], stars: null, btn: [] };
+  const counted = ['tower', 'ko', 'chal'].includes(MX.kind);
+  if (counted) persist(p);
+  if (MX.kind === 'tower') {
+    const s = LIGHT[MX.stage], key = 'L' + MX.stage, old = SV.stars[key] || [0, 0, 0];
+    if (r.win) {
+      const got = s.st.map(([, f]) => !!f(r)); out.stars = got; SV.stars[key] = old.map((v, k) => v || got[k] ? 1 : 0);
+      if (SV.stars[key].every(Boolean)) quest('star3');
+      if (MX.stage === SV.tower) {
+        SV.money += s.first; out.lines.push(`第一次過關：廢鐵 +${s.first}`);
+        const x = addItem(LOOT1[MX.stage]); out.lines.push(`從對手身上拆下：${PT[x.t].n}`);
+        SV.tower++;
+        if (MX.stage === 4) { addSlot(); out.lines.push('解鎖：第 2 個車位！'); }
+        for (const n of unlockArenas()) out.lines.push('新擂台解鎖：' + n);
+        if (SV.tower === LIGHT.length) out.lines.push('冠軍賽（淘汰賽）開放了！');
+      } else {
+        SV.money += s.again; out.lines.push(`廢鐵 +${s.again}`);
+        if (Math.random() < .25) { const ps = Object.values(OPP[s.o].b.m).filter(t => t && t !== 'none'); if (ps.length) { const x = addItem(ps[Math.floor(Math.random() * ps.length)]); out.lines.push(`撿到戰利品：${PT[x.t].n}`); } }
+      }
+      if (MX.stage === 0) quest('win1');
+      if (MX.stage + 1 < LIGHT.length) out.btn.push(['下一場', () => openPre({ kind: 'tower', stage: MX.stage + 1 })]);
+    }
+    out.btn.push([r.win ? '再打一次' : '再挑戰一次', () => openPre({ kind: 'tower', stage: MX.stage })]);
+    out.btn.push(['回主線', () => toMenu('main')]);
+  }
+  if (MX.kind === 'ko') {
+    const rd = KO.rounds[SV.ko.r];
+    if (r.win) {
+      const pay = SV.ko.champ ? rd.again : rd.pay; SV.money += pay; out.lines.push(`${rd.n}過關：廢鐵 +${pay}`);
+      if (SV.ko.r < 2) { SV.ko.r++; fullRepair(SV.bots[SV.cur]); out.lines.push('淘汰賽中：機器人已經自動修好'); out.btn.push([`下一輪：${KO.rounds[SV.ko.r].n}`, () => openPre({ kind: 'ko' })]); }
+      else {
+        SV.ko.r = 0;
+        if (!SV.ko.champ) { SV.ko.champ = 1; addSlot(); out.lines.push('拿下輕量級冠軍！'); out.lines.push('解鎖：第 3 個車位！'); out.lines.push('中量級：即將推出'); }
+        else out.lines.push('衛冕成功！');
+      }
+    } else { SV.ko.r = 0; out.lines.push('淘汰賽輸了：要從八強重新報名'); }
+    out.btn.push(['回主線', () => toMenu('main')]);
+  }
+  if (MX.kind === 'chal') {
+    const c = MX.chal, ok = !!c.ok(r); out.chalOk = ok;
+    if (ok && !SV.chal[c.id]) { SV.chal[c.id] = 1; SV.money += CHAL_PAY; out.lines.push(`挑戰獎勵：廢鐵 +${CHAL_PAY}`); quest('chal'); }
+    else if (ok) out.lines.push('已經拿過這個挑戰的獎勵');
+    out.btn.push(['再挑戰', () => openPre({ kind: 'chal', ar: MX.ar, chal: c })]);
+    out.btn.push(['回地圖', () => toMenu('map')]);
+  }
+  if (MX.kind === 'prac') {
+    if (r.hazOut > 0) quest('prhz');
+    out.btn.push(['再打一場', () => startMatch({ ...MX })]);
+    out.btn.push(['回地圖', () => toMenu('map')]);
+  }
+  if (MX.kind === 'tut') { SV.tut = 1; quest('tut'); out.btn.push(['開始遊戲', () => toMenu('main')]); }
+  if (counted) {
+    const pb = SV.bots[SV.cur], dm = [];
+    if (pb.hp < 1) dm.push(`車身 ${Math.floor(pb.hp * 100)}%・修好要 ${fmt(botLeft(pb))}${pb.broken ? '（被擊倒，修好才能再上場）' : ''}`);
+    for (const id of Object.values(pb.m)) { const x = item(id); if (x && x.hp < 1) dm.push(`${PT[x.t].n} ${x.broken ? '被打爛了' : Math.floor(x.hp * 100) + '%'}・修好要 ${fmt(itemLeft(x))}`); }
+    out.dmg = dm;
+    if (dm.length) out.btn.push(['去機器人看看', () => toMenu('bot')]);
+  }
+  save(); lastRes = out; showRes(out);
+}
+function showRes(out) {
+  const r = out.r, k = MX.kind;
+  let title = r.win ? '你贏了！' : '你輸了', col = r.win ? 'var(--a)' : 'var(--r)';
+  if (k === 'tut') title = '教學完成！';
+  if (k === 'chal') { title = out.chalOk ? '挑戰成功！' : '挑戰失敗'; col = out.chalOk ? 'var(--a)' : 'var(--r)'; }
+  let h = `<div style="font-size:36px;font-weight:900;color:${col};line-height:1.1">${title}</div><div style="opacity:.8;margin:6px 0 4px">${k === 'tut' ? '你學會開車、用武器和衝刺了。接下來看「主線」的新手任務。' : endWhy}</div>`;
+  if (k === 'tower' && out.stars) {
+    const s = LIGHT[MX.stage], all = SV.stars['L' + MX.stage];
+    h += `<h3>星星</h3>` + s.st.map(([n], i) => `<div class="cond${out.stars[i] ? ' got' : ''}"><i>★</i>${n}${!out.stars[i] && all[i] ? '<span class="muted">（之前拿過）</span>' : ''}</div>`).join('');
+  }
+  if (k === 'tower' && !r.win) h += `<div class="muted" style="margin-top:6px">${SV.bots[SV.cur].broken ? '車子被擊倒了：等它修好（輕量級最多 2 分鐘），或換另一台車上場。等待時可以去地圖的練習場練習。' : '爬塔輸了可以馬上再打，只是帶著傷上場。'}</div>`;
+  if (k === 'chal') h += `<div class="cond${out.chalOk ? ' got' : ''}"><i>★</i>${MX.chal.n}</div>`;
+  if (out.lines.length) h += `<h3>獲得</h3>` + out.lines.map(l => `<div class="row"><span>${l}</span></div>`).join('');
+  if (out.dmg && out.dmg.length) h += `<h3>損傷（會自己慢慢修好）</h3>` + out.dmg.map(l => `<div class="row"><span>${l}</span></div>`).join('');
+  h += out.btn.map((b, i) => `<button class="go${i ? ' alt' : ''}" data-i="${i}">${b[0]}</button>`).join('');
+  $('resC').innerHTML = h; $('res').hidden = false; $('ctl').hidden = true; $('tip').hidden = true; $('skip').hidden = true;
+  $('resC').onclick = e => { const t = e.target.closest('[data-i]'); if (t) { $('res').hidden = true; out.btn[+t.dataset.i][1](); } };
+}
+
+// ---------- 畫面切換 ----------
+let tab = 'main';
+const TTL = { main: '主線', bot: '機器人', map: '地圖', shop: '工坊' };
+function showView(v) {
+  const m = v === 'match';
+  $('hud').hidden = $('ctl').hidden = !m;
+  $('tabs').hidden = $('top').hidden = m;
+  $('menu').hidden = true;
+  for (const [k, id] of [['main', 'pgMain'], ['map', 'pgMap'], ['shop', 'pgShop']]) $(id).hidden = m || tab !== k;
+  $('gar').hidden = m || tab !== 'bot';
+  if (!m) { $('vs').hidden = true; $('tip').hidden = true; $('skip').hidden = true; }
+}
+function toMenu(t) {
+  clearBots(); state = 'menu'; $('res').hidden = $('pre').hidden = $('dlg').hidden = true; tip();
+  if (t) tab = t;
+  for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('sel', b.dataset.t === tab);
+  $('ttl').textContent = TTL[tab];
+  showView('menu'); render(); refreshDots();
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) toMenu(b.dataset.t); });
+function render() {
+  $('money').textContent = SV.money;
+  if (tab === 'main') renderMain();
+  if (tab === 'bot') renderGarage();
+  if (tab === 'map') renderMap();
+  if (tab === 'shop') renderShop();
+}
+function refreshDots() {
+  const qc = QUEST.some(q => SV.q[q.id] && !SV.qc[q.id]) || STAR_MS.some(([n]) => totalStars() >= n && !SV.ms[n]);
+  const mc = Object.keys(SV.arNew).length > 0;
+  for (const b of document.querySelectorAll('#tabs button')) { let d = b.querySelector('.dot'); const on = (b.dataset.t === 'main' && qc) || (b.dataset.t === 'map' && mc); if (on && !d) { d = document.createElement('i'); d.className = 'dot'; b.appendChild(d); } if (!on && d) d.remove(); }
+}
+const hb = (f, attrs = '') => `<div class="hb"><i ${attrs} class="${f < .3 ? 'r' : f < .7 ? 'y' : ''}" style="width:${Math.round(clamp(f, 0, 1) * 100)}%"></i></div>`;
+const ava = (o, sz = 64) => `<div class="ava" style="background:${o.col};width:${sz}px;height:${sz}px;font-size:${sz * .4}px">${o.n[0]}</div>`;
+
+// ---------- 主線分頁 ----------
+function renderMain() {
+  let h = '';
+  // 新手任務
+  const qLeft = QUEST.filter(q => !SV.qc[q.id]);
+  if (qLeft.length) {
+    h += `<div class="box" id="qbox"><div style="display:flex;justify-content:space-between;align-items:center"><b>新手任務</b><span class="muted">${QUEST.length - qLeft.length} / ${QUEST.length}</span></div>`;
+    h += QUEST.map(q => { const d = SV.q[q.id], c = SV.qc[q.id]; return `<div class="qrow${c ? ' done' : ''}"><span class="q">${q.n}</span>${c ? '<span class="muted">已領</span>' : d ? `<button class="sbtn" data-q="${q.id}">領 ${q.pay}</button>` : `<span class="muted">廢鐵 ${q.pay}</span>`}</div>`; }).join('');
+    h += '</div>';
+  }
+  // 星星里程碑
+  const ts = totalStars(), nx = STAR_MS.find(([n]) => !SV.ms[n]);
+  if (nx) {
+    const can = ts >= nx[0];
+    h += `<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>主線星星 ${ts} / 30</b><div class="muted">集到 ${nx[0]} 顆：廢鐵 ${nx[1]}${nx[2] ? '＋' + PT[nx[2]].n : ''}</div></div>${can ? `<button class="sbtn" data-ms="${nx[0]}">領取</button>` : ''}</div>${hb(Math.min(1, ts / nx[0]))}</div>`;
+  }
+  h += `<div class="box" style="opacity:.6"><b>聯賽（排名賽）</b><div class="muted">跟 AI 車隊打積分、升段位，之後換成真人對戰。即將開放。</div></div>`;
+  h += `<div class="lockbox">重量級・全國大賽<br><span class="muted">即將推出</span></div><div class="lockbox">中量級・城市聯賽<br><span class="muted">拿下輕量級冠軍後開放（即將推出）</span></div>`;
+  h += `<div class="cls"><b>輕量級</b><span>地下車庫聯賽・上限 ${CLS.light.cap} 公斤</span></div>`;
+  // 淘汰賽
+  const koOpen = SV.tower >= LIGHT.length;
+  h += `<div class="box${koOpen ? ' click' : ''}" data-ko="1" style="${koOpen ? 'border-color:var(--a)' : 'opacity:.5'}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>冠軍賽・淘汰賽</b><span class="muted">${SV.ko.champ ? '冠軍：你' : koOpen ? '下一場：' + KO.rounds[SV.ko.r].n : '打完 10 場開放'}</span></div>${bracketHTML()}</div>`;
+  // 爬塔
+  h += '<div class="tower">';
+  LIGHT.forEach((s, i) => {
+    const O = OPP[s.o], st = SV.stars['L' + i] || [0, 0, 0], done = i < SV.tower, cur = i === SV.tower, lock = i > SV.tower;
+    h += `<button class="node${done ? ' done' : ''}${cur ? ' cur' : ''}${lock ? ' lock' : ''}${O.rival ? ' rival' : ''}" data-st="${i}"${cur ? ' id="curNode"' : ''}>
+      <span class="no">${i + 1}</span>${ava(O, 38)}<span class="who"><b>${O.n}${O.rival ? '<span class="tag">宿敵</span>' : ''}</b><small>「${O.nick}」・${AR[s.ar].n}</small></span>
+      <span class="star">${st.map(v => v ? '<b>★</b>' : '★').join('')}</span></button>`;
+  });
+  h += '</div>';
+  $('pgMain').innerHTML = h;
+  const c = $('curNode'); if (c && !renderMain.did) { renderMain.did = 1; setTimeout(() => c.scrollIntoView({ block: 'center' }), 0); }
+}
+function bracketHTML() {
+  const nm = k => !k ? '？' : k === '你' ? '你' : OPP[k].n, r = SV.ko.r, ch = SV.ko.champ;
+  const qd = r >= 1 || ch, sd = r >= 2 || ch;
+  const cell = (k, w) => `<div class="${k === '你' ? 'me ' : ''}${w && k ? (w === k ? 'w' : 'out') : ''}">${nm(k)}</div>`;
+  const m = (a, b, w) => `<div class="bm">${cell(a, w)}${cell(b, w)}</div>`;
+  const QW = ['你', 'frost', 'gale', 'shadowF'];
+  const col1 = KO.qf.map((p, i) => m(p[0], p[1], qd ? QW[i] : null)).join('');
+  const col2 = m(qd ? '你' : null, qd ? 'frost' : null, sd ? '你' : null) + m(qd ? 'gale' : null, qd ? 'shadowF' : null, sd ? 'shadowF' : null);
+  const col3 = m(sd ? '你' : null, sd ? 'shadowF' : null, ch ? '你' : null);
+  return `<div class="bracket"><div class="col">${col1}</div><div class="col">${col2}</div><div class="col">${col3}<div class="muted" style="text-align:center">${ch ? '冠軍：你' : '冠軍'}</div></div></div>`;
+}
+$('pgMain').addEventListener('click', e => {
+  const q = e.target.closest('[data-q]'); if (q) { const Q = QUEST.find(x => x.id === q.dataset.q); SV.qc[Q.id] = 1; SV.money += Q.pay; save(); toast(`領到廢鐵 ${Q.pay}`); render(); refreshDots(); return; }
+  const ms = e.target.closest('[data-ms]'); if (ms) { const n = +ms.dataset.ms, M_ = STAR_MS.find(x => x[0] === n); SV.ms[n] = 1; SV.money += M_[1]; if (M_[2]) addItem(M_[2]); save(); toast(`領到廢鐵 ${M_[1]}${M_[2] ? '＋' + PT[M_[2]].n : ''}`); render(); refreshDots(); return; }
+  const st = e.target.closest('[data-st]'); if (st) { const i = +st.dataset.st; if (i > SV.tower) { toast('先打贏前一場'); return; } openPre({ kind: 'tower', stage: i }); return; }
+  const ko = e.target.closest('[data-ko]'); if (ko) { if (SV.tower < LIGHT.length) { toast('打完輕量級 10 場才開放'); return; } openPre({ kind: 'ko' }); }
+});
+
+// ---------- 上場前（對手卡、選車） ----------
+let preCfg = null, preT = 0;
+function openPre(cfg) {
+  preCfg = cfg; $('res').hidden = true; clearBots(); state = 'menu'; showView('menu');
+  if (cfg.kind === 'tower') { cfg.o = LIGHT[cfg.stage].o; cfg.ar = LIGHT[cfg.stage].ar; }
+  if (cfg.kind === 'ko') { cfg.o = KO.rounds[SV.ko.r].o; cfg.ar = KO.rounds[SV.ko.r].ar; }
+  if (cfg.kind === 'chal') cfg.o = cfg.chal.o;
+  renderPre(); $('pre').hidden = false;
+}
+function renderPre() {
+  const cfg = preCfg; let h = '';
+  if (cfg.kind === 'prac') {
+    h += `<h2>練習場・${AR[cfg.ar].n}</h2><div class="muted">不受傷、沒獎勵。車子在修理中也能來練。</div><h3>對手強度</h3><div class="diff">${['簡單', '普通', '困難'].map((n, i) => `<button class="pk${(cfg.lv || 0) === i ? ' sel' : ''}" data-lv="${i}"><b>${n}</b></button>`).join('')}</div>`;
+  } else {
+    const O = OPP[cfg.o];
+    const head = cfg.kind === 'tower' ? `主線第 ${cfg.stage + 1} 場` : cfg.kind === 'ko' ? `淘汰賽・${KO.rounds[SV.ko.r].n}` : `地圖挑戰・${AR[cfg.ar].n}`;
+    h += `<div class="muted">${head}・${AR[cfg.ar].n}</div><div class="vsh" style="margin-top:6px">${ava(O)}<div><h2 style="margin:0">${O.n}${O.rival ? '<span class="tag">宿敵</span>' : ''}</h2><div class="muted">「${O.nick}」・${CH[O.b.ch].n}・${Object.values(O.b.m).map(t => PT[t].n).join('、')}</div></div></div><div class="line">「${O.line}」</div>`;
+    if (cfg.kind === 'tower') {
+      const s = LIGHT[cfg.stage], st = SV.stars['L' + cfg.stage] || [0, 0, 0];
+      h += `<h3>星星條件（要打贏才算）</h3>` + s.st.map(([n], i) => `<div class="cond${st[i] ? ' got' : ''}"><i>★</i>${n}</div>`).join('');
+      h += `<h3>獎勵</h3><div class="muted">${cfg.stage === SV.tower ? `第一次過關：廢鐵 ${s.first}＋${PT[LOOT1[cfg.stage]].n}` : `廢鐵 ${s.again}，有機會撿到對手的零件`}</div>`;
+    }
+    if (cfg.kind === 'ko') { const rd = KO.rounds[SV.ko.r]; h += `<h3>規則</h3><div class="muted">要滿血報名；每場打完自動修好；輸了從八強重來。</div><h3>獎勵</h3><div class="muted">廢鐵 ${SV.ko.champ ? rd.again : rd.pay}${SV.ko.r === 2 && !SV.ko.champ ? '，拿下冠軍解鎖第 3 個車位' : ''}</div>`; }
+    if (cfg.kind === 'chal') h += `<h3>挑戰目標</h3><div class="cond${SV.chal[cfg.chal.id] ? ' got' : ''}"><i>★</i>${cfg.chal.n}</div><div class="muted">${SV.chal[cfg.chal.id] ? '已完成，再打沒有獎勵。' : `獎勵：廢鐵 ${CHAL_PAY}（只能拿一次）`}會受傷，建議先去練習場練。</div>`;
+  }
+  h += `<h3>出場機器人</h3><div class="pick">`;
+  for (let i = 0; i < SV.bots.length; i++) { const g = canGo(i, cfg.kind); h += `<button class="pk${i === SV.cur ? ' sel' : ''}" data-bot="${i}"><b>${botLine(i)}</b>${g.ok ? '<small class="ok">可以上場</small>' : `<small style="color:var(--r)">${g.why}</small>`}</button>`; }
+  h += '</div>';
+  const g = canGo(SV.cur, cfg.kind);
+  h += `<button class="go" id="preGo" ${g.ok ? '' : 'disabled'}>開打</button><button class="go alt" id="preBack">返回</button>`;
+  $('preC').innerHTML = h;
+}
+$('preC').addEventListener('click', e => {
+  const b = e.target.closest('[data-bot]'); if (b) { SV.cur = +b.dataset.bot; save(); renderPre(); return; }
+  const lv = e.target.closest('[data-lv]'); if (lv) { preCfg.lv = +lv.dataset.lv; renderPre(); return; }
+  if (e.target.id === 'preBack') { $('pre').hidden = true; render(); return; }
+  if (e.target.id === 'preGo') { if (!canGo(SV.cur, preCfg.kind).ok) return; $('pre').hidden = true; if (preCfg.kind === 'prac') preCfg.lv = preCfg.lv || 0; startMatch({ ...preCfg }); }
+});
+
+// ---------- 機器人分頁（車庫） ----------
+const GX = 60;
+add(new THREE.CylinderGeometry(2.6, 2.8, .3, 40), M(0x2a3038, { metalness: .6 }), GX, -.15, 0);
+add(new THREE.CylinderGeometry(2.62, 2.62, .04, 40), new THREE.MeshBasicMaterial({ color: 0x2fd4ff }), GX, .01, 0);
+add(new THREE.CylinderGeometry(2.5, 2.5, .05, 40), M(0x1b2027, { metalness: .5 }), GX, .02, 0);
+let selMt = 'front', preview = null;
+function hidePreview() { if (preview) { scene.remove(preview); preview = null; } }
+const SLOT_LOCK = ['', '輕量級第 5 場解鎖', '拿下輕量級冠軍解鎖', '之後的量級解鎖', '之後的量級解鎖'];
+function itemStatus(x) { const h = itemHP(x); if (h >= 1) return '完好'; return (isBrokenItem(x) ? '壞了・' : '修理中・') + fmt(itemLeft(x)); }
+function renderGarage() {
+  const b = SV.bots[SV.cur], c = CH[b.ch];
+  if (!c.mounts.includes(selMt)) selMt = c.mounts[0];
+  let h = `<div class="chips">`;
+  for (let i = 0; i < 5; i++) h += i < SV.slots ? `<button class="chip${i === SV.cur ? ' sel' : ''}" data-slot="${i}"><b>${i + 1} 號車</b><small>${CH[SV.bots[i].ch].n}</small></button>` : `<button class="chip lk" data-lock="${i}"><b>${i + 1} 號車</b><small>${SLOT_LOCK[i]}</small></button>`;
+  h += `</div>`;
+  const bh = botHP(b);
+  h += `<div class="bodyst">車身 <span class="tmr" data-botp="${SV.cur}">${Math.floor(bh * 100)}%${bh < 1 ? '・修好還要 ' + fmt(botLeft(b)) : ''}</span>${isBrokenBot(b) ? ' <span style="color:var(--r)">（被擊倒，修好才能上場）</span>' : ''}</div>${hb(bh, `data-botb="${SV.cur}"`)}`;
+  h += `<div class="lab">底盤</div><div class="chips">` + Object.entries(CH).map(([k, o]) => SV.own.ch[k] ? `<button class="chip${k === b.ch ? ' sel' : ''}" data-ch="${k}"><b>${o.n}</b><small>${o.d}・${o.w} 公斤</small></button>` : `<button class="chip lk" data-buy="1"><b>${o.n}</b><small>工坊 ${o.price} 廢鐵</small></button>`).join('') + `</div>`;
+  h += `<div class="lab">掛點（點一個掛點，再從下面選零件）</div><div class="mounts">`;
+  for (const m of c.mounts) {
+    const x = item(b.m[m]);
+    if (x) { const f = itemHP(x), br = isBrokenItem(x); h += `<button class="mt${m === selMt ? ' sel' : ''}${br ? ' bad' : ''}" data-mt="${m}"><small>${MN[m]}</small><b>${PT[x.t].n}</b>${hb(f, `data-ib="${x.id}"`)}<small class="tmr" data-it="${x.id}">${itemStatus(x)}</small></button>`; }
+    else h += `<button class="mt${m === selMt ? ' sel' : ''}" data-mt="${m}"><small>${MN[m]}</small><b>空</b></button>`;
+  }
+  h += `</div>`;
+  // 這個掛點能裝的零件：倉庫裡沒被別台車用的
+  const opts = Object.entries(PT).filter(([k, p]) => k !== 'none' && p.at.includes(selMt));
+  h += `<div class="chips" style="margin-top:6px"><button class="chip${!b.m[selMt] ? ' sel' : ''}" data-pt="none"><b>空</b><small>拆下來放回倉庫</small></button>`;
+  for (const [k, p] of opts) {
+    const all = SV.inv.filter(x => x.t === k), free = all.filter(x => { const w = whereIs(x.id); return !w || (w[0] === SV.cur && w[1] === selMt); });
+    const curT = item(b.m[selMt]); const sel = curT && curT.t === k;
+    h += `<button class="chip${sel ? ' sel' : ''}${free.length ? '' : ' lk'}" data-pt="${k}"><b>${p.n}</b><small>${p.w} 公斤・${all.length ? `有 ${all.length} 個，可用 ${free.length}` : '沒有，去工坊買'}</small></button>`;
+  }
+  h += `</div>`;
+  if (Object.values(b.m).some(id => { const x = item(id); return x && isBrokenItem(x); })) h += `<button class="go alt" id="stripBad" style="min-height:42px;font-size:15px">一鍵拆下壞掉的零件</button>`;
+  h += `<div class="lab">驅動</div><div class="chips">` + Object.entries(DR).map(([k, o]) => SV.own.dr[k] ? `<button class="chip${k === b.dr ? ' sel' : ''}" data-dr="${k}"><b>${o.n}</b><small>${o.d}・${o.w} 公斤</small></button>` : `<button class="chip lk" data-buy="1"><b>${o.n}</b><small>工坊 ${o.price} 廢鐵</small></button>`).join('') + `</div>`;
+  h += `<div class="lab">電池</div><div class="chips">` + Object.entries(BT).map(([k, o]) => SV.own.bt[k] ? `<button class="chip${k === b.bt ? ' sel' : ''}" data-bt="${k}"><b>${o.n}</b><small>${o.d}・${o.w} 公斤</small></button>` : `<button class="chip lk" data-buy="1"><b>${o.n}</b><small>工坊 ${o.price} 廢鐵</small></button>`).join('') + `</div>`;
+  const sp = spec(b), S = calc(sp), armK = (S.arm.front + S.arm.back + S.arm.left + S.arm.right) / 4;
+  const bars = [['速度', S.vmax / 10.5], ['轉向', S.turn / 5.2], ['推力', S.push * S.mass / 50], ['耐打', S.hp / 125 * (1.6 - armK)], ['電量', S.cap / 130], ['武器', S.wpn.length / 2.5]];
+  h += `<div class="stats">` + bars.map(([n, v]) => `<div class="st">${n}<div class="bar"><i style="width:${Math.round(clamp(v, .05, 1) * 100)}%"></i></div></div>`).join('') + `</div>`;
+  const cl = clsOf(S.w), ok = S.w <= CLS.light.cap;
+  h += `<div class="wt${ok ? '' : ' over'}">重量 ${S.w} 公斤・${ok ? '可以打輕量級（上限 100）' : cl ? `超過輕量級，只能打${CLS[cl].n}（尚未開放）` : '超過所有量級上限'}<div class="bar"><i style="width:${Math.min(100, S.w / CLS.light.cap * 100)}%"></i></div></div>`;
+  h += `<div class="muted" style="margin-top:8px">零件打壞了會自己慢慢修好；壞掉的零件拆下來，空著也能上場。電腦可用 WASD 開車，J 武器、K 衝刺、L 甩尾。</div>`;
+  $('gar').innerHTML = h;
+  hidePreview();
+  preview = makeVisual(sp); preview.position.set(GX, c.sz[1] / 2 + .15, 0); scene.add(preview);
+}
+$('gar').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  const b = SV.bots[SV.cur];
+  if (t.dataset.slot) { SV.cur = +t.dataset.slot; }
+  else if (t.dataset.lock) { toast(SLOT_LOCK[+t.dataset.lock]); return; }
+  else if (t.dataset.buy) { toMenu('shop'); return; }
+  else if (t.dataset.ch) { b.ch = t.dataset.ch; for (const m of Object.keys(b.m)) if (!CH[b.ch].mounts.includes(m)) delete b.m[m]; }
+  else if (t.dataset.mt) selMt = t.dataset.mt;
+  else if (t.dataset.pt) {
+    const k = t.dataset.pt, old = b.m[selMt];
+    if (k === 'none') delete b.m[selMt];
+    else {
+      const cands = SV.inv.filter(x => x.t === k && (() => { const w = whereIs(x.id); return !w || (w[0] === SV.cur && w[1] === selMt); })());
+      if (!cands.length) { toast('沒有可用的' + PT[k].n + '，去工坊買'); return; }
+      cands.sort((p, q) => (isBrokenItem(p) - isBrokenItem(q)) || (itemHP(q) - itemHP(p)));
+      b.m[selMt] = cands[0].id;
+    }
+    if (b.m[selMt] !== old) quest('swap');
+  }
+  else if (t.id === 'stripBad') { for (const [m, id] of Object.entries(b.m)) { const x = item(id); if (x && isBrokenItem(x)) delete b.m[m]; } toast('壞掉的零件拆下來放回倉庫了'); }
+  else if (t.dataset.dr) b.dr = t.dataset.dr;
+  else if (t.dataset.bt) b.bt = t.dataset.bt;
+  else return;
+  save(); const sc = $('gar').scrollTop; renderGarage(); $('gar').scrollTop = sc;
+});
+
+// ---------- 地圖分頁 ----------
+function renderMap() {
+  let h = `<div class="muted" style="margin:4px 0 10px">點進擂台：看陷阱、練習、完成挑戰拿獎勵。擂台跟著主線解鎖。</div><div class="arenas">`;
+  for (const [k, a] of Object.entries(AR)) {
+    const op = SV.ar[k], done = CHAL[k].filter(c => SV.chal[c.id]).length, first = LIGHT.findIndex(s => s.ar === k) + 1;
+    h += `<button class="ar${op ? '' : ' lk'}" data-ar="${k}"><div class="pic" style="background:${a.col}">${op ? a.n : '？'}</div><div class="inf"><b>${op ? a.n : '未解鎖'}</b><small>${op ? `挑戰 ${done} / 3` : `主線第 ${first} 場解鎖`}</small></div>${SV.arNew[k] ? '<span class="new">新擂台</span>' : ''}</button>`;
+  }
+  for (const n of AR_LATER) h += `<div class="ar lk"><div class="pic" style="background:#222">？</div><div class="inf"><b>${n}</b><small>之後的量級</small></div></div>`;
+  h += `</div>`;
+  $('pgMap').innerHTML = h;
+}
+$('pgMap').addEventListener('click', e => {
+  const t = e.target.closest('[data-ar]'); if (!t) return; const k = t.dataset.ar;
+  if (!SV.ar[k]) { toast(`主線打到第 ${LIGHT.findIndex(s => s.ar === k) + 1} 場就會解鎖`); return; }
+  if (SV.arNew[k]) { delete SV.arNew[k]; save(); refreshDots(); renderMap(); }
+  openArena(k);
+});
+const AR_HELP = {
+  scrap: ['四角地刺：碰到會被戳、彈開', '中央推板：每 7 秒把站在上面的車彈飛', '大鐵錘：場邊紅圈閃爍後砸下來，傷害很高'],
+  forge: ['噴火口：兩組輪流噴，噴之前會發紅', '熔岩溝：邊緣一圈，掉進去一直燙，還會被彈回來'],
+  ice: ['冰面：輪子抓不住，轉彎會滑、煞車很慢', '冰窟窿：中間的洞，掉下去直接輸']
+};
+function openArena(k) {
+  let h = `<div class="ar" style="margin-bottom:10px;pointer-events:none"><div class="pic" style="background:${AR[k].col};height:100px">${AR[k].n}</div></div>`;
+  h += `<h3>陷阱</h3>` + AR_HELP[k].map(t => `<div class="row"><span>${t}</span></div>`).join('');
+  h += `<h3>練習場（不受傷、沒獎勵）</h3><button class="go alt" data-prac="${k}" style="margin-top:0">進練習場</button>`;
+  h += `<h3>擂台挑戰（會受傷，獎勵 ${CHAL_PAY} 廢鐵，只能拿一次）</h3>`;
+  h += CHAL[k].map(c => `<div class="qrow${SV.chal[c.id] ? ' done' : ''}"><span class="q">${c.n}<br><span class="muted">對手：${OPP[c.o].n}</span></span><button class="sbtn${SV.chal[c.id] ? ' alt' : ''}" data-ch="${c.id}">${SV.chal[c.id] ? '再打' : '挑戰'}</button></div>`).join('');
+  h += `<button class="go alt" id="dlgX">關閉</button>`;
+  $('dlgC').innerHTML = h; $('dlg').hidden = false;
+  $('dlgC').onclick = e => {
+    if (e.target.id === 'dlgX') { $('dlg').hidden = true; return; }
+    const p = e.target.closest('[data-prac]'); if (p) { $('dlg').hidden = true; openPre({ kind: 'prac', ar: k, lv: 0 }); return; }
+    const c = e.target.closest('[data-ch]'); if (c) { $('dlg').hidden = true; openPre({ kind: 'chal', ar: k, chal: CHAL[k].find(x => x.id === c.dataset.ch) }); }
+  };
+}
+
+// ---------- 工坊分頁 ----------
+let shopSub = 'shop';
+function renderShop() {
+  let h = `<div class="sub">${[['shop', '商店'], ['inv', '倉庫'], ['res', '研究'], ['sal', '拆解']].map(([k, n]) => `<button class="${k === shopSub ? 'sel' : ''}${k === 'res' || k === 'sal' ? ' soon' : ''}" data-sub="${k}">${n}</button>`).join('')}</div>`;
+  if (shopSub === 'shop') {
+    h += `<h3>零件（一次買一個，可以裝在任何一台車上）</h3><div class="shop">`;
+    for (const [k, p] of Object.entries(PT)) { if (k === 'none') continue; const n = SV.inv.filter(x => x.t === k).length; h += `<div class="it"><b>${p.n}</b><small>${p.d}</small><small>${p.w} 公斤・耐久 ${PHP(k)}・裝在${p.at.map(m => MN[m]).join('、')}</small><small>擁有 ${n} 個</small><button class="sbtn" data-bp="${k}" ${SV.money >= p.price ? '' : 'disabled'}>買 ${p.price} 廢鐵</button></div>`; }
+    h += `</div>`;
+    for (const [lab, obj, key] of [['底盤（買一次，所有車都能用）', CH, 'ch'], ['驅動（買一次，所有車都能用）', DR, 'dr'], ['電池（買一次，所有車都能用）', BT, 'bt']]) {
+      h += `<h3>${lab}</h3><div class="shop">` + Object.entries(obj).map(([k, o]) => `<div class="it"><b>${o.n}</b><small>${o.d}・${o.w} 公斤</small>${SV.own[key][k] ? '<small class="ok">已擁有</small>' : `<button class="sbtn" data-bo="${key}:${k}" ${SV.money >= o.price ? '' : 'disabled'}>買 ${o.price} 廢鐵</button>`}</div>`).join('') + `</div>`;
+    }
+  }
+  if (shopSub === 'inv') {
+    h += `<div class="muted" style="margin-bottom:8px">每個零件都是單獨一件。壞掉的會自己慢慢修好；裝在 A 車上的，B 車就不能用。</div><div class="inv">`;
+    const list = [...SV.inv].sort((a, b) => a.t.localeCompare(b.t) || itemHP(a) - itemHP(b));
+    for (const x of list) { const w = whereIs(x.id), f = itemHP(x); h += `<div class="iv"><div class="top"><b>${PT[x.t].n}</b><span class="muted">${w ? `裝在 ${w[0] + 1} 號車・${MN[w[1]]}` : '空閒'}</span></div>${hb(f, `data-ib="${x.id}"`)}<div class="muted tmr" data-it="${x.id}">${itemStatus(x)}</div></div>`; }
+    h += `</div>`;
+  }
+  if (shopSub === 'res') h += `<div class="lockbox">研究：用廢鐵研發進階零件（旋轉流、控制流、坦克流）。<br>即將開放</div>`;
+  if (shopSub === 'sal') h += `<div class="lockbox">拆解：把戰利品拆成稀有變體零件。<br>即將開放</div>`;
+  $('pgShop').innerHTML = h;
+}
+$('pgShop').addEventListener('click', e => {
+  const s = e.target.closest('[data-sub]'); if (s) { shopSub = s.dataset.sub; renderShop(); return; }
+  const bp = e.target.closest('[data-bp]'); if (bp) { const k = bp.dataset.bp; if (SV.money < PT[k].price) return; SV.money -= PT[k].price; addItem(k); quest('buy'); save(); toast(`買了 ${PT[k].n}，放進倉庫`); const sc = $('pgShop').scrollTop; render(); $('pgShop').scrollTop = sc; return; }
+  const bo = e.target.closest('[data-bo]'); if (bo) { const [key, k] = bo.dataset.bo.split(':'), o = { ch: CH, dr: DR, bt: BT }[key][k]; if (SV.money < o.price) return; SV.money -= o.price; SV.own[key][k] = 1; save(); toast(`買了 ${o.n}`); const sc = $('pgShop').scrollTop; render(); $('pgShop').scrollTop = sc; }
+});
+
+// ---------- 選單 ----------
+$('menuB').onclick = () => { $('menu').hidden = !$('menu').hidden; };
+$('menu').addEventListener('click', e => {
+  const m = e.target.dataset.m; if (!m) return; $('menu').hidden = true;
+  if (m === 'quest') { toMenu('main'); setTimeout(() => { const q = $('qbox'); if (q) q.scrollIntoView({ block: 'start' }); else toast('新手任務都完成了'); }, 0); }
+  if (m === 'tut') startMatch({ kind: 'tut', ar: 'scrap' });
+  if (m === 'reset') {
+    $('dlgC').innerHTML = `<h2>重置所有進度？</h2><div class="muted">廢鐵、零件、機器人、主線進度都會清空，沒辦法復原。</div><button class="go" id="rsY" style="background:var(--r);color:#fff">確定重置</button><button class="go alt" id="rsN">取消</button>`;
+    $('dlg').hidden = false;
+    $('dlgC').onclick = e2 => { if (e2.target.id === 'rsY') { SV = newSave(); save(); $('dlg').hidden = true; renderMain.did = 0; startMatch({ kind: 'tut', ar: 'scrap' }); } if (e2.target.id === 'rsN') $('dlg').hidden = true; };
+  }
+});
+
+// ---------- 每秒更新修理倒數 ----------
+setInterval(() => {
+  if (state !== 'menu') return;
+  for (const pb of SV.bots) if (pb.dmg && botHP(pb) >= 1) { pb.dmg = 0; save(); quest('repair'); }
+  for (const e of document.querySelectorAll('[data-it]')) { const x = item(+e.dataset.it); if (x) e.textContent = itemStatus(x); }
+  for (const e of document.querySelectorAll('[data-ib]')) { const x = item(+e.dataset.ib); if (x) { const f = itemHP(x); e.style.width = Math.round(f * 100) + '%'; e.className = f < .3 ? 'r' : f < .7 ? 'y' : ''; } }
+  for (const e of document.querySelectorAll('[data-botp]')) { const b = SV.bots[+e.dataset.botp], f = botHP(b); e.textContent = Math.floor(f * 100) + '%' + (f < 1 ? '・修好還要 ' + fmt(botLeft(b)) : ''); }
+  for (const e of document.querySelectorAll('[data-botb]')) { const f = botHP(SV.bots[+e.dataset.botb]); e.style.width = Math.round(f * 100) + '%'; }
+  if (!$('pre').hidden && preCfg) { const sc = $('pre').scrollTop; renderPre(); $('pre').scrollTop = sc; }
+}, 1000);
+
+// ---------- 主迴圈 ----------
+const DBG = { auto: 0 };
+const STEP = 1 / 60; let acc = 0, last = performance.now(), miniK = 0;
+const camT = new THREE.Vector3(); let camDist = 25;
+function frame(nowT) {
+  requestAnimationFrame(frame);
+  let dt = Math.min(.05, (nowT - last) / 1000); last = nowT;
+  if (slow > 0) { slow -= dt; dt *= .3; if (slow <= 0 && state === 'ko') finish(); }
+  if (state === 'intro') { introT -= dt; if (introT <= 0) { state = 'play'; $('vs').hidden = true; say('開打！'); } }
+  if (state === 'play' || state === 'ko') { acc += dt; while (acc >= STEP && (state === 'play' || state === 'ko')) { acc -= STEP; tick(STEP); } }
+  for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.t -= dt; s.v.y -= 20 * dt; s.m.position.addScaledVector(s.v, dt); if (s.t <= 0 || s.m.position.y < -2) { scene.remove(s.m); s.m.material.dispose(); sparks.splice(i, 1); } }
+  for (let i = debris.length - 1; i >= 0; i--) { const d = debris[i]; d.t -= dt; d.v.y -= 20 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; d.m.rotation.z += d.w.z * dt;
+    if (d.m.position.y < .15 && d.v.y < 0 && (curAr !== 'ice' || Math.max(Math.abs(d.m.position.x), Math.abs(d.m.position.z)) > HOLE)) { d.m.position.y = .15; d.v.y *= -.3; d.v.x *= .6; d.v.z *= .6; d.w.multiplyScalar(.6); }
+    if (d.t <= 0) { scene.remove(d.m); debris.splice(i, 1); } }
+  for (const b of bots) { b.g.position.copy(b.body.position); b.g.quaternion.copy(b.body.quaternion); b.g.userData.paint.material.emissive.setHex(b.hurtT > 0 ? 0x661111 : 0); }
+  if (state === 'menu') {
+    if (tab === 'bot' && preview) {   // 車庫：只畫在零件面板以外的那一塊（直式在上方、橫式在左邊）
+      preview.rotation.y += dt * .6; for (const p of Object.values(preview.userData.parts)) { if (p.userData.s) p.userData.s.rotation[p.userData.bl ? 'y' : 'x'] += dt * 8; }
+      const r = $('gar').getBoundingClientRect(), W = innerWidth, H = innerHeight, top = $('top').getBoundingClientRect().bottom - 10;
+      const vw = r.left > 0 ? r.left : W, vb = r.left > 0 ? H - parseFloat(getComputedStyle($('tabs')).height) : r.top, vh = Math.max(100, vb - top);
+      R.setScissorTest(true); R.setViewport(0, H - vb, vw, vh); R.setScissor(0, 0, W, H); R.setClearColor(0x0b0f16); R.clear();
+      cam.aspect = vw / vh; const dd = cam.aspect < 1.3 ? 4.6 : 6.4; cam.position.set(GX, dd * .55, dd); cam.lookAt(GX, .4, 0); cam.updateProjectionMatrix(); R.render(scene, cam); R.setScissorTest(false); R.setViewport(0, 0, W, H);
+    }
+    return;
+  }
+  const portrait = innerHeight > innerWidth;
+  const P0 = bots[0].body.position, P1 = bots[1].body.position, k = portrait ? .38 : .25;
+  camT.set((P0.x + P1.x) * k, 0, (P0.z + P1.z) * k);
+  const sepX = Math.abs(P0.x - P1.x), want = portrait ? clamp(19 + sepX * 1.35, 21, 31) : clamp(15 + sepX * .5, 16, 21);   // 直式螢幕比較窄：兩台車離越遠鏡頭拉越遠
+  camDist += (want - camDist) * Math.min(1, dt * 2.5); const dist = camDist;
+  cam.position.set(camT.x + (Math.random() - .5) * shakeA, dist * .78 + (Math.random() - .5) * shakeA, camT.z + dist * .72);
+  cam.lookAt(camT.x, 0, camT.z - .5);
   shakeA *= .88;
   if (sayT > 0) { sayT -= dt; if (sayT <= 0) $('say').style.opacity = 0; }
   if (bots.length) ui();
-  if (state === 'garage') {   // 車庫：只畫在零件面板以外的那一塊（直式在上方、橫式在左邊）
-    const r = $('gar').getBoundingClientRect(), W = innerWidth, H = innerHeight, vw = r.left > 0 ? r.left : W, vh = r.left > 0 ? H : Math.max(120, r.top);
-    R.setScissorTest(true); R.setViewport(0, H - vh, vw, vh); R.setScissor(0, 0, W, H); R.setClearColor(0x0b0f16); R.clear();
-    cam.aspect = vw / vh; const dd = cam.aspect < 1.3 ? 6 : 7.2; cam.position.set(GX, dd * .55, dd); cam.lookAt(GX, .4, 0); cam.updateProjectionMatrix(); R.render(scene, cam); R.setScissorTest(false); R.setViewport(0, 0, W, H);
-    return;
-  }
+  const pr = Math.min(2, devicePixelRatio || 1); if (R.getPixelRatio() !== pr) R.setPixelRatio(pr);
+  if (cv.width !== Math.floor(innerWidth * pr) || cv.height !== Math.floor(innerHeight * pr)) resize();
+  R.setViewport(0, 0, innerWidth, innerHeight);
   if (cam.aspect !== innerWidth / innerHeight) { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
   R.render(scene, cam);
 }
 function tick(dt) {
   simT += dt;
-  if (state === 'play') { T -= dt; if (T <= 0) { T = 0; judge(); } }
-  const [p, a] = bots, cp = state === 'play' ? readPlayer() : { x: 0, y: 0 }, ca = state === 'play' ? aiCtl(a, p, dt) : { x: 0, y: 0 };
+  if (state === 'play' && MX.kind !== 'tut') { T -= dt; if (T <= 0) { T = 0; judge(); return; } }
+  const [p, a] = bots, z = { x: 0, y: 0 }, cp = state === 'play' ? (DBG.auto ? (p.ai || (p.ai = { jx: 0, jy: 0, react: 0, sk: .6, st: 'flank' }), aiCtl(p, a, dt)) : readPlayer()) : z, ca = state === 'play' ? aiCtl(a, p, dt) : z;
   for (const [b, c, o] of [[p, cp, a], [a, ca, p]]) {
-    b.cdD -= dt; b.boost -= dt; b.hurtT -= dt; b.spikeCd -= dt; b.stun -= dt;
+    b.cdD -= dt; b.boost -= dt; b.hurtT -= dt; b.spikeCd -= dt; b.stun -= dt; b.lavaCd -= dt; b.flameCd -= dt;
     b.en = Math.min(b.S.cap, b.en + b.S.reg * dt);
     if (!b.alive) continue;
     drive(b, c, dt); weapons(b, o, c, dt);
-    if (upv(b.body).y < .3 && b.body.velocity.length() < 3) { b.flipT += dt; if (b.flipT >= 10) ko(b, '翻倒超過 10 秒，翻不回來！'); } else b.flipT = 0;   // 翻倒 10 秒就輸
+    const fl = upv(b.body).y < .3; if (fl && !b.wasFlip) { b.flips++; b.everFlip = 1; } b.wasFlip = fl;
+    if (fl && b.body.velocity.length() < 3) { b.flipT += dt; if (b.flipT >= 10) ko(b, '翻倒超過 10 秒，翻不回來！'); } else b.flipT = 0;   // 翻倒 10 秒就輸
   }
   if (state === 'play') hazards(dt);
   world.step(dt);
+  if (MX.kind === 'tut' && state === 'play') {
+    if (tutS === 0) { if (Math.hypot(cp.x, cp.y) > .3) haz.move += dt; if (haz.move > 1.2) { tutS = 1; tip('開到假人旁邊，按「武器」把它鏟起來'); } }
+    else if (tutS === 1) { if ((p.wh || 0) >= 1) { tutS = 2; tip('按「衝刺」撞過去！'); } }
+    else if (tutS === 2) { if ((p.dashes || 0) >= 1 && (tutK & 4)) { tutS = 3; tip('把假人打到不能動！'); } }
+  }
 }
 function ui() {
   for (const b of bots) { $('h' + b.side).style.width = (b.hp / b.mhp * 100) + '%'; $('e' + b.side).style.width = Math.max(0, b.en / b.S.cap * 100) + '%'; }
   const m = Math.floor(Math.ceil(T) / 60), s = Math.ceil(T) % 60; $('tm').textContent = m + ':' + String(s).padStart(2, '0');
   const ft = bots.find(b => b.flipT > 0); $('flip').textContent = ft ? (ft.side ? '對手' : '你') + '翻倒了 ' + Math.ceil(10 - ft.flipT) : '';
+  if (++miniK % 6 === 0) miniUI();
 }
-function judge() {   // 時間到：裁判看命中次數、造成傷害、剩餘血量
-  const sc = bots.map(b => ({ b, atk: Math.min(10, b.hits), dmg: Math.round(b.dmgOut), hp: Math.round(b.hp / b.mhp * 100), t: Math.min(10, b.hits) * 2 + b.dmgOut + b.hp / b.mhp * 50 }));
-  winner = sc[0].t >= sc[1].t ? bots[0] : bots[1]; endWhy = '時間到，裁判判定'; state = 'end'; showRes(sc);
-}
-function finish() { state = 'end'; showRes(null); }
-function showRes(sc) {
-  const win = winner && winner.side === 0;
-  $('rT').textContent = win ? '你贏了！' : '你輸了'; $('rT').style.color = win ? 'var(--a)' : 'var(--r)';
-  $('rW').textContent = endWhy;
-  $('rS').innerHTML = sc ? sc.map(x => `<div class="row"><span>${x.b.name}・${CH[x.b.bd.ch].n}</span><span>命中 ${x.atk}・傷害 ${x.dmg}・剩血 ${x.hp}%</span></div>`).join('')
-    : bots.map(b => `<div class="row"><span>${b.name}・${CH[b.bd.ch].n}</span><span>造成傷害 ${Math.round(b.dmgOut)}・剩血 ${Math.round(b.hp / b.mhp * 100)}%</span></div>`).join('');
-  $('res').hidden = false; $('ctl').hidden = true;
-}
-$('load').remove(); toGarage();
+unlockArenas(); save();
+$('load').remove();
+if (!SV.tut) startMatch({ kind: 'tut', ar: 'scrap' }); else toMenu('main');
 requestAnimationFrame(frame);
+window.__scrap = { DBG, cam, R, scene, get SV() { return SV; }, get state() { return state; }, get bots() { return bots; }, startMatch, openPre, toMenu, save, ko, judge, damage, breakPart, canGo, itemHP, botHP };
 }
 </script>
 <script>

@@ -88,8 +88,10 @@ function drive(b, c, dt) {
 }
 
 // 武器：按武器鍵，全部武器一起發動（各自冷卻）；旋轉類一直在轉，按住會加速
+// 武器打得到多遠：從車子中心算起 = 自己半個車身 + 武器伸出去的長度 + 對手半個車身（鏟子、刀片是畫面上看得到的長度）
+const reach = (b, o, m, r) => (m === 'left' || m === 'right' ? b.c.sz[0] : b.c.sz[2]) / 2 + r + Math.max(o.c.sz[0], o.c.sz[2]) / 2;
 function weapons(b, o, c, dt) {
-  const B = b.body, up = upv(B), O = o.body;
+  const B = b.body, up = upv(B), O = o.body, oh = Math.max(o.c.sz[0], o.c.sz[2]) / 2;
   for (const w of b.wpn) {
     w.cd -= dt; const P = w.part, ax = axisOf(b, w.m), mid = () => new THREE.Vector3((B.position.x + O.position.x) / 2, .55, (B.position.z + O.position.z) / 2);
     if (w.t === 'flipper') {
@@ -97,7 +99,7 @@ function weapons(b, o, c, dt) {
       if (c.w && w.cd <= 0 && b.en >= 22) {
         b.en -= 22; w.cd = 1.2; f.rotation.x = -1.1;
         if (up.y < .3) { B.velocity.y += 7; B.angularVelocity.x += 7; B.angularVelocity.z += 4; say(b.side ? '對手自己翻回來了' : '自己翻回來！'); continue; }   // 翻倒時：用鏟子把自己撐回來
-        if (zone(b, o, w.m, .4, 2.3, 1.2)) {
+        if (zone(b, o, w.m, .3, reach(b, o, w.m, 1.05), .75 + oh * .55)) {
           const r = new CANNON.Vec3(ax.z, 0, -ax.x), nf = o.S.noflip;
           O.velocity.y += 11 * nf; O.velocity.x += ax.x * 3.5; O.velocity.z += ax.z * 3.5; O.angularVelocity.x += r.x * 9 * nf; O.angularVelocity.z += r.z * 9 * nf;
           b.wh = (b.wh || 0) + 1; damage(o, 7, b, null, B.position); spark(mid(), 18); shake(.35); say(o.S.noflip < 1 ? '長車身很難翻！' : '鏟飛！');
@@ -109,7 +111,7 @@ function weapons(b, o, c, dt) {
       w.spin = Math.min(boost ? 1.25 : 1, w.spin + dt * (boost ? .9 : .45));
       if (w.t === 'spinner') { P.userData.s.rotation.y += w.spin * 40 * dt; P.userData.bl.material.color.setHex(w.spin > .7 ? 0xffffff : 0x9aa3ad); }
       else P.userData.s.rotation.x += w.spin * 35 * dt;
-      if (w.cd <= 0 && w.spin > .35 && zone(b, o, w.m, .3, w.t === 'spinner' ? 2.1 : 1.6, w.t === 'spinner' ? 1.45 : 1.1)) {
+      if (w.cd <= 0 && w.spin > .35 && zone(b, o, w.m, .3, reach(b, o, w.m, w.t === 'spinner' ? .95 : .55), w.t === 'spinner' ? 1.45 : .75 + oh * .5)) {
         const d = O.position.vsub(B.position); d.y = 0; d.normalize();
         b.wh = (b.wh || 0) + 1;
         if (w.t === 'spinner') { const pw = 6 + w.spin * 13; O.velocity.x += d.x * pw; O.velocity.z += d.z * pw; O.velocity.y += 3 + w.spin * 3; O.angularVelocity.y += 9 * (Math.random() < .5 ? -1 : 1); B.velocity.x -= d.x * pw * .45; B.velocity.z -= d.z * pw * .45; damage(o, 5 + w.spin * 15, b, null, B.position); }

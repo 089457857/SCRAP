@@ -19,7 +19,7 @@ const MN = { front: '前', back: '後', left: '左', right: '右', top: '上方'
 const CH = {
   wedge: { n: '楔形', d: '前低能鏟人，速度快', sz: [1.4, .45, 1.8], w: 28, mounts: ['front', 'left', 'right', 'top'], spd: 1.08, turn: 1.05, wheels: 4, col: 0x34d17a, price: 0 },
   box:   { n: '方塊', d: '萬用型，5 個掛點', sz: [1.5, .55, 1.6], w: 32, mounts: ['front', 'back', 'left', 'right', 'top'], spd: 1, turn: 1, wheels: 4, col: 0xff8a1f, price: 250 },
-  long:  { n: '長車身', d: '最難被翻，轉彎慢', sz: [1.3, .4, 2.3], w: 30, mounts: ['front', 'back', 'top'], spd: 1.02, turn: .82, wheels: 6, col: 0x3d84ff, noflip: .5, price: 300 },
+  long:  { n: '長車身', d: '最難被翻，轉彎慢', sz: [1.3, .4, 2.3], w: 30, mounts: ['front', 'back', 'top'], spd: 1.02, turn: .82, wheels: 6, col: 0x3d84ff, noflip: .7, price: 300 },
   heavy: { n: '重型六輪', d: '最耐打，很重', sz: [1.8, .6, 2.0], w: 46, mounts: ['front', 'back', 'left', 'right', 'top'], spd: .9, turn: .85, wheels: 6, col: 0xd94bd4, hp: 1.25, price: 500 }
 };
 const PT = {

@@ -1,6 +1,11 @@
 
 // ---------- 主迴圈 ----------
 const DBG = { auto: 0 };
+// 車庫：手指左右拖曳轉動機器人，放開有慣性，停手 3 秒後恢復自動旋轉
+const grab = { on: 0, x: 0, v: 0, idle: 9, t: 0 };
+cv.addEventListener('pointerdown', e => { if (state !== 'menu' || tab !== 'bot' || !preview) return; grab.on = 1; grab.x = e.clientX; grab.t = performance.now(); grab.v = 0; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!grab.on || !preview) return; const dx = e.clientX - grab.x, now = performance.now(), dtm = Math.max(1, now - grab.t); grab.x = e.clientX; grab.t = now; const a = dx * .012; preview.rotation.y += a; grab.v = a / dtm * 1000 * .6; grab.idle = 0; });
+const grabEnd = () => { grab.on = 0; grab.idle = 0; }; cv.addEventListener('pointerup', grabEnd); cv.addEventListener('pointercancel', grabEnd);
 const STEP = 1 / 60; let acc = 0, last = performance.now(), miniK = 0;
 const camT = new THREE.Vector3(), camKo = new THREE.Vector3(); let camDist = 25;
 function frame(nowT) {
@@ -20,11 +25,11 @@ function frame(nowT) {
   for (const b of bots) { b.g.position.copy(b.body.position); b.g.quaternion.copy(b.body.quaternion); b.g.userData.paint.material.emissive.setHex(b.hurtT > 0 ? 0x661111 : 0); }
   if (state === 'menu') {
     if (tab === 'bot' && preview) {   // 車庫：只畫在零件面板以外的那一塊（直式在上方、橫式在左邊）
-      preview.rotation.y += dt * .6; for (const p of Object.values(preview.userData.parts)) { if (p.userData.s) p.userData.s.rotation[p.userData.bl ? 'y' : 'x'] += dt * 8; }
+      if (!grab.on) { grab.v *= Math.pow(.04, dt); grab.idle += dt; preview.rotation.y += grab.v * dt + (grab.idle > 3 ? dt * .6 : 0); } for (const p of Object.values(preview.userData.parts)) { if (p.userData.s) p.userData.s.rotation[p.userData.bl ? 'y' : 'x'] += dt * 8; }
       const r = $('gar').getBoundingClientRect(), W = innerWidth, H = innerHeight, top = $('top').getBoundingClientRect().bottom - 10;
       const vw = r.left > 0 ? r.left : W, vb = r.left > 0 ? H - parseFloat(getComputedStyle($('tabs')).height) : r.top, vh = Math.max(100, vb - top);
       R.setScissorTest(true); R.setViewport(0, H - vb, vw, vh); R.setScissor(0, 0, W, H); R.setClearColor(0x0b0f16); R.clear();
-      cam.aspect = vw / vh; const dd = cam.aspect < 1.3 ? 4.6 : 6.4; cam.position.set(GX, dd * .55, dd); cam.lookAt(GX, .4, 0); cam.updateProjectionMatrix(); R.render(scene, cam); R.setScissorTest(false); R.setViewport(0, 0, W, H);
+      cam.aspect = vw / vh; const sz = CH[SV.bots[SV.cur].ch].sz, fitK = clamp(Math.max(sz[0], sz[2]) / 1.8, .9, 1.35), dd = (cam.aspect < 1.3 ? 3.3 : 4.4) * fitK; cam.position.set(GX, dd * .5, dd); cam.lookAt(GX, .25, 0); cam.updateProjectionMatrix(); R.render(scene, cam); R.setScissorTest(false); R.setViewport(0, 0, W, H);
     }
     return;
   }

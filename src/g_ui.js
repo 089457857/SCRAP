@@ -171,8 +171,8 @@ function renderGarage() {
   h += `<div class="wt${ok ? '' : ' over'}">重量 ${S.w} 公斤・${ok ? '可以打輕量級（上限 100）' : cl ? `超過輕量級，只能打${CLS[cl].n}（尚未開放）` : '超過所有量級上限'}<div class="bar"><i style="width:${Math.min(100, S.w / CLS.light.cap * 100)}%"></i></div></div>`;
   h += `<div class="muted" style="margin-top:8px">零件打壞了會自己慢慢修好；壞掉的零件拆下來，空著也能上場。電腦可用 WASD 開車，J 武器、K 衝刺、L 甩尾。</div>`;
   $('gar').innerHTML = h;
-  hidePreview();
-  preview = makeVisual(sp); preview.position.set(GX, c.sz[1] / 2 + .15, 0); scene.add(preview);
+  const rotY = preview ? preview.rotation.y : -.6; hidePreview();
+  preview = makeVisual(sp); preview.position.set(GX, c.sz[1] / 2 + .15, 0); preview.rotation.y = rotY; scene.add(preview);
 }
 $('gar').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;

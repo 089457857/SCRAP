@@ -160,26 +160,119 @@ const AVOID = { scrap: SP.map(p => [p[0], p[1], 3]).concat([[HZ.x, HZ.z, 2.4]]),
 // ---------- 機器人外觀（車庫預覽和比賽共用） ----------
 const LOC = { front: (w, h, l) => [0, 0, l / 2], back: (w, h, l) => [0, 0, -l / 2], left: (w, h, l) => [w / 2, 0, 0], right: (w, h, l) => [-w / 2, 0, 0], top: (w, h, l) => [0, h / 2, 0] };
 const ROT = { front: 0, back: Math.PI, left: Math.PI / 2, right: -Math.PI / 2, top: 0 };
+const RB = (w, h, l, r) => new RoundedBoxGeometry(w, h, l, 3, Math.min(r, w / 2 - .001, h / 2 - .001, l / 2 - .001));
+// 小細節（螺栓、條紋）不投影，省效能
+const det = (geo, mat, x, y, z, par) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); par.add(m); return m; };
+const MAT = {};
+function mats() {
+  if (MAT.dark) return MAT;
+  Object.assign(MAT, {
+    dark: M(0x262b33, { metalness: .45, roughness: .5 }), tire: M(0x15171b, { roughness: .95, metalness: 0 }),
+    steel: M(0xe6eaef, { metalness: .55, roughness: .3 }), yel: M(0xffc928, { metalness: .3, roughness: .4 }),
+    white: M(0xf4f6f8, { roughness: .5, metalness: .05 }), red: M(0xff3b3b, { roughness: .4, emissive: 0x551010 }),
+    eye: new THREE.MeshBasicMaterial({ color: 0x7ff3ff }), bolt: M(0xb9c0c9, { metalness: .9, roughness: .3 }),
+    armor: M(0x9aa5b4, { metalness: .55, roughness: .4 })
+  });
+  return MAT;
+}
+// 一排黃黑警示條（沿 x 方向）
+function hazard(par, W, H, x, y, z, ry = 0) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; par.add(g);
+  det(new THREE.BoxGeometry(W, H, .04), MAT.dark, 0, 0, 0, g);
+  const n = Math.max(3, Math.round(W / .22)), sw = W / n;
+  for (let i = 0; i < n; i += 2) det(new THREE.BoxGeometry(sw * .8, H * .9, .02), MAT.yel, -W / 2 + sw * (i + .5), 0, .025, g).rotation.z = .5;
+  return g;
+}
+function bolts(par, W, L, y, k = .4) { for (const sx of [-1, 1]) for (const sz of [-1, 1]) det(new THREE.CylinderGeometry(.035, .035, .03, 8), MAT.bolt, sx * W * k, y, sz * L * k, par); }
 function makeVisual(bd, col) {
-  const c = CH[bd.ch], [w, h, l] = c.sz, g = new THREE.Group(), parts = {};
-  const paint = M(col || c.col, { metalness: .2, roughness: .45 }), dark = M(0x1d2228, { metalness: .5 }), tire = M(0x111316, { roughness: .9, metalness: 0 }), steel = M(0xd5dae1, { metalness: .9, roughness: .28 });
-  const body = add(new THREE.BoxGeometry(w, h, l), paint, 0, 0, 0, g); g.userData.paint = body;
-  if (bd.ch === 'wedge') { const s = add(new THREE.BoxGeometry(w * .98, .08, .9), paint, 0, -.02, l / 2 - .1, g); s.rotation.x = .38; }
-  add(new THREE.BoxGeometry(w * .7, .08, l * .55), dark, 0, h / 2 + .04, -.1, g);
-  add(new THREE.BoxGeometry(w * .5, .12, .06), new THREE.MeshBasicMaterial({ color: 0xffffff }), 0, .05, -l / 2 - .02, g);
-  if (bd.dr === 'track') for (const sx of [-1, 1]) add(new THREE.BoxGeometry(.32, h * 1.05, l * .95), tire, sx * (w / 2 + .14), -h * .12, 0, g);
-  else { const r = h * (bd.dr === 'big' ? .78 : .62), zs = c.wheels === 6 ? [-.36, 0, .36] : [-.3, .3]; for (const sx of [-1, 1]) for (const zz of zs) { const t = add(new THREE.CylinderGeometry(r, r, .26, 16), tire, sx * (w / 2 + .08), -h * .12 + (r - h * .62) * .5, zz * l, g); t.rotation.z = Math.PI / 2; } }
+  const c = CH[bd.ch], [w, h, l] = c.sz, g = new THREE.Group(), parts = {}, X = mats();
+  const paint = M(col || c.col, { metalness: .15, roughness: .4 });
+  // 車身：圓角（約車身厚度 1/5），外形仍貼著物理方塊
+  const body = add(RB(w, h, l, h * .2), paint, 0, 0, 0, g); g.userData.paint = body;
+  if (bd.ch === 'wedge') { const s = add(RB(w * .96, .08, .92, .03), paint, 0, -.02, l / 2 - .1, g); s.rotation.x = .38; det(new THREE.BoxGeometry(w * .96, .03, .05), X.steel, 0, -.02, .45, s); }
+  // 頂蓋：深色面板 + 四角螺栓 + 兩條賽車白條紋
+  const top = new THREE.Group(); top.position.y = h / 2; g.add(top);
+  add(RB(w * .7, .07, l * .55, .03), X.dark, 0, .03, -.1, top); bolts(top, w * .7, l * .55, .075, .42);
+  for (const sx of [-1, 1]) det(new THREE.BoxGeometry(w * .08, .012, l * .96), X.white, sx * w * .42, .004, 0, top);
+  // 小眼睛面罩（前上方），讓車有玩具臉
+  const vz = l / 2 - Math.min(.32, l * .16);
+  det(RB(w * .46, .1, .14, .04), X.dark, 0, .04, vz, top);
+  for (const sx of [-1, 1]) det(new THREE.SphereGeometry(.035, 10, 8), X.eye, sx * w * .12, .05, vz + .06, top);
+  // 天線（後左角）
+  det(new THREE.CylinderGeometry(.012, .012, .32, 6), X.dark, -w * .38, .16, -l * .4, top);
+  det(new THREE.SphereGeometry(.045, 10, 8), X.red, -w * .38, .33, -l * .4, top);
+  // 側面編號圓章
+  for (const sx of [-1, 1]) { const d = det(new THREE.CylinderGeometry(h * .26, h * .26, .02, 18), X.white, sx * (w / 2 + .005), .02, -l * .08, g); d.rotation.z = Math.PI / 2; }
+  // 後面：尾燈 + 警示條
+  if (!c.mounts.includes('back') || !bd.m.back || bd.m.back === 'none') hazard(g, w * .7, h * .28, 0, -h * .1, -l / 2 - .02, Math.PI);
+  for (const sx of [-1, 1]) det(new THREE.BoxGeometry(w * .14, h * .16, .03), X.red, sx * w * .38, h * .2, -l / 2 - .01, g);
+  // 驅動
+  if (bd.dr === 'track') for (const sx of [-1, 1]) {
+    const tx = sx * (w / 2 + .15), ty = -h * .12, tl = l * .95, th = h * 1.05;
+    add(RB(.3, th, tl, th * .45), X.tire, tx, ty, 0, g);
+    for (let i = 0; i < 9; i++) det(new THREE.BoxGeometry(.32, .03, .06), X.dark, tx, ty + th / 2 + .005, -tl / 2 + tl * (i + .5) / 9, g);
+    for (const zz of [-.34, 0, .34]) { const r = det(new THREE.CylinderGeometry(th * .28, th * .28, .04, 14), X.yel, tx + sx * .15, ty, zz * l, g); r.rotation.z = Math.PI / 2; }
+  } else {
+    const big = bd.dr === 'big', r = h * (big ? .78 : .62), tw = big ? .36 : .26, zs = c.wheels === 6 ? [-.36, 0, .36] : [-.3, .3];
+    for (const sx of [-1, 1]) for (const zz of zs) {
+      const wg = new THREE.Group(); wg.position.set(sx * (w / 2 + tw * .3), -h * .12 + (r - h * .62) * .5, zz * l); wg.rotation.z = Math.PI / 2; g.add(wg);
+      add(new THREE.CylinderGeometry(r, r, tw, 20), X.tire, 0, 0, 0, wg);
+      if (big) for (let i = 0; i < 10; i++) { const k = det(new THREE.BoxGeometry(.06, tw * 1.02, .08), X.tire, Math.cos(i * .628) * r, 0, Math.sin(i * .628) * r, wg); k.rotation.y = -i * .628; }
+      const face = -sx; // 輪框朝外
+      det(new THREE.CylinderGeometry(r * .58, r * .58, .03, 18), X.yel, 0, face * (tw / 2 + .01), 0, wg);
+      det(new THREE.CylinderGeometry(r * .2, r * .2, .05, 10), X.dark, 0, face * (tw / 2 + .03), 0, wg);
+    }
+  }
   for (const m of c.mounts) {
     const t = bd.m[m] || 'none'; if (t === 'none') continue;
     const p = new THREE.Group(), [x, y, z] = LOC[m](w, h, l); p.position.set(x, y, z); p.rotation.y = ROT[m]; g.add(p); parts[m] = p;
-    if (t === 'flipper') { const f = new THREE.Group(); f.position.set(0, -h / 2 + .05, 0); p.add(f); add(new THREE.BoxGeometry(w * .96, .08, 1), steel, 0, 0, .45, f); f.rotation.x = .28; p.userData.f = f; }
-    if (t === 'spinner') { const s = new THREE.Group(); s.position.set(0, h / 2 + .12, -.2); p.add(s); add(new THREE.CylinderGeometry(.12, .12, .3, 10), dark, 0, -.1, 0, s); p.userData.bl = add(new THREE.BoxGeometry(2.3, .07, .26), steel.clone(), 0, 0, 0, s); p.userData.s = s; }
-    if (t === 'drum') { const s = add(new THREE.CylinderGeometry(.28, .28, w * .9, 14), steel, 0, -.02, .35, p); s.rotation.z = Math.PI / 2; for (let i = 0; i < 3; i++) add(new THREE.BoxGeometry(w * .9, .12, .12), dark, 0, Math.cos(i * 2.1) * .3, Math.sin(i * 2.1) * .3, s).rotation.x = i * 2.1; p.userData.s = s; }
-    if (t === 'hammer') { const a = new THREE.Group(); a.position.set(0, .08, -.3); p.add(a); add(new THREE.BoxGeometry(.14, .14, 1.3), dark, 0, 0, .65, a); add(new THREE.BoxGeometry(.55, .4, .4), steel, 0, 0, 1.3, a); a.rotation.x = -1.1; p.userData.a = a; }
-    if (t === 'plow') { const pl = add(new THREE.BoxGeometry(w * 1.15, h * 1.1, .14), M(0xffd23f, { metalness: .6 }), 0, -.02, .18, p); pl.rotation.x = -.35; }
-    if (t === 'spikes') { const W = m === 'front' || m === 'back' ? w : l; add(new THREE.BoxGeometry(W * .9, h * .7, .06), dark, 0, 0, .04, p); for (let i = 0; i < 5; i++) add(new THREE.ConeGeometry(.07, .3, 6), steel, (i - 2) * W * .18, 0, .2, p).rotation.x = Math.PI / 2; }
-    if (t === 'armor') { if (m === 'top') add(new THREE.BoxGeometry(w * .92, .1, l * .8), M(0x8892a0, { metalness: .8 }), 0, .06, 0, p); else { const W = m === 'front' || m === 'back' ? w : l; add(new THREE.BoxGeometry(W * .95, h * .95, .12), M(0x8892a0, { metalness: .8 }), 0, 0, .07, p); } }
-    if (t === 'thrust') { add(new THREE.CylinderGeometry(.16, .2, .5, 12), dark, 0, .05, .2, p).rotation.x = Math.PI / 2; p.userData.fl = add(new THREE.ConeGeometry(.14, .45, 10), new THREE.MeshBasicMaterial({ color: 0x2fd4ff, transparent: true, opacity: 0 }), 0, .05, .6, p); p.userData.fl.rotation.x = Math.PI / 2; }
+    if (t === 'flipper') {
+      const f = new THREE.Group(); f.position.set(0, -h / 2 + .05, 0); p.add(f);
+      add(RB(w * .96, .08, 1, .03), X.steel, 0, 0, .45, f); hazard(f, w * .9, .16, 0, .045, .85, 0).rotation.x = -Math.PI / 2;
+      f.rotation.x = .28; p.userData.f = f;
+    }
+    if (t === 'spinner') {
+      const s = new THREE.Group(); s.position.set(0, h / 2 + .12, -.2); p.add(s);
+      add(new THREE.CylinderGeometry(.13, .15, .3, 14), X.dark, 0, -.1, 0, s); det(new THREE.CylinderGeometry(.16, .16, .05, 14), X.yel, 0, .04, 0, s);
+      p.userData.bl = add(RB(2.3, .07, .26, .03), X.steel.clone(), 0, 0, 0, s);
+      for (const sx of [-1, 1]) det(new THREE.BoxGeometry(.18, .08, .27), X.red, sx * 1.06, 0, 0, s);
+      p.userData.s = s;
+    }
+    if (t === 'drum') {
+      const s = add(new THREE.CylinderGeometry(.28, .28, w * .9, 18), X.steel, 0, -.02, .35, p); s.rotation.z = Math.PI / 2;
+      for (const sy of [-1, 1]) det(new THREE.CylinderGeometry(.3, .3, .05, 18), X.yel, 0, sy * w * .45, 0, s);
+      for (let i = 0; i < 3; i++) add(new THREE.BoxGeometry(.14, w * .78, .14), X.dark, Math.cos(i * 2.1) * .3, 0, Math.sin(i * 2.1) * .3, s).rotation.y = -i * 2.1;
+      p.userData.s = s;
+    }
+    if (t === 'hammer') {
+      const a = new THREE.Group(); a.position.set(0, .08, -.3); p.add(a);
+      det(new THREE.CylinderGeometry(.12, .12, .2, 12), X.yel, 0, 0, 0, a).rotation.z = Math.PI / 2;
+      add(RB(.14, .14, 1.3, .04), X.dark, 0, 0, .65, a);
+      add(RB(.55, .4, .4, .08), X.steel, 0, 0, 1.3, a); det(new THREE.BoxGeometry(.57, .1, .42), X.yel, 0, 0, 1.3, a);
+      a.rotation.x = -1.1; p.userData.a = a;
+    }
+    if (t === 'plow') {
+      // 弧形推鏟（圓柱的一段），黃色 + 深色加強筋
+      const pg = new THREE.Group(); pg.position.set(0, -.02, .1); p.add(pg);
+      const cr = h * 1.1, sc = add(new THREE.CylinderGeometry(cr, cr, w * 1.15, 20, 1, true, Math.PI * .72, Math.PI * .56), M(0xffc928, { metalness: .45, roughness: .35, side: THREE.DoubleSide }), 0, 0, cr * .82, pg);
+      sc.rotation.z = Math.PI / 2;
+      for (const sx of [-.35, 0, .35]) det(new THREE.BoxGeometry(.05, h * .9, .06), X.dark, sx * w, 0, -cr * .2, pg);
+      det(new THREE.BoxGeometry(w * 1.15, .04, .06), X.steel, 0, -h * .5, .1, pg);
+    }
+    if (t === 'spikes') {
+      const W = m === 'front' || m === 'back' ? w : l;
+      add(RB(W * .9, h * .7, .08, .03), X.dark, 0, 0, .04, p);
+      for (let i = 0; i < 5; i++) { det(new THREE.CylinderGeometry(.09, .09, .05, 10), X.yel, (i - 2) * W * .18, 0, .1, p).rotation.x = Math.PI / 2; add(new THREE.ConeGeometry(.07, .3, 8), X.steel, (i - 2) * W * .18, 0, .25, p).rotation.x = Math.PI / 2; }
+    }
+    if (t === 'armor') {
+      if (m === 'top') { add(RB(w * .92, .1, l * .8, .04), X.armor, 0, .06, 0, p); bolts(p, w * .92, l * .8, .115, .44); }
+      else { const W = m === 'front' || m === 'back' ? w : l, q = new THREE.Group(); q.position.z = .07; p.add(q); add(RB(W * .95, h * .95, .12, .04), X.armor, 0, 0, 0, q); const bg = new THREE.Group(); bg.rotation.x = Math.PI / 2; bg.position.z = .065; q.add(bg); bolts(bg, W * .95, h * .95, 0, .4); }
+    }
+    if (t === 'thrust') {
+      add(new THREE.CylinderGeometry(.16, .2, .5, 14), X.dark, 0, .05, .2, p).rotation.x = Math.PI / 2;
+      det(new THREE.TorusGeometry(.19, .03, 8, 16), M(0xff8a1f, { metalness: .5 }), 0, .05, .45, p);
+      p.userData.fl = add(new THREE.ConeGeometry(.14, .45, 12), new THREE.MeshBasicMaterial({ color: 0x2fd4ff, transparent: true, opacity: 0 }), 0, .05, .6, p); p.userData.fl.rotation.x = Math.PI / 2;
+    }
   }
   g.userData.parts = parts; return g;
 }

@@ -65,15 +65,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 #joy{position:absolute;left:0;top:0;width:50%;height:100%;pointer-events:auto}
 #stick{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);display:none}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55)}
-#btns{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:210px;height:190px;pointer-events:auto}
+#btns{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:190px;height:222px;pointer-events:auto}
 .bt{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(15,20,28,.7);font-weight:900;display:grid;place-items:center;touch-action:none}
 .bt.on{background:rgba(255,210,63,.85);color:#16120a}
 .bt.off{opacity:.35}
-#bW.ready{border-color:#fff;box-shadow:0 0 0 3px var(--a),0 0 26px 6px rgba(255,210,63,.75);animation:rdy .5s ease-in-out infinite alternate}
+.bt small{display:block;font-size:10px;font-weight:700;opacity:.75;margin-top:1px}
+.bt>span{text-align:center;line-height:1.1}
+#bR.on2{background:rgba(255,61,139,.9);border-color:#fff;color:#fff}
+#bW.ready,#bV.ready{border-color:#fff;box-shadow:0 0 0 3px var(--a),0 0 26px 6px rgba(255,210,63,.75);animation:rdy .5s ease-in-out infinite alternate}
 @keyframes rdy{from{transform:scale(1)}to{transform:scale(1.06)}}
-#bW{width:96px;height:96px;right:0;bottom:0;font-size:18px;border-color:var(--a)}
-#bD{width:70px;height:70px;right:108px;bottom:6px;font-size:15px;border-color:var(--b)}
-#bS{width:70px;height:70px;right:22px;bottom:110px;font-size:15px;border-color:var(--r)}
+#bW{width:96px;height:96px;right:0;bottom:0;font-size:17px;border-color:var(--a)}
+#bV{width:74px;height:74px;right:11px;bottom:110px;font-size:14px;border-color:#c58bff}
+#bD{width:66px;height:66px;right:110px;bottom:4px;font-size:14px;border-color:var(--b)}
+#bS{width:60px;height:60px;right:113px;bottom:82px;font-size:14px;border-color:var(--r)}
+#bR{width:58px;height:58px;right:114px;bottom:154px;font-size:13px;border-color:#ff3d8b}
 .hint{position:absolute;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));font-size:12px;opacity:.55;pointer-events:none}
 /* ---- 共用 ---- */
 .ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,9,13,.86);padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));overflow:auto;touch-action:pan-y;z-index:20}
@@ -263,6 +268,46 @@ input{-webkit-user-select:text;user-select:text;width:100%;margin-top:12px;font:
 #qhint small{display:block;color:var(--ink);opacity:.7;font-size:11px;font-weight:700}
 #tabs .dot.hint{background:var(--a)}
 #toast{position:fixed;left:50%;bottom:calc(var(--tb) + 14px);transform:translateX(-50%);background:#1c2430;border:1px solid var(--a);border-radius:12px;padding:10px 16px;font-weight:900;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+/* ===== 橫式版面（整個遊戲改橫拿）===== */
+#rot{display:none;position:fixed;inset:0;z-index:999;background:#0d1117;place-items:center;text-align:center;padding:30px}
+#rot .ph{width:64px;height:104px;border:4px solid var(--a);border-radius:14px;margin:0 auto 22px;animation:rotp 1.8s ease-in-out infinite}
+@keyframes rotp{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+#rot b{display:block;font-size:24px;color:var(--a);margin-bottom:10px}
+#rot small{display:block;font-size:14px;opacity:.75;line-height:1.6}
+@media (orientation:portrait){#rot{display:grid}}
+@media (orientation:landscape){
+:root{--rail:calc(68px + env(safe-area-inset-left));--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom)}
+#tabs{top:0;bottom:0;right:auto;width:var(--rail);height:auto;padding:env(safe-area-inset-top) 0 var(--sb) env(safe-area-inset-left);grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);border-top:0;border-right:1px solid rgba(255,255,255,.1)}
+#tabs .dot{top:calc(50% - 24px)}
+#top{left:var(--rail);padding:calc(6px + env(safe-area-inset-top)) calc(14px + var(--sr)) 6px 16px}
+#menu{top:calc(50px + env(safe-area-inset-top));right:calc(12px + var(--sr))}
+.page{left:var(--rail);right:0;top:calc(52px + env(safe-area-inset-top));bottom:0;padding:4px calc(16px + var(--sr)) calc(16px + var(--sb)) 16px}
+#pgMain{display:grid;grid-template-columns:1fr 1.1fr;gap:14px;align-items:start}
+#pgMain .cls{margin-top:0}
+#gar{left:auto;right:0;top:calc(52px + env(safe-area-inset-top));bottom:0;width:min(460px,54vw);max-height:none;border-radius:16px 0 0 0;border-left:1px solid rgba(255,255,255,.12);padding:10px calc(14px + var(--sr)) calc(16px + var(--sb)) 14px}
+#toast{bottom:calc(16px + var(--sb));left:calc(50% + var(--rail) / 2)}
+#qhint{left:calc(var(--rail) + 14px);right:calc(14px + var(--sr));top:calc(54px + env(safe-area-inset-top))}
+.ov.sheet{place-items:stretch end;padding:0}
+.ov.sheet .card{width:min(430px,62vw);max-height:none;height:100%;border-radius:18px 0 0 18px;padding:16px calc(16px + var(--sr)) calc(16px + var(--sb)) 16px;animation:shr .22s ease-out}
+@keyframes shr{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
+.ov{padding:calc(10px + env(safe-area-inset-top)) calc(14px + var(--sr)) calc(10px + var(--sb)) calc(14px + env(safe-area-inset-left))}
+/* 比賽 */
+#hud{padding:6px calc(12px + var(--sr)) 6px calc(12px + env(safe-area-inset-left));grid-template-columns:minmax(0,290px) auto minmax(0,290px);justify-content:space-between}
+#say{top:calc(62px + env(safe-area-inset-top));font-size:24px}
+#tip{top:calc(70px + env(safe-area-inset-top))}
+#bub{top:calc(60px + env(safe-area-inset-top));right:calc(12px + var(--sr));max-width:34%}
+#skip{top:calc(62px + env(safe-area-inset-top));right:calc(12px + var(--sr))}
+#ban{top:28%;font-size:64px}
+#ctl{inset:calc(64px + env(safe-area-inset-top)) 0 0 0;height:auto}
+#joy{width:46%}
+#btns{width:200px;height:200px;right:calc(14px + var(--sr));bottom:calc(10px + var(--sb))}
+#bW{right:0;bottom:0;width:96px;height:96px}
+#bV{right:8px;bottom:106px;width:76px;height:76px}
+#bD{right:108px;bottom:0;width:70px;height:70px}
+#bS{right:104px;bottom:84px;width:64px;height:64px}
+#bR{left:calc(16px + env(safe-area-inset-left));top:8px;right:auto;bottom:auto;width:64px;height:64px;pointer-events:auto}
+.hint{left:calc(16px + env(safe-area-inset-left));bottom:calc(10px + var(--sb))}
+}
 </style>
 <canvas id="c"></canvas>
 <div id="load">載入中…</div>
@@ -304,9 +349,11 @@ input{-webkit-user-select:text;user-select:text;width:100%;margin-top:12px;font:
   <div id="joy"><div id="stick"><div id="knob"></div></div></div>
   <div id="btns">
     <div class="bt" id="bW">武器</div>
+    <div class="bt" id="bV">副武器</div>
     <div class="bt" id="bD">衝刺</div>
     <div class="bt" id="bS">甩尾</div>
   </div>
+  <div class="bt" id="bR">換頭</div>
   <div class="hint">左半邊拖曳開車</div>
 </div>
 <div id="vs" hidden><div class="in"><div class="nm2" id="vsA"></div><div class="big">VS</div><div class="nm2" id="vsB"></div><div class="line" id="vsL"></div></div></div>
@@ -314,6 +361,7 @@ input{-webkit-user-select:text;user-select:text;width:100%;margin-top:12px;font:
 <div class="ov" id="res" hidden><div class="card" id="resC"></div></div>
 <div class="ov" id="dlg" hidden><div class="card" id="dlgC"></div></div>
 <div id="toast"></div>
+<div id="rot"><div><div class="ph"></div><b>請把手機橫過來玩</b><small>畫面沒有跟著轉的話：<br>從右上角往下滑打開控制中心，關掉「直向鎖定」</small></div></div>
 <div id="qhint" hidden></div>
 <div id="guide" hidden><div class="hole"></div><div class="gtxt"><div id="gT"></div><div class="gbtn"><button class="sbtn alt" id="gSkip">跳過</button><button class="sbtn" id="gNext">下一步</button></div></div></div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","cannon-es":"./lib/cannon-es.js"}}</script>
@@ -570,21 +618,22 @@ world.addContactMaterial(new CANNON.ContactMaterial(mBot, mBot, { friction: .005
 const box = (x, y, z, hx, hy, hz) => { const b = new CANNON.Body({ mass: 0, material: mGround }); b.addShape(new CANNON.Box(new CANNON.Vec3(hx, hy, hz))); b.position.set(x, y, z); return b; };
 
 // ---------- 擂台（共用：圍牆、霓虹燈、觀眾席） ----------
-const A = 9;   // 擂台半寬
+const AX = 12, AZ = 9, A = AZ;   // 擂台半寬（橫的長方形：寬 24、深 18）
+const rectT = t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(AX / AZ, 1); return t; };   // 地板花紋不要被拉長
 {
   const wallM = M(0x3a4250, { metalness: .6 }), neonA = new THREE.MeshBasicMaterial({ color: 0x2fd4ff }), neonB = new THREE.MeshBasicMaterial({ color: 0xff3d8b });
-  for (const [x, z, w, d, n] of [[0, -A - .3, A * 2 + 1.2, .6, neonA], [0, A + .3, A * 2 + 1.2, .6, neonA], [-A - .3, 0, .6, A * 2, neonB], [A + .3, 0, .6, A * 2, neonB]]) {
+  for (const [x, z, w, d, n] of [[0, -AZ - .3, AX * 2 + 1.2, .6, neonA], [0, AZ + .3, AX * 2 + 1.2, .6, neonA], [-AX - .3, 0, .6, AZ * 2, neonB], [AX + .3, 0, .6, AZ * 2, neonB]]) {
     add(new THREE.BoxGeometry(w, 1.1, d), wallM, x, .55, z); add(new THREE.BoxGeometry(w, .08, d + .02), n, x, 1.12, z);
   }
   const crowd = new THREE.MeshBasicMaterial({ color: 0x1b2230 });
-  for (let i = 0; i < 4; i++) { const s = add(new THREE.BoxGeometry(A * 2 + 8, 3, 2), crowd, 0, 1.2, -A - 3); s.rotation.y = i * Math.PI / 2; s.position.set(Math.sin(i * Math.PI / 2) * (A + 3), 1.2, -Math.cos(i * Math.PI / 2) * (A + 3)); }
-  for (let i = 0; i < 60; i++) { const a = Math.random() * Math.PI * 2, r = A + 2.4 + Math.random() * 1.2; add(new THREE.SphereGeometry(.08, 6, 6), new THREE.MeshBasicMaterial({ color: [0xffd23f, 0x2fd4ff, 0xff3d8b][i % 3] }), Math.cos(a) * r, 2.4 + Math.random() * .6, Math.sin(a) * r); }
-  for (const [x, z, w, d] of [[0, -A - .3, A + .6, .3], [0, A + .3, A + .6, .3], [-A - .3, 0, .3, A], [A + .3, 0, .3, A]]) world.addBody(box(x, 6, z, w, 7, d));   // 看不見的高牆（牆頂在 13 格高）：車子被打得再高也飛不出去
+  for (const [x, z, w, d] of [[0, -AZ - 3, AX * 2 + 8, 2], [0, AZ + 3, AX * 2 + 8, 2], [-AX - 3, 0, 2, AZ * 2 + 4], [AX + 3, 0, 2, AZ * 2 + 4]]) add(new THREE.BoxGeometry(w, 3, d), crowd, x, 1.2, z);
+  for (let i = 0; i < 80; i++) { const a = Math.random() * Math.PI * 2, r = 2.4 + Math.random() * 1.2; add(new THREE.SphereGeometry(.08, 6, 6), new THREE.MeshBasicMaterial({ color: [0xffd23f, 0x2fd4ff, 0xff3d8b][i % 3] }), Math.cos(a) * (AX + r), 2.4 + Math.random() * .6, Math.sin(a) * (AZ + r)); }
+  for (const [x, z, w, d] of [[0, -AZ - .3, AX + .6, .3], [0, AZ + .3, AX + .6, .3], [-AX - .3, 0, .3, AZ], [AX + .3, 0, .3, AZ]]) world.addBody(box(x, 6, z, w, 7, d));   // 看不見的高牆（牆頂在 13 格高）：車子被打得再高也飛不出去
 }
 const ARG = {}, ARB = {};   // 每張擂台的模型和地面
 
 // 廢鐵場：鋼板地面、四角地刺、中央推板、場邊大鐵錘
-const SP = [[-A + 1.6, -A + 1.6], [A - 1.6, -A + 1.6], [-A + 1.6, A - 1.6], [A - 1.6, A - 1.6]];
+const SP = [[-AX + 1.6, -AZ + 1.6], [AX - 1.6, -AZ + 1.6], [-AX + 1.6, AZ - 1.6], [AX - 1.6, AZ - 1.6]];
 const HZ = { x: 0, z: -A + 2.4, r: 1.8 };
 let plate, hzRing, hammer;
 {
@@ -595,7 +644,7 @@ let plate, hzRing, hammer;
     c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 3; for (let i = 0; i <= 9; i++) { c.beginPath(); c.moveTo(i * 57, 0); c.lineTo(i * 57, 512); c.stroke(); c.beginPath(); c.moveTo(0, i * 57); c.lineTo(512, i * 57); c.stroke(); }
     for (let k = 0; k < 140; k++) { c.fillStyle = `rgba(255,255,255,${Math.random() * .05})`; c.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 30, 1); }
   });
-  add(new THREE.BoxGeometry(A * 2, .4, A * 2), M(0xffffff, { map: t, metalness: .5, roughness: .7 }), 0, -.2, 0, g);
+  add(new THREE.BoxGeometry(AX * 2, .4, AZ * 2), M(0xffffff, { map: rectT(t), metalness: .5, roughness: .7 }), 0, -.2, 0, g);
   const spikeM = M(0xd8dde3, { metalness: .9, roughness: .3 });
   for (const [x, z] of SP) {
     add(new THREE.CylinderGeometry(1.6, 1.6, .06, 28), M(0x5a1418), x, .03, z, g);
@@ -608,12 +657,12 @@ let plate, hzRing, hammer;
   add(new THREE.BoxGeometry(.5, 4.2, .5), M(0x555c66), HZ.x, 1.2, -A - .6, g);
   add(new THREE.BoxGeometry(.25, .25, 3.1), M(0x777f8a), 0, 0, 1.6, hammer);
   add(new THREE.BoxGeometry(1.3, 1, 1), M(0x2a2e34, { metalness: .8 }), 0, 0, 3.1, hammer);
-  ARB.scrap = [box(0, -.2, 0, A, .2, A)];
+  ARB.scrap = [box(0, -.2, 0, AX, .2, AZ)];
 }
 
 // 熔爐場：黑鐵地面、邊緣熔岩溝、四個定時噴火口
 const LV = 1.4;   // 熔岩溝寬度
-const VENT = [[-4, 0, 0], [4, 0, 0], [0, -4.5, 1], [0, 4.5, 1]];   // x, z, 哪一組（兩組輪流噴）
+const VENT = [[-5.5, 0, 0], [5.5, 0, 0], [0, -4.2, 1], [0, 4.2, 1]];   // x, z, 哪一組（兩組輪流噴）
 const VR = 1.15;
 const flames = [], ventGlow = [];
 let lavaM;
@@ -624,12 +673,12 @@ let lavaM;
     for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { c.fillStyle = (i * 3 + j) % 4 ? '#242120' : '#2b2624'; c.fillRect(i * 64 + 2, j * 64 + 2, 60, 60); }
     c.strokeStyle = 'rgba(255,110,30,.35)'; c.lineWidth = 2; for (let k = 0; k < 18; k++) { c.beginPath(); let x = Math.random() * 512, y = Math.random() * 512; c.moveTo(x, y); for (let s = 0; s < 4; s++) { x += (Math.random() - .5) * 60; y += (Math.random() - .5) * 60; c.lineTo(x, y); } c.stroke(); }
   });
-  add(new THREE.BoxGeometry(A * 2, .4, A * 2), M(0xffffff, { map: t, metalness: .6, roughness: .8 }), 0, -.2, 0, g);
+  add(new THREE.BoxGeometry(AX * 2, .4, AZ * 2), M(0xffffff, { map: rectT(t), metalness: .6, roughness: .8 }), 0, -.2, 0, g);
   const lt = tex(c => { const gr = c.createLinearGradient(0, 0, 512, 512); gr.addColorStop(0, '#ff5a1a'); gr.addColorStop(.5, '#ffb02e'); gr.addColorStop(1, '#ff3d0a'); c.fillStyle = gr; c.fillRect(0, 0, 512, 512); for (let k = 0; k < 80; k++) { c.fillStyle = `rgba(80,10,0,${.2 + Math.random() * .4})`; c.beginPath(); c.arc(Math.random() * 512, Math.random() * 512, 6 + Math.random() * 26, 0, 7); c.fill(); } }, 3);
   lavaM = new THREE.MeshBasicMaterial({ map: lt });
-  for (const [x, z, w, d] of [[0, -A + LV / 2, A * 2, LV], [0, A - LV / 2, A * 2, LV], [-A + LV / 2, 0, LV, A * 2 - LV * 2], [A - LV / 2, 0, LV, A * 2 - LV * 2]]) { const m = add(new THREE.BoxGeometry(w, .05, d), lavaM, x, .03, z, g); m.receiveShadow = false; }
+  for (const [x, z, w, d] of [[0, -AZ + LV / 2, AX * 2, LV], [0, AZ - LV / 2, AX * 2, LV], [-AX + LV / 2, 0, LV, AZ * 2 - LV * 2], [AX - LV / 2, 0, LV, AZ * 2 - LV * 2]]) { const m = add(new THREE.BoxGeometry(w, .05, d), lavaM, x, .03, z, g); m.receiveShadow = false; }
   const edgeM = M(0x4a4038, { metalness: .5 });
-  for (const [x, z, w, d] of [[0, -A + LV, A * 2 - LV * 2 + .2, .12], [0, A - LV, A * 2 - LV * 2 + .2, .12], [-A + LV, 0, .12, A * 2 - LV * 2], [A - LV, 0, .12, A * 2 - LV * 2]]) add(new THREE.BoxGeometry(w, .1, d), edgeM, x, .05, z, g);
+  for (const [x, z, w, d] of [[0, -AZ + LV, AX * 2 - LV * 2 + .2, .12], [0, AZ - LV, AX * 2 - LV * 2 + .2, .12], [-AX + LV, 0, .12, AZ * 2 - LV * 2], [AX - LV, 0, .12, AZ * 2 - LV * 2]]) add(new THREE.BoxGeometry(w, .1, d), edgeM, x, .05, z, g);
   const fM = () => new THREE.MeshBasicMaterial({ color: 0xff8a1f, transparent: true, opacity: 0, depthWrite: false });
   for (const [x, z] of VENT) {
     add(new THREE.CylinderGeometry(VR, VR, .06, 24), M(0x111111, { metalness: .8 }), x, .03, z, g);
@@ -640,7 +689,7 @@ let lavaM;
     const inner = add(new THREE.ConeGeometry(VR * .5, 2.4, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0, depthWrite: false }), 0, 1.2, 0, f); inner.rotation.x = Math.PI; inner.castShadow = false;
     f.userData = { outer, inner }; f.scale.set(1, .01, 1); flames.push(f);
   }
-  ARB.forge = [box(0, -.2, 0, A, .2, A)];
+  ARB.forge = [box(0, -.2, 0, AX, .2, AZ)];
 }
 
 // 冰面場：冰地打滑、中間冰窟窿（掉下去直接輸）
@@ -653,13 +702,13 @@ const HOLE = 1.9;   // 冰窟窿半寬（方形）
     for (let k = 0; k < 200; k++) { c.fillStyle = `rgba(255,255,255,${Math.random() * .35})`; c.fillRect(Math.random() * 512, Math.random() * 512, 3, 3); }
   });
   const iceM = M(0xffffff, { map: t, metalness: .1, roughness: .15 });
-  const H = HOLE, w2 = (A - H);
-  for (const [x, z, hx, hz] of [[0, (H + A) / 2, A, w2 / 2], [0, -(H + A) / 2, A, w2 / 2], [(H + A) / 2, 0, w2 / 2, H], [-(H + A) / 2, 0, w2 / 2, H]]) add(new THREE.BoxGeometry(hx * 2, .4, hz * 2), iceM, x, -.2, z, g);
+  const H = HOLE, ICE = [[0, (H + AZ) / 2, AX, (AZ - H) / 2], [0, -(H + AZ) / 2, AX, (AZ - H) / 2], [(H + AX) / 2, 0, (AX - H) / 2, H], [-(H + AX) / 2, 0, (AX - H) / 2, H]];
+  for (const [x, z, hx, hz] of ICE) add(new THREE.BoxGeometry(hx * 2, .4, hz * 2), iceM, x, -.2, z, g);
   add(new THREE.BoxGeometry(H * 2, .1, H * 2), new THREE.MeshBasicMaterial({ color: 0x06202e }), 0, -2.2, 0, g);
   const rim = M(0xeefaff, { roughness: .2 });
   for (const [x, z, w, d] of [[0, -H, H * 2 + .24, .12], [0, H, H * 2 + .24, .12], [-H, 0, .12, H * 2], [H, 0, .12, H * 2]]) add(new THREE.BoxGeometry(w, .08, d), rim, x, .02, z, g);
   for (const [x, z] of [[-H, -H], [H, -H], [-H, H], [H, H]]) add(new THREE.ConeGeometry(.25, .5, 6), new THREE.MeshBasicMaterial({ color: 0xff4d5a }), x, .25, z, g);
-  ARB.ice = [[0, (H + A) / 2, A, w2 / 2], [0, -(H + A) / 2, A, w2 / 2], [(H + A) / 2, 0, w2 / 2, H], [-(H + A) / 2, 0, w2 / 2, H]].map(([x, z, hx, hz]) => box(x, -.2, z, hx, .2, hz));
+  ARB.ice = ICE.map(([x, z, hx, hz]) => box(x, -.2, z, hx, .2, hz));
 }
 let curAr = null;
 function setArena(k) {
@@ -672,7 +721,7 @@ function setArena(k) {
 setArena('scrap');
 const GRIP = { scrap: 1, forge: 1, ice: .28 };
 // 陷阱位置：給 AI 推人用
-const HZPTS = { scrap: SP.concat([[HZ.x, HZ.z]]), forge: VENT.map(v => [v[0], v[1]]).concat([[0, -A + .6], [0, A - .6], [-A + .6, 0], [A - .6, 0]]), ice: [[0, 0]] };
+const HZPTS = { scrap: SP.concat([[HZ.x, HZ.z]]), forge: VENT.map(v => [v[0], v[1]]).concat([[0, -AZ + .6], [0, AZ - .6], [-AX + .6, 0], [AX - .6, 0]]), ice: [[0, 0]] };
 const AVOID = { scrap: SP.map(p => [p[0], p[1], 3]).concat([[HZ.x, HZ.z, 2.4]]), forge: VENT.map(v => [v[0], v[1], 2]), ice: [[0, 0, 3.4]] };
 
 // ---------- 機器人外觀（車庫預覽和比賽共用） ----------
@@ -766,11 +815,11 @@ function makeVisual(bd, col) {
       p.userData.s = s;
     }
     if (t === 'hammer') {
-      const a = new THREE.Group(); a.position.set(0, .08, -.3); p.add(a);
+      const a = new THREE.Group(); a.position.set(0, .1, .15); p.add(a);
       det(new THREE.CylinderGeometry(.12, .12, .2, 12), X.yel, 0, 0, 0, a).rotation.z = Math.PI / 2;
-      add(RB(.14, .14, 1.3, .04), X.dark, 0, 0, .65, a);
-      add(RB(.55, .4, .4, .08), X.steel, 0, 0, 1.3, a); det(new THREE.BoxGeometry(.57, .1, .42), X.yel, 0, 0, 1.3, a);
-      a.rotation.x = -1.1; p.userData.a = a;
+      const L = 2.15; add(RB(.15, .15, L, .05), X.dark, 0, 0, L / 2, a); det(new THREE.BoxGeometry(.18, .18, .1), X.yel, 0, 0, L * .5, a);
+      add(RB(.6, .44, .44, .09), X.steel, 0, 0, L, a); det(new THREE.BoxGeometry(.62, .11, .46), X.yel, 0, 0, L, a);
+      a.rotation.x = -1.35; p.userData.a = a; p.userData.hs = Math.asin(clamp((h / 2 + .08 - .12) / L, 0, .5));   // 砸下去的角度：錘頭剛好落在對手車頂高度
     }
     if (t === 'plow') {
       // 推土機鏟：有厚度的弧形鏟面（下緣、上緣往前，中間凹進去）+ 刀口 + 兩支推臂 + 兩支油壓桿
@@ -816,13 +865,13 @@ function makeBot(bd, side, name, opt = {}) {
   const S = calc(bd), c = CH[bd.ch], [w, h, l] = c.sz;
   const body = new CANNON.Body({ mass: S.mass, material: mBot, linearDamping: .05, angularDamping: .35 });
   body.addShape(new CANNON.Box(new CANNON.Vec3(w / 2, h / 2, l / 2)));
-  body.position.set(side ? 4 : -4, h / 2 + .15, side ? -3.2 : 3.2); body.quaternion.setFromEuler(0, side ? Math.PI * .75 : -Math.PI * .25, 0);
+  const sx = side ? 6 : -6, sz = side ? -2 : 2; body.position.set(sx, h / 2 + .15, sz); body.quaternion.setFromEuler(0, Math.atan2(-sx * 2, -sz * 2), 0);   // 左右兩邊出發、面對對手
   world.addBody(body);
   const g = makeVisual(bd, opt.col); scene.add(g);
   const parts = {};
   for (const m of c.mounts) { const t = bd.m[m]; if (!t || t === 'none') continue; const mhp = PHP(t); parts[m] = { t, mhp, hp: mhp * (opt.php && opt.php[m] != null ? opt.php[m] : 1), dead: 0 }; }
   const mhp = S.hp;
-  return { bd, S, c, body, g, side, name, parts, hp: mhp * (opt.hp != null ? opt.hp : 1), mhp, en: S.cap, cdD: 0, boost: 0, flipT: 0, dmgOut: 0, hits: 0, hurtT: 0, stun: 0, spikeCd: 0, lavaCd: 0, flameCd: 0, alive: true,
+  return { bd, S, c, body, g, side, name, parts, mainM: S.wpn.length ? S.wpn[0].m : null, rev: false, hp: mhp * (opt.hp != null ? opt.hp : 1), mhp, en: S.cap, cdD: 0, boost: 0, flipT: 0, dmgOut: 0, hits: 0, hurtT: 0, stun: 0, spikeCd: 0, lavaCd: 0, flameCd: 0, alive: true,
     flips: 0, wasFlip: 0, everFlip: 0, lost: 0, hz: { spike: 0, hammer: 0, plate: 0, flame: 0, lava: 0 }, hazIn: 0,
     wpn: S.wpn.map(x => ({ ...x, cd: 0, spin: 0, part: g.userData.parts[x.m] })) };
 }
@@ -846,7 +895,9 @@ const axisOf = (b, m) => { const f = fwd(b.body), r = new CANNON.Vec3(f.z, 0, -f
 const sparks = [], debris = [];
 const sparkGeo = new THREE.BoxGeometry(.07, .07, .07);
 function spark(p, n = 14, col = 0xffd23f, sp = 7) { for (let i = 0; i < n; i++) { const m = new THREE.Mesh(sparkGeo, new THREE.MeshBasicMaterial({ color: col })); m.position.copy(p); scene.add(m); sparks.push({ m, v: new THREE.Vector3((Math.random() - .5) * sp, Math.random() * sp * .8, (Math.random() - .5) * sp), t: .5 + Math.random() * .4 }); } }
-let shakeA = 0; const shake = a => { shakeA = Math.max(shakeA, a); };
+let shakeA = 0, punchT = 0, punchCd = 0; const punchP = new THREE.Vector3();
+// 大事件（武器打中、零件被打飛、機關）時：鏡頭短暫拉近到兩台車中間
+const shake = a => { shakeA = Math.max(shakeA, a); if (a >= .35 && punchCd <= 0 && state === 'play' && bots.length > 1) { const p0 = bots[0].body.position, p1 = bots[1].body.position; punchP.set((p0.x + p1.x) / 2, 0, (p0.z + p1.z) / 2); punchT = .9; punchCd = 1.6; } };
 let sayT = 0; function say(t) { $('say').textContent = t; $('say').style.opacity = 1; sayT = 1.4; }
 
 // ---------- 音效（全部用程式合成，不用音檔） ----------
@@ -925,7 +976,7 @@ const AU = (() => {
 })();
 
 // ---------- 輸入 ----------
-const inp = { x: 0, y: 0, w: 0, d: 0, s: 0 }, keys = {};
+const inp = { x: 0, y: 0, w: 0, v: 0, d: 0, s: 0 }, keys = {};
 addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
 let jid = null, jx0 = 0, jy0 = 0; const stick = $('stick'), knob = $('knob');
@@ -933,12 +984,23 @@ $('joy').addEventListener('pointerdown', e => { jid = e.pointerId; jx0 = e.clien
 $('joy').addEventListener('pointermove', e => { if (e.pointerId !== jid) return; let dx = e.clientX - jx0, dy = e.clientY - jy0; const L = Math.hypot(dx, dy), m = 50; if (L > m) { dx *= m / L; dy *= m / L; } inp.x = dx / m; inp.y = dy / m; knob.style.left = (35 + dx) + 'px'; knob.style.top = (35 + dy) + 'px'; });
 const jend = e => { if (e.pointerId !== jid) return; jid = null; inp.x = inp.y = 0; stick.style.display = 'none'; knob.style.left = knob.style.top = '35px'; };
 $('joy').addEventListener('pointerup', jend); $('joy').addEventListener('pointercancel', jend);
-for (const [id, k] of [['bW', 'w'], ['bD', 'd'], ['bS', 's']]) { const b = $(id); b.addEventListener('pointerdown', e => { inp[k] = 1; b.classList.add('on'); b.setPointerCapture(e.pointerId); }); const up = () => { inp[k] = 0; b.classList.remove('on'); }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); }
+for (const [id, k] of [['bW', 'w'], ['bV', 'v'], ['bD', 'd'], ['bS', 's']]) { const b = $(id); b.addEventListener('pointerdown', e => { inp[k] = 1; b.classList.add('on'); b.setPointerCapture(e.pointerId); }); const up = () => { inp[k] = 0; b.classList.remove('on'); }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); }
 function readPlayer() {
   let x = inp.x, y = inp.y;
   const kx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), ky = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
   if (kx || ky) { const L = Math.hypot(kx, ky); x = kx / L; y = ky / L; }
-  return { x, y, w: inp.w || keys.j, d: inp.d || keys.k, s: inp.s || keys.l || keys.shift };
+  return { x, y, w: inp.w || keys.j, v: inp.v || keys.u, d: inp.d || keys.k, s: inp.s || keys.l || keys.shift };
+}
+// 換頭：點一下，車尾變成開車的方向（後面的武器就能拿來攻擊）
+function setRev(b, on) { b.rev = on; $('bR').classList.toggle('on2', on); $('bR').innerHTML = on ? '<span>倒車中<small>點我換回</small></span>' : '換頭'; if (state === 'play' || state === 'count') AU.play('click'); }
+$('bR').addEventListener('pointerdown', e => { e.preventDefault(); const p = bots[0]; if (p && p.side === 0 && MX && MX.kind !== 'tut') setRev(p, !p.rev); });
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 'r' && bots[0] && !e.repeat) setRev(bots[0], !bots[0].rev); });
+// 武器鍵：主武器（第一把）一顆、其他武器共用副武器鍵；按鈕上顯示武器名稱
+function setBtns(b) {
+  const ws = b.wpn, main = ws.find(w => w.m === b.mainM), subs = ws.filter(w => w.m !== b.mainM);
+  $('bW').innerHTML = main ? `<span>${PT[main.t].n}<small>主武器</small></span>` : (ws.length ? '武器' : '<span>沒武器</span>');
+  $('bW').classList.toggle('off', !main);
+  $('bV').hidden = !subs.length; if (subs.length) $('bV').innerHTML = `<span>${subs.map(w => PT[w.t].n).join('<br>')}<small>副武器</small></span>`;
 }
 
 // ---------- 比賽狀態 ----------
@@ -1004,7 +1066,7 @@ function breakPart(b, m) {
   const isW = PT[p.t].wpn;
   say(b.side ? (isW ? '打爛對手的武器！' : '打爛對手的' + PT[p.t].n + '！') : '你的' + PT[p.t].n + '被打爛了！');
   shake(.5); AU.play('crunch');
-  if (b.side === 0) $('bW').classList.toggle('off', !b.wpn.length);
+  if (b.side === 0) setBtns(b);
 }
 function ko(b, why) { if (state !== 'play') return; b.alive = false; winner = bots.find(x => x !== b); endWhy = why; state = 'ko'; slow = 1.6; koBot = b; AU.play('ko'); $('say').style.opacity = 0; banner(b.pit ? '掉下去了！' : MX.kind === 'tut' || b.side ? '擊倒！' : '被擊倒了…', b.side || MX.kind === 'tut' ? 'var(--a)' : 'var(--r)'); }
 // 畫面中間的大字（倒數、擊倒、時間到）
@@ -1012,7 +1074,7 @@ function banner(t, col = 'var(--a)', small) { const e = $('ban'); e.innerHTML = 
 
 // 駕駛：搖桿方向 = 畫面方向；車子自己轉過去再往前開
 function drive(b, c, dt) {
-  const B = b.body, S = b.S, f = fwd(B), u = upv(B), h = b.c.sz[1], G = GRIP[curAr];
+  const B = b.body, S = b.S, f0 = fwd(B), f = b.rev ? new CANNON.Vec3(-f0.x, -f0.y, -f0.z) : f0, u = upv(B), h = b.c.sz[1], G = GRIP[curAr];
   const grounded = u.y > .55 && B.position.y < h / 2 + .45 && B.position.y > -.3 && b.stun <= 0;
   const drift = c.s && b.en > 2;
   if (drift) b.en -= 22 * dt;
@@ -1047,10 +1109,11 @@ const reach = (b, o, m, r) => (m === 'left' || m === 'right' ? b.c.sz[0] : b.c.s
 function weapons(b, o, c, dt) {
   const B = b.body, up = upv(B), O = o.body, oh = Math.max(o.c.sz[0], o.c.sz[2]) / 2;
   for (const w of b.wpn) {
+    const fire = w.m === b.mainM ? c.w : c.v;   // 主武器聽主武器鍵，其他聽副武器鍵
     w.cd -= dt; const P = w.part, ax = axisOf(b, w.m), mid = () => new THREE.Vector3((B.position.x + O.position.x) / 2, .55, (B.position.z + O.position.z) / 2);
     if (w.t === 'flipper') {
       const f = P.userData.f; f.rotation.x += ((w.cd > .9 ? -1.1 : .28) - f.rotation.x) * Math.min(1, dt * 18);
-      if (c.w && w.cd <= 0 && b.en >= 22) {
+      if (fire && w.cd <= 0 && b.en >= 22) {
         b.en -= 22; w.cd = 1.2; f.rotation.x = -1.1; AU.play('flip');
         if (up.y < .3) { B.velocity.y += 7; B.angularVelocity.x += 7; B.angularVelocity.z += 4; say(b.side ? '對手自己翻回來了' : '自己翻回來！'); continue; }   // 翻倒時：用鏟子把自己撐回來
         if (inRange(b, o, w)) {
@@ -1061,7 +1124,7 @@ function weapons(b, o, c, dt) {
       }
     }
     if (w.t === 'spinner' || w.t === 'drum') {
-      const boost = c.w && b.en > 1; if (boost) b.en -= 18 * dt;
+      const boost = fire && b.en > 1; if (boost) b.en -= 18 * dt;
       w.spin = Math.min(boost ? 1.25 : 1, w.spin + dt * (boost ? .9 : .45));
       if (w.t === 'spinner') { P.userData.s.rotation.y += w.spin * 40 * dt; P.userData.bl.material.color.setHex(w.spin > .7 ? 0xffffff : 0x9aa3ad); }
       else P.userData.s.rotation.x += w.spin * 35 * dt;
@@ -1075,9 +1138,9 @@ function weapons(b, o, c, dt) {
       }
     }
     if (w.t === 'hammer') {
-      const a = P.userData.a; a.rotation.x += ((w.cd > .75 ? .35 : -1.1) - a.rotation.x) * Math.min(1, dt * (w.cd > .75 ? 30 : 6));
-      if (c.w && w.cd <= 0 && b.en >= 20) {
-        b.en -= 20; w.cd = 1.1; a.rotation.x = .35; AU.play('swing');
+      const a = P.userData.a; const down = w.cd > 1.45; a.rotation.x += ((down ? P.userData.hs : -1.35) - a.rotation.x) * Math.min(1, dt * (down ? 30 : 4));
+      if (fire && w.cd <= 0 && b.en >= 20) {
+        b.en -= 20; w.cd = 1.8; a.rotation.x = P.userData.hs; AU.play('swing');
         if (inRange(b, o, w)) { b.wh = (b.wh || 0) + 1; damage(o, 15, b, null, null, true); O.velocity.y -= 5; o.stun = .5; AU.play('thud'); spark(new THREE.Vector3(O.position.x, .9, O.position.z), 20, 0xffffff, 7); shake(.45); say('重錘砸中！'); }
       }
     }
@@ -1090,17 +1153,17 @@ function inRange(b, o, w) {
   if (w.t === 'flipper') return zone(b, o, w.m, .3, reach(b, o, w.m, 1.05), .75 + oh * .55);
   if (w.t === 'spinner') return zone(b, o, w.m, .3, reach(b, o, w.m, .95), 1.45);
   if (w.t === 'drum') return zone(b, o, w.m, .3, reach(b, o, w.m, .55), .75 + oh * .5);
-  if (w.t === 'hammer') return zone(b, o, 'front', .2, 2.5, 1.1);
+  if (w.t === 'hammer') return zone(b, o, 'front', .2, HREACH, 1.15);
   return false;
 }
-const WLEN = { flipper: 1.05, spinner: .95, drum: .55 };
+const WLEN = { flipper: 1.05, spinner: .95, drum: .55 }, HREACH = 3.3;   // 重錘：長柄，打得遠、出手慢
 // 範圍提示：你的車每把武器前面的地上一塊淡淡的框；對手進到範圍就變亮
 function buildRange(b) {
   b.rng = {};
   const [w, h, l] = b.c.sz;
   for (const x of b.wpn) {
     const m = x.t === 'hammer' ? 'front' : x.m, side = m === 'left' || m === 'right';
-    const len = x.t === 'hammer' ? Math.max(.5, 2.5 - l / 2 - .5) : WLEN[x.t], wid = x.t === 'spinner' ? 2.5 : (side ? l : w) + .35;
+    const len = x.t === 'hammer' ? Math.max(.5, HREACH - l / 2 - .5) : WLEN[x.t], wid = x.t === 'spinner' ? 2.5 : (side ? l : w) + .35;
     const g = new THREE.Group(), half = (side ? w : l) / 2;
     const fill = new THREE.Mesh(new THREE.PlaneGeometry(wid, len), new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: .14, depthWrite: false }));
     fill.rotation.x = -Math.PI / 2; fill.position.set(0, 0, half + len / 2); g.add(fill);
@@ -1112,17 +1175,17 @@ function buildRange(b) {
 }
 function rangeUI(b, o) {
   if (!b.rng) return;
-  let ready = false; const up = upv(b.body).y > .6;
+  let ready = false, rM = false, rS = false; const up = upv(b.body).y > .6;
   for (const [m, r] of Object.entries(b.rng)) {
     const w = b.wpn.find(x => x.m === m);
     if (!w) { b.g.remove(r.g); delete b.rng[m]; continue; }
     const hit = up && o.alive && inRange(b, o, w), can = w.t === 'spinner' || w.t === 'drum' ? w.spin > .35 : w.cd <= 0 && b.en >= (w.t === 'hammer' ? 20 : 22);
     r.g.visible = up;
     r.fill.material.opacity = hit ? (can ? .45 : .25) : .14; r.edge.material.opacity = hit ? 1 : .6;
-    if (hit && can) ready = true;
+    if (hit && can) { ready = true; if (m === b.mainM) rM = true; else rS = true; }
   }
   if (ready && !b.wasReady && state === 'play') AU.play('ready'); b.wasReady = ready;
-  $('bW').classList.toggle('ready', ready && state === 'play');
+  $('bW').classList.toggle('ready', rM && state === 'play'); $('bV').classList.toggle('ready', rS && state === 'play');
 }
 
 // 碰撞：撞得越猛越痛；尖刺板反傷
@@ -1164,7 +1227,7 @@ function aiCtl(b, o, dt) {
     else { tx = O.position.x - of.x * 1.3; tz = O.position.z - of.z * 1.3; if (dist < 3) { tx = O.position.x; tz = O.position.z; } }
     const av = .5 + sk * 1.8;   // 技術越好越會閃陷阱
     for (const [x, z, r] of AVOID[curAr]) { const d = Math.hypot(B.position.x - x, B.position.z - z); if (d < r) { tx += (B.position.x - x) * av; tz += (B.position.z - z) * av; } }
-    if (curAr === 'forge') { const e = A - LV - 1.3; if (Math.abs(B.position.x) > e) tx -= Math.sign(B.position.x) * 3 * av; if (Math.abs(B.position.z) > e) tz -= Math.sign(B.position.z) * 3 * av; }
+    if (curAr === 'forge') { const ex = AX - LV - 1.3, e = AZ - LV - 1.3; if (Math.abs(B.position.x) > ex) tx -= Math.sign(B.position.x) * 3 * av; if (Math.abs(B.position.z) > e) tz -= Math.sign(B.position.z) * 3 * av; }
     const jit = (1 - sk) * .7;
     const dx = tx - B.position.x, dz = tz - B.position.z, L = Math.hypot(dx, dz) || 1;
     I.jx = dx / L + (Math.random() - .5) * jit; I.jy = dz / L + (Math.random() - .5) * jit;
@@ -1175,7 +1238,7 @@ function aiCtl(b, o, dt) {
   if (pusher) dash = facing && b.en > 45 && Math.random() < .04 + .1 * sk;
   else if (I.st === 'ram') dash = facing && b.en > 40 && dist < 6 && Math.random() < .03 + .06 * sk;
   else dash = facing && b.en > 70 && Math.random() < .015;
-  return { x: I.jx, y: I.jy, w: anyHit || (flipped && b.wpn.some(w => w.t === 'flipper')), d: dash, s: 0 };
+  const aw = anyHit || (flipped && b.wpn.some(w => w.t === 'flipper')); return { x: I.jx, y: I.jy, w: aw, v: aw, d: dash, s: 0 };
 }
 
 // ---------- 陷阱 ----------
@@ -1223,7 +1286,7 @@ function hazards(dt) {
     });
     // 熔岩溝：掉進邊緣就一直燙，還會被彈回場中
     lavaM.map.offset.x += dt * .03; lavaM.map.offset.y += dt * .02;
-    for (const b of bots) { const p = b.body.position; if ((Math.abs(p.x) > A - LV || Math.abs(p.z) > A - LV) && p.y < .9 && b.lavaCd <= 0) {
+    for (const b of bots) { const p = b.body.position; if ((Math.abs(p.x) > AX - LV || Math.abs(p.z) > AZ - LV) && p.y < .9 && b.lavaCd <= 0) {
       b.lavaCd = .5; b.hz.lava += 4; hazHit(b, 4, 'lava', '掉進熔岩溝燒壞了！'); AU.play('sizzle');
       const L = Math.hypot(p.x, p.z) || 1; b.body.velocity.x -= p.x / L * 4; b.body.velocity.z -= p.z / L * 4; b.body.velocity.y += 3; spark(new THREE.Vector3(p.x, .3, p.z), 10, 0xff6a00, 4);
       if (simT - (b.lavaSay || -9) > 2) { b.lavaSay = simT; say(b.side ? '對手掉進熔岩溝！' : '掉進熔岩溝！'); } } }
@@ -1265,12 +1328,12 @@ function startMatch(cfg) {
   else { const O = OPP[cfg.o]; ob = O.b; on = O.n; ocol = parseInt(O.col.slice(1), 16); sk = O.sk; st = O.st; }
   const a = makeBot(ob, 1, on, { col: ocol, hp: cfg.kind === 'tut' ? .5 : 1 });
   a.ai = { jx: 0, jy: 0, react: .6, sk, st };
-  bots = [p, a]; buildRange(p);
+  bots = [p, a]; buildRange(p); setBtns(p); setRev(p, false); $('bR').hidden = cfg.kind === 'tut';
   p.snd = AU.loop('engine'); for (const b of bots) for (const w of b.wpn) if (w.t === 'spinner' || w.t === 'drum') w.snd = AU.loop('spin');
   $('n0').textContent = botName(SV.cur); $('n1').textContent = on + '・' + CH[ob.ch].n;
   buildMini();
   T = 120; haz = { plateT: 5, hamT: 7, hamPh: 0, hit: 0, v: [3, 6], vf: [0, 0], vid: [0, 0] }; slow = 0; winner = null; simT = 0; lastBang = -1;
-  $('ban').hidden = true; koBot = null; showView('match'); camDist = innerHeight > innerWidth ? 30 : 19;
+  $('ban').hidden = true; koBot = null; showView('match'); camDist = fitDist(innerWidth / innerHeight); camT.set(0, 0, 0); punchT = 0;
   $('bW').classList.toggle('off', !p.wpn.length);
   $('tm').style.visibility = cfg.kind === 'tut' ? 'hidden' : 'visible';
   if (cfg.kind === 'tut') { state = 'play'; tutS = 0; tutK = 0; haz.move = 0; $('skip').hidden = false; tip('用左手在畫面左半邊拖曳，開車'); }
@@ -1485,7 +1548,7 @@ const ptIcon = (k, sz = 44) => PT[k] && PT[k].img ? `<img class="pic" src="${PT[
 
 // ---------- 主線分頁 ----------
 function renderMain() {
-  let h = '';
+  let h = '<div class="mcL">';
   // 新手任務
   const qLeft = QUEST.filter(q => !SV.qc[q.id]);
   if (qLeft.length) {
@@ -1501,6 +1564,7 @@ function renderMain() {
   }
   h += `<div class="box" style="opacity:.6"><b>聯賽（排名賽）</b><div class="muted">跟 AI 車隊打積分、升段位，之後換成真人對戰。即將開放。</div></div>`;
   h += `<div class="lockbox">重量級・全國大賽<br><span class="muted">即將推出</span></div><div class="lockbox">中量級・城市聯賽<br><span class="muted">拿下輕量級冠軍後開放（即將推出）</span></div>`;
+  h += '</div><div class="mcR">';
   h += `<div class="cls"><b>輕量級</b><span>地下車庫聯賽・上限 ${CLS.light.cap} 公斤</span></div>`;
   // 淘汰賽
   const koOpen = SV.tower >= LIGHT.length;
@@ -1513,6 +1577,7 @@ function renderMain() {
       <span class="no">${i + 1}</span>${ava(O, 38)}<span class="who"><b>${O.n}${O.rival ? '<span class="tag">宿敵</span>' : ''}</b><small>「${O.nick}」・${AR[s.ar].n}</small></span>
       ${SV.grade && SV.grade['L' + i] ? `<span class="gb g${SV.grade['L' + i]}">${SV.grade['L' + i]}</span>` : ''}<span class="star">${st.map(v => v ? '<b>★</b>' : '★').join('')}</span></button>`;
   });
+  h += '</div>';
   h += '</div>';
   $('pgMain').innerHTML = h;
   const c = $('curNode'); if (c && !renderMain.did) { renderMain.did = 1; setTimeout(() => c.scrollIntoView({ block: 'center' }), 0); }
@@ -1783,10 +1848,24 @@ cv.addEventListener('pointerdown', e => { if (state !== 'menu' || tab !== 'bot' 
 cv.addEventListener('pointermove', e => { if (!grab.on || !preview) return; const dx = e.clientX - grab.x, now = performance.now(), dtm = Math.max(1, now - grab.t); grab.x = e.clientX; grab.t = now; const a = dx * .012; preview.rotation.y += a; grab.v = a / dtm * 1000 * .6; grab.idle = 0; });
 const grabEnd = () => { grab.on = 0; grab.idle = 0; }; cv.addEventListener('pointerup', grabEnd); cv.addEventListener('pointercancel', grabEnd);
 const STEP = 1 / 60; let acc = 0, last = performance.now(), miniK = 0;
-const camT = new THREE.Vector3(), camKo = new THREE.Vector3(); let camDist = 25;
+const camT = new THREE.Vector3(), camKo = new THREE.Vector3(); let camDist = 25; const CY = .86, CZ = .52;   // 比賽鏡頭角度：偏俯視，看得清場地
+const fitC = {}, fitCam = new THREE.PerspectiveCamera(42, 1, .1, 200), fitV = new THREE.Vector3();
+function fitDist(asp) {
+  const key = asp.toFixed(2); if (fitC[key]) return fitC[key];
+  fitCam.aspect = asp; fitCam.updateProjectionMatrix(); const EX = AX + .8, E = AZ + .8;
+  let lo = 8, hi = 80;
+  for (let i = 0; i < 24; i++) {
+    const d = (lo + hi) / 2; fitCam.position.set(0, d * CY, d * CZ); fitCam.lookAt(0, 0, -.5); fitCam.updateMatrixWorld();
+    let ok = true; for (const [x, z] of [[-EX, -E], [EX, -E], [-EX, 0], [EX, 0], [-EX * .9, E], [EX * .9, E]]) { fitV.set(x, 0, z).project(fitCam); if (Math.abs(fitV.x) > 1 || (z < 0 ? fitV.y > .8 : fitV.y < -.85)) ok = false; }   // 左右放得下（最靠近鏡頭的兩角可以稍微切到）；上面留給血條
+    if (ok) hi = d; else lo = d;
+  }
+  return fitC[key] = hi;
+}
+const PORT = matchMedia('(orientation: portrait)');
 function frame(nowT) {
   requestAnimationFrame(frame);
   let dt = Math.min(.05, (nowT - last) / 1000); last = nowT;
+  if (PORT.matches) dt = 0;   // 手機直拿時（畫面提示請轉橫）比賽先暫停
   if (slow > 0) { slow -= dt; dt *= .3; if (slow <= 0 && state === 'ko') finish(); }
   if (state === 'intro') { introT -= dt; if (introT <= 0) { state = 'count'; $('vs').hidden = true; cdT = 0; cdN = 4; } }
   if (state === 'count') {   // 3、2、1、開打
@@ -1801,21 +1880,25 @@ function frame(nowT) {
   for (const b of bots) { b.g.position.copy(b.body.position); b.g.quaternion.copy(b.body.quaternion); b.g.userData.paint.material.emissive.setHex(b.hurtT > 0 ? 0x661111 : 0); }
   if (state === 'menu') {
     if (tab === 'bot' && preview) {   // 車庫：只畫在零件面板以外的那一塊（直式在上方、橫式在左邊）
-      if (!grab.on) { grab.v *= Math.pow(.04, dt); grab.idle += dt; preview.rotation.y += grab.v * dt + (grab.idle > 3 ? dt * .6 : 0); } for (const p of Object.values(preview.userData.parts)) { if (p.userData.s) p.userData.s.rotation[p.userData.bl ? 'y' : 'x'] += dt * 8; }
+      if (!grab.on) { grab.v *= Math.pow(.04, dt); grab.idle += dt; preview.rotation.y += grab.v * dt + (grab.idle > 3 ? dt * .6 : 0); } for (const p of Object.values(preview.userData.parts)) { if (p.userData.a) p.userData.a.rotation.x = -.5; if (p.userData.s) p.userData.s.rotation[p.userData.bl ? 'y' : 'x'] += dt * 8; }
       const r = $('gar').getBoundingClientRect(), W = innerWidth, H = innerHeight, top = $('top').getBoundingClientRect().bottom - 10;
-      const vw = r.left > 0 ? r.left : W, vb = r.left > 0 ? H - parseFloat(getComputedStyle($('tabs')).height) : r.top, vh = Math.max(100, vb - top);
-      R.setScissorTest(true); R.setViewport(0, H - vb, vw, vh); R.setScissor(0, 0, W, H); R.setClearColor(0x0b0f16); R.clear();
-      cam.aspect = vw / vh; const sz = CH[SV.bots[SV.cur].ch].sz, fitK = clamp(Math.max(sz[0], sz[2]) / 1.8, .9, 1.35), dd = (cam.aspect < 1.3 ? 3.3 : 4.4) * fitK; cam.position.set(GX, dd * .5, dd); cam.lookAt(GX, .25, 0); cam.updateProjectionMatrix(); R.render(scene, cam); R.setScissorTest(false); R.setViewport(0, 0, W, H);
+      const L = r.left > 0, x0 = L ? $('tabs').getBoundingClientRect().right : 0, vw = Math.max(100, (L ? r.left : W) - x0), vb = L ? H : r.top, vh = Math.max(100, vb - top);
+      R.setScissorTest(true); R.setViewport(x0, H - vb, vw, vh); R.setScissor(0, 0, W, H); R.setClearColor(0x0b0f16); R.clear();
+      cam.aspect = vw / vh; const sz = CH[SV.bots[SV.cur].ch].sz, fitK = clamp(Math.max(sz[0], sz[2]) / 1.8, .9, 1.35), dd = 4.2 * fitK / Math.pow(Math.min(1.2, cam.aspect) / 1.2, .9); cam.position.set(GX, dd * .5, dd); cam.lookAt(GX, .25, 0); cam.updateProjectionMatrix(); R.render(scene, cam); R.setScissorTest(false); R.setViewport(0, 0, W, H);
     }
     return;
   }
   const portrait = innerHeight > innerWidth;
-  const P0 = bots[0].body.position, P1 = bots[1].body.position, k = portrait ? .38 : .25;
-  camT.set((P0.x + P1.x) * k, 0, (P0.z + P1.z) * k);
-  const sepX = Math.abs(P0.x - P1.x); let want = portrait ? clamp(19 + sepX * 1.35, 21, 31) : clamp(15 + sepX * .5, 16, 21);   // 直式螢幕比較窄：兩台車離越遠鏡頭拉越遠
-  if (state === 'ko' && koBot) { want = portrait ? 13 : 10; const K = koBot.body.position; camT.set(camKo.x += (K.x - camKo.x) * Math.min(1, dt * 4), 0, camKo.z += (Math.max(-A, K.z) - camKo.z) * Math.min(1, dt * 4)); } else camKo.copy(camT);   // 擊倒：鏡頭拉近被擊倒的那台
-  camDist += (want - camDist) * Math.min(1, dt * (state === 'ko' ? 5 : 2.5)); const dist = camDist;
-  cam.position.set(camT.x + (Math.random() - .5) * shakeA, dist * .78 + (Math.random() - .5) * shakeA, camT.z + dist * .72);
+  // 平常：固定看整個擂台（依螢幕比例算出剛好放得下的距離）；大事件：短暫拉近
+  const fitD = fitDist(innerWidth / innerHeight);
+  punchCd -= dt; if (punchT > 0) punchT -= dt;
+  let want = fitD, tx = 0, tz = 0;
+  if (punchT > 0) { want = fitD * .6; tx = clamp(punchP.x, -AX * .55, AX * .55); tz = clamp(punchP.z, -A * .55, A * .55); }
+  if (state === 'ko' && koBot) { want = portrait ? 13 : 10; const K = koBot.body.position; tx = K.x; tz = Math.max(-A, K.z); }   // 擊倒：鏡頭拉近被擊倒的那台
+  const zin = punchT > 0 || state === 'ko', rate = Math.min(1, dt * (zin ? 5 : 2.2));
+  camT.x += (tx - camT.x) * rate; camT.z += (tz - camT.z) * rate; camKo.copy(camT);
+  camDist += (want - camDist) * rate; const dist = camDist;
+  cam.position.set(camT.x + (Math.random() - .5) * shakeA, dist * CY + (Math.random() - .5) * shakeA, camT.z + dist * CZ); scene.fog.near = dist * 1.1; scene.fog.far = dist * 2.2;
   cam.lookAt(camT.x, 0, camT.z - .5);
   shakeA *= .88;
   if (sayT > 0) { sayT -= dt; if (sayT <= 0) $('say').style.opacity = 0; }
@@ -1839,14 +1922,14 @@ function tick(dt) {
     // 保險：往上的速度有上限；萬一還是跑出圍牆外，拉回場內
     const BP = b.body.position, BV = b.body.velocity;
     if (BV.y > 15) BV.y = 15;
-    const lim = A - .6; if (Math.abs(BP.x) > A + .2 || Math.abs(BP.z) > A + .2) { BP.x = clamp(BP.x, -lim, lim); BP.z = clamp(BP.z, -lim, lim); BV.x *= -.3; BV.z *= -.3; }
+    if (Math.abs(BP.x) > AX + .2 || Math.abs(BP.z) > AZ + .2) { BP.x = clamp(BP.x, -AX + .6, AX - .6); BP.z = clamp(BP.z, -AZ + .6, AZ - .6); BV.x *= -.3; BV.z *= -.3; }
     const fl = upv(b.body).y < .3; if (fl && !b.wasFlip) { b.flips++; b.everFlip = 1; } b.wasFlip = fl;
     if (fl && b.body.velocity.length() < 3) { b.flipT += dt; if (b.flipT >= 10) ko(b, '翻倒超過 10 秒，翻不回來！'); } else b.flipT = 0;   // 翻倒 10 秒就輸
   }
   if (state === 'play') hazards(dt);
   world.step(dt);
   if (MX.kind === 'tut' && state === 'play') {
-    if (tutS === 0) { if (Math.hypot(cp.x, cp.y) > .3) haz.move += dt; if (haz.move > 1.2) { tutS = 1; tip('開到假人旁邊，按「武器」把它鏟起來'); } }
+    if (tutS === 0) { if (Math.hypot(cp.x, cp.y) > .3) haz.move += dt; if (haz.move > 1.2) { tutS = 1; tip('開到假人旁邊，按右下角的「主武器」把它鏟起來'); } }
     else if (tutS === 1) { if ((p.wh || 0) >= 1) { tutS = 2; tip('按「衝刺」撞過去！'); } }
     else if (tutS === 2) { if ((p.dashes || 0) >= 1 && (tutK & 4)) { tutS = 3; tip('把假人打到不能動！'); } }
   }

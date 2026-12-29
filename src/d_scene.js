@@ -52,21 +52,22 @@ world.addContactMaterial(new CANNON.ContactMaterial(mBot, mBot, { friction: .005
 const box = (x, y, z, hx, hy, hz) => { const b = new CANNON.Body({ mass: 0, material: mGround }); b.addShape(new CANNON.Box(new CANNON.Vec3(hx, hy, hz))); b.position.set(x, y, z); return b; };
 
 // ---------- 擂台（共用：圍牆、霓虹燈、觀眾席） ----------
-const A = 9;   // 擂台半寬
+const AX = 12, AZ = 9, A = AZ;   // 擂台半寬（橫的長方形：寬 24、深 18）
+const rectT = t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(AX / AZ, 1); return t; };   // 地板花紋不要被拉長
 {
   const wallM = M(0x3a4250, { metalness: .6 }), neonA = new THREE.MeshBasicMaterial({ color: 0x2fd4ff }), neonB = new THREE.MeshBasicMaterial({ color: 0xff3d8b });
-  for (const [x, z, w, d, n] of [[0, -A - .3, A * 2 + 1.2, .6, neonA], [0, A + .3, A * 2 + 1.2, .6, neonA], [-A - .3, 0, .6, A * 2, neonB], [A + .3, 0, .6, A * 2, neonB]]) {
+  for (const [x, z, w, d, n] of [[0, -AZ - .3, AX * 2 + 1.2, .6, neonA], [0, AZ + .3, AX * 2 + 1.2, .6, neonA], [-AX - .3, 0, .6, AZ * 2, neonB], [AX + .3, 0, .6, AZ * 2, neonB]]) {
     add(new THREE.BoxGeometry(w, 1.1, d), wallM, x, .55, z); add(new THREE.BoxGeometry(w, .08, d + .02), n, x, 1.12, z);
   }
   const crowd = new THREE.MeshBasicMaterial({ color: 0x1b2230 });
-  for (let i = 0; i < 4; i++) { const s = add(new THREE.BoxGeometry(A * 2 + 8, 3, 2), crowd, 0, 1.2, -A - 3); s.rotation.y = i * Math.PI / 2; s.position.set(Math.sin(i * Math.PI / 2) * (A + 3), 1.2, -Math.cos(i * Math.PI / 2) * (A + 3)); }
-  for (let i = 0; i < 60; i++) { const a = Math.random() * Math.PI * 2, r = A + 2.4 + Math.random() * 1.2; add(new THREE.SphereGeometry(.08, 6, 6), new THREE.MeshBasicMaterial({ color: [0xffd23f, 0x2fd4ff, 0xff3d8b][i % 3] }), Math.cos(a) * r, 2.4 + Math.random() * .6, Math.sin(a) * r); }
-  for (const [x, z, w, d] of [[0, -A - .3, A + .6, .3], [0, A + .3, A + .6, .3], [-A - .3, 0, .3, A], [A + .3, 0, .3, A]]) world.addBody(box(x, 6, z, w, 7, d));   // 看不見的高牆（牆頂在 13 格高）：車子被打得再高也飛不出去
+  for (const [x, z, w, d] of [[0, -AZ - 3, AX * 2 + 8, 2], [0, AZ + 3, AX * 2 + 8, 2], [-AX - 3, 0, 2, AZ * 2 + 4], [AX + 3, 0, 2, AZ * 2 + 4]]) add(new THREE.BoxGeometry(w, 3, d), crowd, x, 1.2, z);
+  for (let i = 0; i < 80; i++) { const a = Math.random() * Math.PI * 2, r = 2.4 + Math.random() * 1.2; add(new THREE.SphereGeometry(.08, 6, 6), new THREE.MeshBasicMaterial({ color: [0xffd23f, 0x2fd4ff, 0xff3d8b][i % 3] }), Math.cos(a) * (AX + r), 2.4 + Math.random() * .6, Math.sin(a) * (AZ + r)); }
+  for (const [x, z, w, d] of [[0, -AZ - .3, AX + .6, .3], [0, AZ + .3, AX + .6, .3], [-AX - .3, 0, .3, AZ], [AX + .3, 0, .3, AZ]]) world.addBody(box(x, 6, z, w, 7, d));   // 看不見的高牆（牆頂在 13 格高）：車子被打得再高也飛不出去
 }
 const ARG = {}, ARB = {};   // 每張擂台的模型和地面
 
 // 廢鐵場：鋼板地面、四角地刺、中央推板、場邊大鐵錘
-const SP = [[-A + 1.6, -A + 1.6], [A - 1.6, -A + 1.6], [-A + 1.6, A - 1.6], [A - 1.6, A - 1.6]];
+const SP = [[-AX + 1.6, -AZ + 1.6], [AX - 1.6, -AZ + 1.6], [-AX + 1.6, AZ - 1.6], [AX - 1.6, AZ - 1.6]];
 const HZ = { x: 0, z: -A + 2.4, r: 1.8 };
 let plate, hzRing, hammer;
 {
@@ -77,7 +78,7 @@ let plate, hzRing, hammer;
     c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 3; for (let i = 0; i <= 9; i++) { c.beginPath(); c.moveTo(i * 57, 0); c.lineTo(i * 57, 512); c.stroke(); c.beginPath(); c.moveTo(0, i * 57); c.lineTo(512, i * 57); c.stroke(); }
     for (let k = 0; k < 140; k++) { c.fillStyle = `rgba(255,255,255,${Math.random() * .05})`; c.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 30, 1); }
   });
-  add(new THREE.BoxGeometry(A * 2, .4, A * 2), M(0xffffff, { map: t, metalness: .5, roughness: .7 }), 0, -.2, 0, g);
+  add(new THREE.BoxGeometry(AX * 2, .4, AZ * 2), M(0xffffff, { map: rectT(t), metalness: .5, roughness: .7 }), 0, -.2, 0, g);
   const spikeM = M(0xd8dde3, { metalness: .9, roughness: .3 });
   for (const [x, z] of SP) {
     add(new THREE.CylinderGeometry(1.6, 1.6, .06, 28), M(0x5a1418), x, .03, z, g);
@@ -90,12 +91,12 @@ let plate, hzRing, hammer;
   add(new THREE.BoxGeometry(.5, 4.2, .5), M(0x555c66), HZ.x, 1.2, -A - .6, g);
   add(new THREE.BoxGeometry(.25, .25, 3.1), M(0x777f8a), 0, 0, 1.6, hammer);
   add(new THREE.BoxGeometry(1.3, 1, 1), M(0x2a2e34, { metalness: .8 }), 0, 0, 3.1, hammer);
-  ARB.scrap = [box(0, -.2, 0, A, .2, A)];
+  ARB.scrap = [box(0, -.2, 0, AX, .2, AZ)];
 }
 
 // 熔爐場：黑鐵地面、邊緣熔岩溝、四個定時噴火口
 const LV = 1.4;   // 熔岩溝寬度
-const VENT = [[-4, 0, 0], [4, 0, 0], [0, -4.5, 1], [0, 4.5, 1]];   // x, z, 哪一組（兩組輪流噴）
+const VENT = [[-5.5, 0, 0], [5.5, 0, 0], [0, -4.2, 1], [0, 4.2, 1]];   // x, z, 哪一組（兩組輪流噴）
 const VR = 1.15;
 const flames = [], ventGlow = [];
 let lavaM;
@@ -106,12 +107,12 @@ let lavaM;
     for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { c.fillStyle = (i * 3 + j) % 4 ? '#242120' : '#2b2624'; c.fillRect(i * 64 + 2, j * 64 + 2, 60, 60); }
     c.strokeStyle = 'rgba(255,110,30,.35)'; c.lineWidth = 2; for (let k = 0; k < 18; k++) { c.beginPath(); let x = Math.random() * 512, y = Math.random() * 512; c.moveTo(x, y); for (let s = 0; s < 4; s++) { x += (Math.random() - .5) * 60; y += (Math.random() - .5) * 60; c.lineTo(x, y); } c.stroke(); }
   });
-  add(new THREE.BoxGeometry(A * 2, .4, A * 2), M(0xffffff, { map: t, metalness: .6, roughness: .8 }), 0, -.2, 0, g);
+  add(new THREE.BoxGeometry(AX * 2, .4, AZ * 2), M(0xffffff, { map: rectT(t), metalness: .6, roughness: .8 }), 0, -.2, 0, g);
   const lt = tex(c => { const gr = c.createLinearGradient(0, 0, 512, 512); gr.addColorStop(0, '#ff5a1a'); gr.addColorStop(.5, '#ffb02e'); gr.addColorStop(1, '#ff3d0a'); c.fillStyle = gr; c.fillRect(0, 0, 512, 512); for (let k = 0; k < 80; k++) { c.fillStyle = `rgba(80,10,0,${.2 + Math.random() * .4})`; c.beginPath(); c.arc(Math.random() * 512, Math.random() * 512, 6 + Math.random() * 26, 0, 7); c.fill(); } }, 3);
   lavaM = new THREE.MeshBasicMaterial({ map: lt });
-  for (const [x, z, w, d] of [[0, -A + LV / 2, A * 2, LV], [0, A - LV / 2, A * 2, LV], [-A + LV / 2, 0, LV, A * 2 - LV * 2], [A - LV / 2, 0, LV, A * 2 - LV * 2]]) { const m = add(new THREE.BoxGeometry(w, .05, d), lavaM, x, .03, z, g); m.receiveShadow = false; }
+  for (const [x, z, w, d] of [[0, -AZ + LV / 2, AX * 2, LV], [0, AZ - LV / 2, AX * 2, LV], [-AX + LV / 2, 0, LV, AZ * 2 - LV * 2], [AX - LV / 2, 0, LV, AZ * 2 - LV * 2]]) { const m = add(new THREE.BoxGeometry(w, .05, d), lavaM, x, .03, z, g); m.receiveShadow = false; }
   const edgeM = M(0x4a4038, { metalness: .5 });
-  for (const [x, z, w, d] of [[0, -A + LV, A * 2 - LV * 2 + .2, .12], [0, A - LV, A * 2 - LV * 2 + .2, .12], [-A + LV, 0, .12, A * 2 - LV * 2], [A - LV, 0, .12, A * 2 - LV * 2]]) add(new THREE.BoxGeometry(w, .1, d), edgeM, x, .05, z, g);
+  for (const [x, z, w, d] of [[0, -AZ + LV, AX * 2 - LV * 2 + .2, .12], [0, AZ - LV, AX * 2 - LV * 2 + .2, .12], [-AX + LV, 0, .12, AZ * 2 - LV * 2], [AX - LV, 0, .12, AZ * 2 - LV * 2]]) add(new THREE.BoxGeometry(w, .1, d), edgeM, x, .05, z, g);
   const fM = () => new THREE.MeshBasicMaterial({ color: 0xff8a1f, transparent: true, opacity: 0, depthWrite: false });
   for (const [x, z] of VENT) {
     add(new THREE.CylinderGeometry(VR, VR, .06, 24), M(0x111111, { metalness: .8 }), x, .03, z, g);
@@ -122,7 +123,7 @@ let lavaM;
     const inner = add(new THREE.ConeGeometry(VR * .5, 2.4, 12, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0, depthWrite: false }), 0, 1.2, 0, f); inner.rotation.x = Math.PI; inner.castShadow = false;
     f.userData = { outer, inner }; f.scale.set(1, .01, 1); flames.push(f);
   }
-  ARB.forge = [box(0, -.2, 0, A, .2, A)];
+  ARB.forge = [box(0, -.2, 0, AX, .2, AZ)];
 }
 
 // 冰面場：冰地打滑、中間冰窟窿（掉下去直接輸）
@@ -135,13 +136,13 @@ const HOLE = 1.9;   // 冰窟窿半寬（方形）
     for (let k = 0; k < 200; k++) { c.fillStyle = `rgba(255,255,255,${Math.random() * .35})`; c.fillRect(Math.random() * 512, Math.random() * 512, 3, 3); }
   });
   const iceM = M(0xffffff, { map: t, metalness: .1, roughness: .15 });
-  const H = HOLE, w2 = (A - H);
-  for (const [x, z, hx, hz] of [[0, (H + A) / 2, A, w2 / 2], [0, -(H + A) / 2, A, w2 / 2], [(H + A) / 2, 0, w2 / 2, H], [-(H + A) / 2, 0, w2 / 2, H]]) add(new THREE.BoxGeometry(hx * 2, .4, hz * 2), iceM, x, -.2, z, g);
+  const H = HOLE, ICE = [[0, (H + AZ) / 2, AX, (AZ - H) / 2], [0, -(H + AZ) / 2, AX, (AZ - H) / 2], [(H + AX) / 2, 0, (AX - H) / 2, H], [-(H + AX) / 2, 0, (AX - H) / 2, H]];
+  for (const [x, z, hx, hz] of ICE) add(new THREE.BoxGeometry(hx * 2, .4, hz * 2), iceM, x, -.2, z, g);
   add(new THREE.BoxGeometry(H * 2, .1, H * 2), new THREE.MeshBasicMaterial({ color: 0x06202e }), 0, -2.2, 0, g);
   const rim = M(0xeefaff, { roughness: .2 });
   for (const [x, z, w, d] of [[0, -H, H * 2 + .24, .12], [0, H, H * 2 + .24, .12], [-H, 0, .12, H * 2], [H, 0, .12, H * 2]]) add(new THREE.BoxGeometry(w, .08, d), rim, x, .02, z, g);
   for (const [x, z] of [[-H, -H], [H, -H], [-H, H], [H, H]]) add(new THREE.ConeGeometry(.25, .5, 6), new THREE.MeshBasicMaterial({ color: 0xff4d5a }), x, .25, z, g);
-  ARB.ice = [[0, (H + A) / 2, A, w2 / 2], [0, -(H + A) / 2, A, w2 / 2], [(H + A) / 2, 0, w2 / 2, H], [-(H + A) / 2, 0, w2 / 2, H]].map(([x, z, hx, hz]) => box(x, -.2, z, hx, .2, hz));
+  ARB.ice = ICE.map(([x, z, hx, hz]) => box(x, -.2, z, hx, .2, hz));
 }
 let curAr = null;
 function setArena(k) {
@@ -154,7 +155,7 @@ function setArena(k) {
 setArena('scrap');
 const GRIP = { scrap: 1, forge: 1, ice: .28 };
 // 陷阱位置：給 AI 推人用
-const HZPTS = { scrap: SP.concat([[HZ.x, HZ.z]]), forge: VENT.map(v => [v[0], v[1]]).concat([[0, -A + .6], [0, A - .6], [-A + .6, 0], [A - .6, 0]]), ice: [[0, 0]] };
+const HZPTS = { scrap: SP.concat([[HZ.x, HZ.z]]), forge: VENT.map(v => [v[0], v[1]]).concat([[0, -AZ + .6], [0, AZ - .6], [-AX + .6, 0], [AX - .6, 0]]), ice: [[0, 0]] };
 const AVOID = { scrap: SP.map(p => [p[0], p[1], 3]).concat([[HZ.x, HZ.z, 2.4]]), forge: VENT.map(v => [v[0], v[1], 2]), ice: [[0, 0, 3.4]] };
 
 // ---------- 機器人外觀（車庫預覽和比賽共用） ----------
@@ -248,11 +249,11 @@ function makeVisual(bd, col) {
       p.userData.s = s;
     }
     if (t === 'hammer') {
-      const a = new THREE.Group(); a.position.set(0, .08, -.3); p.add(a);
+      const a = new THREE.Group(); a.position.set(0, .1, .15); p.add(a);
       det(new THREE.CylinderGeometry(.12, .12, .2, 12), X.yel, 0, 0, 0, a).rotation.z = Math.PI / 2;
-      add(RB(.14, .14, 1.3, .04), X.dark, 0, 0, .65, a);
-      add(RB(.55, .4, .4, .08), X.steel, 0, 0, 1.3, a); det(new THREE.BoxGeometry(.57, .1, .42), X.yel, 0, 0, 1.3, a);
-      a.rotation.x = -1.1; p.userData.a = a;
+      const L = 2.15; add(RB(.15, .15, L, .05), X.dark, 0, 0, L / 2, a); det(new THREE.BoxGeometry(.18, .18, .1), X.yel, 0, 0, L * .5, a);
+      add(RB(.6, .44, .44, .09), X.steel, 0, 0, L, a); det(new THREE.BoxGeometry(.62, .11, .46), X.yel, 0, 0, L, a);
+      a.rotation.x = -1.35; p.userData.a = a; p.userData.hs = Math.asin(clamp((h / 2 + .08 - .12) / L, 0, .5));   // 砸下去的角度：錘頭剛好落在對手車頂高度
     }
     if (t === 'plow') {
       // 推土機鏟：有厚度的弧形鏟面（下緣、上緣往前，中間凹進去）+ 刀口 + 兩支推臂 + 兩支油壓桿
@@ -298,13 +299,13 @@ function makeBot(bd, side, name, opt = {}) {
   const S = calc(bd), c = CH[bd.ch], [w, h, l] = c.sz;
   const body = new CANNON.Body({ mass: S.mass, material: mBot, linearDamping: .05, angularDamping: .35 });
   body.addShape(new CANNON.Box(new CANNON.Vec3(w / 2, h / 2, l / 2)));
-  body.position.set(side ? 4 : -4, h / 2 + .15, side ? -3.2 : 3.2); body.quaternion.setFromEuler(0, side ? Math.PI * .75 : -Math.PI * .25, 0);
+  const sx = side ? 6 : -6, sz = side ? -2 : 2; body.position.set(sx, h / 2 + .15, sz); body.quaternion.setFromEuler(0, Math.atan2(-sx * 2, -sz * 2), 0);   // 左右兩邊出發、面對對手
   world.addBody(body);
   const g = makeVisual(bd, opt.col); scene.add(g);
   const parts = {};
   for (const m of c.mounts) { const t = bd.m[m]; if (!t || t === 'none') continue; const mhp = PHP(t); parts[m] = { t, mhp, hp: mhp * (opt.php && opt.php[m] != null ? opt.php[m] : 1), dead: 0 }; }
   const mhp = S.hp;
-  return { bd, S, c, body, g, side, name, parts, hp: mhp * (opt.hp != null ? opt.hp : 1), mhp, en: S.cap, cdD: 0, boost: 0, flipT: 0, dmgOut: 0, hits: 0, hurtT: 0, stun: 0, spikeCd: 0, lavaCd: 0, flameCd: 0, alive: true,
+  return { bd, S, c, body, g, side, name, parts, mainM: S.wpn.length ? S.wpn[0].m : null, rev: false, hp: mhp * (opt.hp != null ? opt.hp : 1), mhp, en: S.cap, cdD: 0, boost: 0, flipT: 0, dmgOut: 0, hits: 0, hurtT: 0, stun: 0, spikeCd: 0, lavaCd: 0, flameCd: 0, alive: true,
     flips: 0, wasFlip: 0, everFlip: 0, lost: 0, hz: { spike: 0, hammer: 0, plate: 0, flame: 0, lava: 0 }, hazIn: 0,
     wpn: S.wpn.map(x => ({ ...x, cd: 0, spin: 0, part: g.userData.parts[x.m] })) };
 }
@@ -328,5 +329,7 @@ const axisOf = (b, m) => { const f = fwd(b.body), r = new CANNON.Vec3(f.z, 0, -f
 const sparks = [], debris = [];
 const sparkGeo = new THREE.BoxGeometry(.07, .07, .07);
 function spark(p, n = 14, col = 0xffd23f, sp = 7) { for (let i = 0; i < n; i++) { const m = new THREE.Mesh(sparkGeo, new THREE.MeshBasicMaterial({ color: col })); m.position.copy(p); scene.add(m); sparks.push({ m, v: new THREE.Vector3((Math.random() - .5) * sp, Math.random() * sp * .8, (Math.random() - .5) * sp), t: .5 + Math.random() * .4 }); } }
-let shakeA = 0; const shake = a => { shakeA = Math.max(shakeA, a); };
+let shakeA = 0, punchT = 0, punchCd = 0; const punchP = new THREE.Vector3();
+// 大事件（武器打中、零件被打飛、機關）時：鏡頭短暫拉近到兩台車中間
+const shake = a => { shakeA = Math.max(shakeA, a); if (a >= .35 && punchCd <= 0 && state === 'play' && bots.length > 1) { const p0 = bots[0].body.position, p1 = bots[1].body.position; punchP.set((p0.x + p1.x) / 2, 0, (p0.z + p1.z) / 2); punchT = .9; punchCd = 1.6; } };
 let sayT = 0; function say(t) { $('say').textContent = t; $('say').style.opacity = 1; sayT = 1.4; }

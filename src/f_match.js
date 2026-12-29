@@ -33,12 +33,12 @@ function startMatch(cfg) {
   else { const O = OPP[cfg.o]; ob = O.b; on = O.n; ocol = parseInt(O.col.slice(1), 16); sk = O.sk; st = O.st; }
   const a = makeBot(ob, 1, on, { col: ocol, hp: cfg.kind === 'tut' ? .5 : 1 });
   a.ai = { jx: 0, jy: 0, react: .6, sk, st };
-  bots = [p, a]; buildRange(p);
+  bots = [p, a]; buildRange(p); setBtns(p); setRev(p, false); $('bR').hidden = cfg.kind === 'tut';
   p.snd = AU.loop('engine'); for (const b of bots) for (const w of b.wpn) if (w.t === 'spinner' || w.t === 'drum') w.snd = AU.loop('spin');
   $('n0').textContent = botName(SV.cur); $('n1').textContent = on + '・' + CH[ob.ch].n;
   buildMini();
   T = 120; haz = { plateT: 5, hamT: 7, hamPh: 0, hit: 0, v: [3, 6], vf: [0, 0], vid: [0, 0] }; slow = 0; winner = null; simT = 0; lastBang = -1;
-  $('ban').hidden = true; koBot = null; showView('match'); camDist = innerHeight > innerWidth ? 30 : 19;
+  $('ban').hidden = true; koBot = null; showView('match'); camDist = fitDist(innerWidth / innerHeight); camT.set(0, 0, 0); punchT = 0;
   $('bW').classList.toggle('off', !p.wpn.length);
   $('tm').style.visibility = cfg.kind === 'tut' ? 'hidden' : 'visible';
   if (cfg.kind === 'tut') { state = 'play'; tutS = 0; tutK = 0; haz.move = 0; $('skip').hidden = false; tip('用左手在畫面左半邊拖曳，開車'); }

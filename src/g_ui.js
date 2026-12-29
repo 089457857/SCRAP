@@ -65,7 +65,7 @@ const ptIcon = (k, sz = 44) => PT[k] && PT[k].img ? `<img class="pic" src="${PT[
 
 // ---------- 主線分頁 ----------
 function renderMain() {
-  let h = '';
+  let h = '<div class="mcL">';
   // 新手任務
   const qLeft = QUEST.filter(q => !SV.qc[q.id]);
   if (qLeft.length) {
@@ -81,6 +81,7 @@ function renderMain() {
   }
   h += `<div class="box" style="opacity:.6"><b>聯賽（排名賽）</b><div class="muted">跟 AI 車隊打積分、升段位，之後換成真人對戰。即將開放。</div></div>`;
   h += `<div class="lockbox">重量級・全國大賽<br><span class="muted">即將推出</span></div><div class="lockbox">中量級・城市聯賽<br><span class="muted">拿下輕量級冠軍後開放（即將推出）</span></div>`;
+  h += '</div><div class="mcR">';
   h += `<div class="cls"><b>輕量級</b><span>地下車庫聯賽・上限 ${CLS.light.cap} 公斤</span></div>`;
   // 淘汰賽
   const koOpen = SV.tower >= LIGHT.length;
@@ -93,6 +94,7 @@ function renderMain() {
       <span class="no">${i + 1}</span>${ava(O, 38)}<span class="who"><b>${O.n}${O.rival ? '<span class="tag">宿敵</span>' : ''}</b><small>「${O.nick}」・${AR[s.ar].n}</small></span>
       ${SV.grade && SV.grade['L' + i] ? `<span class="gb g${SV.grade['L' + i]}">${SV.grade['L' + i]}</span>` : ''}<span class="star">${st.map(v => v ? '<b>★</b>' : '★').join('')}</span></button>`;
   });
+  h += '</div>';
   h += '</div>';
   $('pgMain').innerHTML = h;
   const c = $('curNode'); if (c && !renderMain.did) { renderMain.did = 1; setTimeout(() => c.scrollIntoView({ block: 'center' }), 0); }

@@ -7,10 +7,24 @@ cv.addEventListener('pointerdown', e => { if (state !== 'menu' || tab !== 'bot' 
 cv.addEventListener('pointermove', e => { if (!grab.on || !preview) return; const dx = e.clientX - grab.x, now = performance.now(), dtm = Math.max(1, now - grab.t); grab.x = e.clientX; grab.t = now; const a = dx * .012; preview.rotation.y += a; grab.v = a / dtm * 1000 * .6; grab.idle = 0; });
 const grabEnd = () => { grab.on = 0; grab.idle = 0; }; cv.addEventListener('pointerup', grabEnd); cv.addEventListener('pointercancel', grabEnd);
 const STEP = 1 / 60; let acc = 0, last = performance.now(), miniK = 0;
-const camT = new THREE.Vector3(), camKo = new THREE.Vector3(); let camDist = 25;
+const camT = new THREE.Vector3(), camKo = new THREE.Vector3(); let camDist = 25; const CY = .86, CZ = .52;   // 比賽鏡頭角度：偏俯視，看得清場地
+const fitC = {}, fitCam = new THREE.PerspectiveCamera(42, 1, .1, 200), fitV = new THREE.Vector3();
+function fitDist(asp) {
+  const key = asp.toFixed(2); if (fitC[key]) return fitC[key];
+  fitCam.aspect = asp; fitCam.updateProjectionMatrix(); const EX = AX + .8, E = AZ + .8;
+  let lo = 8, hi = 80;
+  for (let i = 0; i < 24; i++) {
+    const d = (lo + hi) / 2; fitCam.position.set(0, d * CY, d * CZ); fitCam.lookAt(0, 0, -.5); fitCam.updateMatrixWorld();
+    let ok = true; for (const [x, z] of [[-EX, -E], [EX, -E], [-EX, 0], [EX, 0], [-EX * .9, E], [EX * .9, E]]) { fitV.set(x, 0, z).project(fitCam); if (Math.abs(fitV.x) > 1 || (z < 0 ? fitV.y > .8 : fitV.y < -.85)) ok = false; }   // 左右放得下（最靠近鏡頭的兩角可以稍微切到）；上面留給血條
+    if (ok) hi = d; else lo = d;
+  }
+  return fitC[key] = hi;
+}
+const PORT = matchMedia('(orientation: portrait)');
 function frame(nowT) {
   requestAnimationFrame(frame);
   let dt = Math.min(.05, (nowT - last) / 1000); last = nowT;
+  if (PORT.matches) dt = 0;   // 手機直拿時（畫面提示請轉橫）比賽先暫停
   if (slow > 0) { slow -= dt; dt *= .3; if (slow <= 0 && state === 'ko') finish(); }
   if (state === 'intro') { introT -= dt; if (introT <= 0) { state = 'count'; $('vs').hidden = true; cdT = 0; cdN = 4; } }
   if (state === 'count') {   // 3、2、1、開打
@@ -25,21 +39,25 @@ function frame(nowT) {
   for (const b of bots) { b.g.position.copy(b.body.position); b.g.quaternion.copy(b.body.quaternion); b.g.userData.paint.material.emissive.setHex(b.hurtT > 0 ? 0x661111 : 0); }
   if (state === 'menu') {
     if (tab === 'bot' && preview) {   // 車庫：只畫在零件面板以外的那一塊（直式在上方、橫式在左邊）
-      if (!grab.on) { grab.v *= Math.pow(.04, dt); grab.idle += dt; preview.rotation.y += grab.v * dt + (grab.idle > 3 ? dt * .6 : 0); } for (const p of Object.values(preview.userData.parts)) { if (p.userData.s) p.userData.s.rotation[p.userData.bl ? 'y' : 'x'] += dt * 8; }
+      if (!grab.on) { grab.v *= Math.pow(.04, dt); grab.idle += dt; preview.rotation.y += grab.v * dt + (grab.idle > 3 ? dt * .6 : 0); } for (const p of Object.values(preview.userData.parts)) { if (p.userData.a) p.userData.a.rotation.x = -.5; if (p.userData.s) p.userData.s.rotation[p.userData.bl ? 'y' : 'x'] += dt * 8; }
       const r = $('gar').getBoundingClientRect(), W = innerWidth, H = innerHeight, top = $('top').getBoundingClientRect().bottom - 10;
-      const vw = r.left > 0 ? r.left : W, vb = r.left > 0 ? H - parseFloat(getComputedStyle($('tabs')).height) : r.top, vh = Math.max(100, vb - top);
-      R.setScissorTest(true); R.setViewport(0, H - vb, vw, vh); R.setScissor(0, 0, W, H); R.setClearColor(0x0b0f16); R.clear();
-      cam.aspect = vw / vh; const sz = CH[SV.bots[SV.cur].ch].sz, fitK = clamp(Math.max(sz[0], sz[2]) / 1.8, .9, 1.35), dd = (cam.aspect < 1.3 ? 3.3 : 4.4) * fitK; cam.position.set(GX, dd * .5, dd); cam.lookAt(GX, .25, 0); cam.updateProjectionMatrix(); R.render(scene, cam); R.setScissorTest(false); R.setViewport(0, 0, W, H);
+      const L = r.left > 0, x0 = L ? $('tabs').getBoundingClientRect().right : 0, vw = Math.max(100, (L ? r.left : W) - x0), vb = L ? H : r.top, vh = Math.max(100, vb - top);
+      R.setScissorTest(true); R.setViewport(x0, H - vb, vw, vh); R.setScissor(0, 0, W, H); R.setClearColor(0x0b0f16); R.clear();
+      cam.aspect = vw / vh; const sz = CH[SV.bots[SV.cur].ch].sz, fitK = clamp(Math.max(sz[0], sz[2]) / 1.8, .9, 1.35), dd = 4.2 * fitK / Math.pow(Math.min(1.2, cam.aspect) / 1.2, .9); cam.position.set(GX, dd * .5, dd); cam.lookAt(GX, .25, 0); cam.updateProjectionMatrix(); R.render(scene, cam); R.setScissorTest(false); R.setViewport(0, 0, W, H);
     }
     return;
   }
   const portrait = innerHeight > innerWidth;
-  const P0 = bots[0].body.position, P1 = bots[1].body.position, k = portrait ? .38 : .25;
-  camT.set((P0.x + P1.x) * k, 0, (P0.z + P1.z) * k);
-  const sepX = Math.abs(P0.x - P1.x); let want = portrait ? clamp(19 + sepX * 1.35, 21, 31) : clamp(15 + sepX * .5, 16, 21);   // 直式螢幕比較窄：兩台車離越遠鏡頭拉越遠
-  if (state === 'ko' && koBot) { want = portrait ? 13 : 10; const K = koBot.body.position; camT.set(camKo.x += (K.x - camKo.x) * Math.min(1, dt * 4), 0, camKo.z += (Math.max(-A, K.z) - camKo.z) * Math.min(1, dt * 4)); } else camKo.copy(camT);   // 擊倒：鏡頭拉近被擊倒的那台
-  camDist += (want - camDist) * Math.min(1, dt * (state === 'ko' ? 5 : 2.5)); const dist = camDist;
-  cam.position.set(camT.x + (Math.random() - .5) * shakeA, dist * .78 + (Math.random() - .5) * shakeA, camT.z + dist * .72);
+  // 平常：固定看整個擂台（依螢幕比例算出剛好放得下的距離）；大事件：短暫拉近
+  const fitD = fitDist(innerWidth / innerHeight);
+  punchCd -= dt; if (punchT > 0) punchT -= dt;
+  let want = fitD, tx = 0, tz = 0;
+  if (punchT > 0) { want = fitD * .6; tx = clamp(punchP.x, -AX * .55, AX * .55); tz = clamp(punchP.z, -A * .55, A * .55); }
+  if (state === 'ko' && koBot) { want = portrait ? 13 : 10; const K = koBot.body.position; tx = K.x; tz = Math.max(-A, K.z); }   // 擊倒：鏡頭拉近被擊倒的那台
+  const zin = punchT > 0 || state === 'ko', rate = Math.min(1, dt * (zin ? 5 : 2.2));
+  camT.x += (tx - camT.x) * rate; camT.z += (tz - camT.z) * rate; camKo.copy(camT);
+  camDist += (want - camDist) * rate; const dist = camDist;
+  cam.position.set(camT.x + (Math.random() - .5) * shakeA, dist * CY + (Math.random() - .5) * shakeA, camT.z + dist * CZ); scene.fog.near = dist * 1.1; scene.fog.far = dist * 2.2;
   cam.lookAt(camT.x, 0, camT.z - .5);
   shakeA *= .88;
   if (sayT > 0) { sayT -= dt; if (sayT <= 0) $('say').style.opacity = 0; }
@@ -63,14 +81,14 @@ function tick(dt) {
     // 保險：往上的速度有上限；萬一還是跑出圍牆外，拉回場內
     const BP = b.body.position, BV = b.body.velocity;
     if (BV.y > 15) BV.y = 15;
-    const lim = A - .6; if (Math.abs(BP.x) > A + .2 || Math.abs(BP.z) > A + .2) { BP.x = clamp(BP.x, -lim, lim); BP.z = clamp(BP.z, -lim, lim); BV.x *= -.3; BV.z *= -.3; }
+    if (Math.abs(BP.x) > AX + .2 || Math.abs(BP.z) > AZ + .2) { BP.x = clamp(BP.x, -AX + .6, AX - .6); BP.z = clamp(BP.z, -AZ + .6, AZ - .6); BV.x *= -.3; BV.z *= -.3; }
     const fl = upv(b.body).y < .3; if (fl && !b.wasFlip) { b.flips++; b.everFlip = 1; } b.wasFlip = fl;
     if (fl && b.body.velocity.length() < 3) { b.flipT += dt; if (b.flipT >= 10) ko(b, '翻倒超過 10 秒，翻不回來！'); } else b.flipT = 0;   // 翻倒 10 秒就輸
   }
   if (state === 'play') hazards(dt);
   world.step(dt);
   if (MX.kind === 'tut' && state === 'play') {
-    if (tutS === 0) { if (Math.hypot(cp.x, cp.y) > .3) haz.move += dt; if (haz.move > 1.2) { tutS = 1; tip('開到假人旁邊，按「武器」把它鏟起來'); } }
+    if (tutS === 0) { if (Math.hypot(cp.x, cp.y) > .3) haz.move += dt; if (haz.move > 1.2) { tutS = 1; tip('開到假人旁邊，按右下角的「主武器」把它鏟起來'); } }
     else if (tutS === 1) { if ((p.wh || 0) >= 1) { tutS = 2; tip('按「衝刺」撞過去！'); } }
     else if (tutS === 2) { if ((p.dashes || 0) >= 1 && (tutK & 4)) { tutS = 3; tip('把假人打到不能動！'); } }
   }

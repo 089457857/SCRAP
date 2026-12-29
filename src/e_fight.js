@@ -1,6 +1,6 @@
 
 // ---------- 輸入 ----------
-const inp = { x: 0, y: 0, w: 0, d: 0, s: 0 }, keys = {};
+const inp = { x: 0, y: 0, w: 0, v: 0, d: 0, s: 0 }, keys = {};
 addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
 let jid = null, jx0 = 0, jy0 = 0; const stick = $('stick'), knob = $('knob');
@@ -8,12 +8,23 @@ $('joy').addEventListener('pointerdown', e => { jid = e.pointerId; jx0 = e.clien
 $('joy').addEventListener('pointermove', e => { if (e.pointerId !== jid) return; let dx = e.clientX - jx0, dy = e.clientY - jy0; const L = Math.hypot(dx, dy), m = 50; if (L > m) { dx *= m / L; dy *= m / L; } inp.x = dx / m; inp.y = dy / m; knob.style.left = (35 + dx) + 'px'; knob.style.top = (35 + dy) + 'px'; });
 const jend = e => { if (e.pointerId !== jid) return; jid = null; inp.x = inp.y = 0; stick.style.display = 'none'; knob.style.left = knob.style.top = '35px'; };
 $('joy').addEventListener('pointerup', jend); $('joy').addEventListener('pointercancel', jend);
-for (const [id, k] of [['bW', 'w'], ['bD', 'd'], ['bS', 's']]) { const b = $(id); b.addEventListener('pointerdown', e => { inp[k] = 1; b.classList.add('on'); b.setPointerCapture(e.pointerId); }); const up = () => { inp[k] = 0; b.classList.remove('on'); }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); }
+for (const [id, k] of [['bW', 'w'], ['bV', 'v'], ['bD', 'd'], ['bS', 's']]) { const b = $(id); b.addEventListener('pointerdown', e => { inp[k] = 1; b.classList.add('on'); b.setPointerCapture(e.pointerId); }); const up = () => { inp[k] = 0; b.classList.remove('on'); }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); }
 function readPlayer() {
   let x = inp.x, y = inp.y;
   const kx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), ky = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
   if (kx || ky) { const L = Math.hypot(kx, ky); x = kx / L; y = ky / L; }
-  return { x, y, w: inp.w || keys.j, d: inp.d || keys.k, s: inp.s || keys.l || keys.shift };
+  return { x, y, w: inp.w || keys.j, v: inp.v || keys.u, d: inp.d || keys.k, s: inp.s || keys.l || keys.shift };
+}
+// 換頭：點一下，車尾變成開車的方向（後面的武器就能拿來攻擊）
+function setRev(b, on) { b.rev = on; $('bR').classList.toggle('on2', on); $('bR').innerHTML = on ? '<span>倒車中<small>點我換回</small></span>' : '換頭'; if (state === 'play' || state === 'count') AU.play('click'); }
+$('bR').addEventListener('pointerdown', e => { e.preventDefault(); const p = bots[0]; if (p && p.side === 0 && MX && MX.kind !== 'tut') setRev(p, !p.rev); });
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 'r' && bots[0] && !e.repeat) setRev(bots[0], !bots[0].rev); });
+// 武器鍵：主武器（第一把）一顆、其他武器共用副武器鍵；按鈕上顯示武器名稱
+function setBtns(b) {
+  const ws = b.wpn, main = ws.find(w => w.m === b.mainM), subs = ws.filter(w => w.m !== b.mainM);
+  $('bW').innerHTML = main ? `<span>${PT[main.t].n}<small>主武器</small></span>` : (ws.length ? '武器' : '<span>沒武器</span>');
+  $('bW').classList.toggle('off', !main);
+  $('bV').hidden = !subs.length; if (subs.length) $('bV').innerHTML = `<span>${subs.map(w => PT[w.t].n).join('<br>')}<small>副武器</small></span>`;
 }
 
 // ---------- 比賽狀態 ----------
@@ -79,7 +90,7 @@ function breakPart(b, m) {
   const isW = PT[p.t].wpn;
   say(b.side ? (isW ? '打爛對手的武器！' : '打爛對手的' + PT[p.t].n + '！') : '你的' + PT[p.t].n + '被打爛了！');
   shake(.5); AU.play('crunch');
-  if (b.side === 0) $('bW').classList.toggle('off', !b.wpn.length);
+  if (b.side === 0) setBtns(b);
 }
 function ko(b, why) { if (state !== 'play') return; b.alive = false; winner = bots.find(x => x !== b); endWhy = why; state = 'ko'; slow = 1.6; koBot = b; AU.play('ko'); $('say').style.opacity = 0; banner(b.pit ? '掉下去了！' : MX.kind === 'tut' || b.side ? '擊倒！' : '被擊倒了…', b.side || MX.kind === 'tut' ? 'var(--a)' : 'var(--r)'); }
 // 畫面中間的大字（倒數、擊倒、時間到）
@@ -87,7 +98,7 @@ function banner(t, col = 'var(--a)', small) { const e = $('ban'); e.innerHTML = 
 
 // 駕駛：搖桿方向 = 畫面方向；車子自己轉過去再往前開
 function drive(b, c, dt) {
-  const B = b.body, S = b.S, f = fwd(B), u = upv(B), h = b.c.sz[1], G = GRIP[curAr];
+  const B = b.body, S = b.S, f0 = fwd(B), f = b.rev ? new CANNON.Vec3(-f0.x, -f0.y, -f0.z) : f0, u = upv(B), h = b.c.sz[1], G = GRIP[curAr];
   const grounded = u.y > .55 && B.position.y < h / 2 + .45 && B.position.y > -.3 && b.stun <= 0;
   const drift = c.s && b.en > 2;
   if (drift) b.en -= 22 * dt;
@@ -122,10 +133,11 @@ const reach = (b, o, m, r) => (m === 'left' || m === 'right' ? b.c.sz[0] : b.c.s
 function weapons(b, o, c, dt) {
   const B = b.body, up = upv(B), O = o.body, oh = Math.max(o.c.sz[0], o.c.sz[2]) / 2;
   for (const w of b.wpn) {
+    const fire = w.m === b.mainM ? c.w : c.v;   // 主武器聽主武器鍵，其他聽副武器鍵
     w.cd -= dt; const P = w.part, ax = axisOf(b, w.m), mid = () => new THREE.Vector3((B.position.x + O.position.x) / 2, .55, (B.position.z + O.position.z) / 2);
     if (w.t === 'flipper') {
       const f = P.userData.f; f.rotation.x += ((w.cd > .9 ? -1.1 : .28) - f.rotation.x) * Math.min(1, dt * 18);
-      if (c.w && w.cd <= 0 && b.en >= 22) {
+      if (fire && w.cd <= 0 && b.en >= 22) {
         b.en -= 22; w.cd = 1.2; f.rotation.x = -1.1; AU.play('flip');
         if (up.y < .3) { B.velocity.y += 7; B.angularVelocity.x += 7; B.angularVelocity.z += 4; say(b.side ? '對手自己翻回來了' : '自己翻回來！'); continue; }   // 翻倒時：用鏟子把自己撐回來
         if (inRange(b, o, w)) {
@@ -136,7 +148,7 @@ function weapons(b, o, c, dt) {
       }
     }
     if (w.t === 'spinner' || w.t === 'drum') {
-      const boost = c.w && b.en > 1; if (boost) b.en -= 18 * dt;
+      const boost = fire && b.en > 1; if (boost) b.en -= 18 * dt;
       w.spin = Math.min(boost ? 1.25 : 1, w.spin + dt * (boost ? .9 : .45));
       if (w.t === 'spinner') { P.userData.s.rotation.y += w.spin * 40 * dt; P.userData.bl.material.color.setHex(w.spin > .7 ? 0xffffff : 0x9aa3ad); }
       else P.userData.s.rotation.x += w.spin * 35 * dt;
@@ -150,9 +162,9 @@ function weapons(b, o, c, dt) {
       }
     }
     if (w.t === 'hammer') {
-      const a = P.userData.a; a.rotation.x += ((w.cd > .75 ? .35 : -1.1) - a.rotation.x) * Math.min(1, dt * (w.cd > .75 ? 30 : 6));
-      if (c.w && w.cd <= 0 && b.en >= 20) {
-        b.en -= 20; w.cd = 1.1; a.rotation.x = .35; AU.play('swing');
+      const a = P.userData.a; const down = w.cd > 1.45; a.rotation.x += ((down ? P.userData.hs : -1.35) - a.rotation.x) * Math.min(1, dt * (down ? 30 : 4));
+      if (fire && w.cd <= 0 && b.en >= 20) {
+        b.en -= 20; w.cd = 1.8; a.rotation.x = P.userData.hs; AU.play('swing');
         if (inRange(b, o, w)) { b.wh = (b.wh || 0) + 1; damage(o, 15, b, null, null, true); O.velocity.y -= 5; o.stun = .5; AU.play('thud'); spark(new THREE.Vector3(O.position.x, .9, O.position.z), 20, 0xffffff, 7); shake(.45); say('重錘砸中！'); }
       }
     }
@@ -165,17 +177,17 @@ function inRange(b, o, w) {
   if (w.t === 'flipper') return zone(b, o, w.m, .3, reach(b, o, w.m, 1.05), .75 + oh * .55);
   if (w.t === 'spinner') return zone(b, o, w.m, .3, reach(b, o, w.m, .95), 1.45);
   if (w.t === 'drum') return zone(b, o, w.m, .3, reach(b, o, w.m, .55), .75 + oh * .5);
-  if (w.t === 'hammer') return zone(b, o, 'front', .2, 2.5, 1.1);
+  if (w.t === 'hammer') return zone(b, o, 'front', .2, HREACH, 1.15);
   return false;
 }
-const WLEN = { flipper: 1.05, spinner: .95, drum: .55 };
+const WLEN = { flipper: 1.05, spinner: .95, drum: .55 }, HREACH = 3.3;   // 重錘：長柄，打得遠、出手慢
 // 範圍提示：你的車每把武器前面的地上一塊淡淡的框；對手進到範圍就變亮
 function buildRange(b) {
   b.rng = {};
   const [w, h, l] = b.c.sz;
   for (const x of b.wpn) {
     const m = x.t === 'hammer' ? 'front' : x.m, side = m === 'left' || m === 'right';
-    const len = x.t === 'hammer' ? Math.max(.5, 2.5 - l / 2 - .5) : WLEN[x.t], wid = x.t === 'spinner' ? 2.5 : (side ? l : w) + .35;
+    const len = x.t === 'hammer' ? Math.max(.5, HREACH - l / 2 - .5) : WLEN[x.t], wid = x.t === 'spinner' ? 2.5 : (side ? l : w) + .35;
     const g = new THREE.Group(), half = (side ? w : l) / 2;
     const fill = new THREE.Mesh(new THREE.PlaneGeometry(wid, len), new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: .14, depthWrite: false }));
     fill.rotation.x = -Math.PI / 2; fill.position.set(0, 0, half + len / 2); g.add(fill);
@@ -187,17 +199,17 @@ function buildRange(b) {
 }
 function rangeUI(b, o) {
   if (!b.rng) return;
-  let ready = false; const up = upv(b.body).y > .6;
+  let ready = false, rM = false, rS = false; const up = upv(b.body).y > .6;
   for (const [m, r] of Object.entries(b.rng)) {
     const w = b.wpn.find(x => x.m === m);
     if (!w) { b.g.remove(r.g); delete b.rng[m]; continue; }
     const hit = up && o.alive && inRange(b, o, w), can = w.t === 'spinner' || w.t === 'drum' ? w.spin > .35 : w.cd <= 0 && b.en >= (w.t === 'hammer' ? 20 : 22);
     r.g.visible = up;
     r.fill.material.opacity = hit ? (can ? .45 : .25) : .14; r.edge.material.opacity = hit ? 1 : .6;
-    if (hit && can) ready = true;
+    if (hit && can) { ready = true; if (m === b.mainM) rM = true; else rS = true; }
   }
   if (ready && !b.wasReady && state === 'play') AU.play('ready'); b.wasReady = ready;
-  $('bW').classList.toggle('ready', ready && state === 'play');
+  $('bW').classList.toggle('ready', rM && state === 'play'); $('bV').classList.toggle('ready', rS && state === 'play');
 }
 
 // 碰撞：撞得越猛越痛；尖刺板反傷
@@ -239,7 +251,7 @@ function aiCtl(b, o, dt) {
     else { tx = O.position.x - of.x * 1.3; tz = O.position.z - of.z * 1.3; if (dist < 3) { tx = O.position.x; tz = O.position.z; } }
     const av = .5 + sk * 1.8;   // 技術越好越會閃陷阱
     for (const [x, z, r] of AVOID[curAr]) { const d = Math.hypot(B.position.x - x, B.position.z - z); if (d < r) { tx += (B.position.x - x) * av; tz += (B.position.z - z) * av; } }
-    if (curAr === 'forge') { const e = A - LV - 1.3; if (Math.abs(B.position.x) > e) tx -= Math.sign(B.position.x) * 3 * av; if (Math.abs(B.position.z) > e) tz -= Math.sign(B.position.z) * 3 * av; }
+    if (curAr === 'forge') { const ex = AX - LV - 1.3, e = AZ - LV - 1.3; if (Math.abs(B.position.x) > ex) tx -= Math.sign(B.position.x) * 3 * av; if (Math.abs(B.position.z) > e) tz -= Math.sign(B.position.z) * 3 * av; }
     const jit = (1 - sk) * .7;
     const dx = tx - B.position.x, dz = tz - B.position.z, L = Math.hypot(dx, dz) || 1;
     I.jx = dx / L + (Math.random() - .5) * jit; I.jy = dz / L + (Math.random() - .5) * jit;
@@ -250,7 +262,7 @@ function aiCtl(b, o, dt) {
   if (pusher) dash = facing && b.en > 45 && Math.random() < .04 + .1 * sk;
   else if (I.st === 'ram') dash = facing && b.en > 40 && dist < 6 && Math.random() < .03 + .06 * sk;
   else dash = facing && b.en > 70 && Math.random() < .015;
-  return { x: I.jx, y: I.jy, w: anyHit || (flipped && b.wpn.some(w => w.t === 'flipper')), d: dash, s: 0 };
+  const aw = anyHit || (flipped && b.wpn.some(w => w.t === 'flipper')); return { x: I.jx, y: I.jy, w: aw, v: aw, d: dash, s: 0 };
 }
 
 // ---------- 陷阱 ----------
@@ -298,7 +310,7 @@ function hazards(dt) {
     });
     // 熔岩溝：掉進邊緣就一直燙，還會被彈回場中
     lavaM.map.offset.x += dt * .03; lavaM.map.offset.y += dt * .02;
-    for (const b of bots) { const p = b.body.position; if ((Math.abs(p.x) > A - LV || Math.abs(p.z) > A - LV) && p.y < .9 && b.lavaCd <= 0) {
+    for (const b of bots) { const p = b.body.position; if ((Math.abs(p.x) > AX - LV || Math.abs(p.z) > AZ - LV) && p.y < .9 && b.lavaCd <= 0) {
       b.lavaCd = .5; b.hz.lava += 4; hazHit(b, 4, 'lava', '掉進熔岩溝燒壞了！'); AU.play('sizzle');
       const L = Math.hypot(p.x, p.z) || 1; b.body.velocity.x -= p.x / L * 4; b.body.velocity.z -= p.z / L * 4; b.body.velocity.y += 3; spark(new THREE.Vector3(p.x, .3, p.z), 10, 0xff6a00, 4);
       if (simT - (b.lavaSay || -9) > 2) { b.lavaSay = simT; say(b.side ? '對手掉進熔岩溝！' : '掉進熔岩溝！'); } } }
